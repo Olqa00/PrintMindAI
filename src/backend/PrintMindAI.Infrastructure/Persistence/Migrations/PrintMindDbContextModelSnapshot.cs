@@ -22,6 +22,80 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("PrintMindAI.Domain.Filaments.FilamentSpool", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ArchivedAtUtc")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ColorHex")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ColorName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("InitialWeightGrams")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("LowStockThresholdGrams")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("MaterialType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly?>("OpenedAt")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProductLine")
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("PurchasePrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("RemainingWeightGrams")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("StorageLocation")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "ArchivedAtUtc");
+
+                    b.ToTable("FilamentSpools", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Spool_Currency", "\"Currency\" IN ('PLN', 'EUR', 'USD')");
+
+                            t.HasCheckConstraint("CK_Spool_Price", "\"PurchasePrice\" >= 0 AND \"PurchasePrice\" = round(\"PurchasePrice\", 2)");
+
+                            t.HasCheckConstraint("CK_Spool_Threshold", "\"LowStockThresholdGrams\" BETWEEN 0 AND \"InitialWeightGrams\"");
+
+                            t.HasCheckConstraint("CK_Spool_Weight", "\"InitialWeightGrams\" > 0 AND \"RemainingWeightGrams\" BETWEEN 0 AND \"InitialWeightGrams\"");
+                        });
+                });
+
             modelBuilder.Entity("PrintMindAI.Domain.Printers.Printer", b =>
                 {
                     b.Property<Guid>("Id")

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PrintMindAI.Domain.Printers;
+using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Infrastructure.Persistence.Configurations;
 
 namespace PrintMindAI.Infrastructure.Persistence;
@@ -9,6 +10,11 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
 {
     public DbSet<Printer> Printers => Set<Printer>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    public DbSet<FilamentSpool> FilamentSpools => Set<FilamentSpool>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfiguration(new PrinterConfiguration());
+        modelBuilder.ApplyConfiguration(new FilamentSpoolConfiguration());
+    }
 }
