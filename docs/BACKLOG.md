@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux 
 - Create/list/update/archive; domain constraints on dimensions/power, history preservation.
 - Acceptance: positive/negative CRUD tests, inaccessible resources denied under authenticated mode.
 
-### PM-006 — Filaments
+### PM-006 — Filaments (completed 2026-12-19)
 - Spool record, material/color, remaining vs purchased grams, price and low stock.
 - Acceptance: validated quantities/currency, low stock state, persisted round-trip; tests include negative input.
 

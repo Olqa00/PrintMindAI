@@ -52,6 +52,15 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Windows compiled the API but Code Integrity blocked native Debug and Release startup. Used the Linux build via a Docker port bound to host loopback. Browser checks used disposable PostgreSQL for preset creation, reload, editing, mobile light-mode details and archive confirmation. Removed test containers. Verified the development proxy returned HTTP 200 and an empty list against the local database.
 - No paid AI calls, remote CI runs or independent human review claimed. PM-006 awaits approval.
 
+## PM-006 — Filament inventory (2026-12-19)
+
+- Implemented spool validation, owner-scoped persistence, HTTP contracts, searchable inventory, filters, stock summaries and metadata editing. Stock movements remain planned for PM-008.
+- Applied 20261219185300_AddFilamentSpools locally with dotnet ef database update. A repeat run had no pending migrations.
+- Linux SDK container (Windows Code Integrity limitation): Release build with no warnings or errors, dotnet test 14/14 unit tests, dotnet vstest 11/11 integration tests including PostgreSQL Testcontainers.
+- npm run lint, npm test (17/17) and npm run build succeeded. Vite reported use client directive warnings in dependencies.
+- Verified creation, reload, price per kg, low stock and metadata editing in the browser against a disposable database. Local preview returned HTTP 200 for printers and empty filament inventory after switching to the development database.
+- No paid AI calls or new dependencies. Remote CI and independent review remain unverified.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

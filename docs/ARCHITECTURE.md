@@ -94,7 +94,10 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET/PATCH | /api/v1/printers/{id} | Read details or update supplied fields. Explicit null clears power. |
 | POST | /api/v1/printers/{id}/archive | Archive while retaining read access. |
 | GET/POST | /api/v1/filaments | List/create spools |
-| POST | /api/v1/filaments/{id}/movements | Stock adjustment |
+| GET | /api/v1/filaments/{id} | Read spool |
+| PUT | /api/v1/filaments/{id}/details | Edit metadata without changing stock |
+| POST | /api/v1/filaments/{id}/archive | Archive spool |
+| POST | /api/v1/filaments/{id}/movements | Stock adjustment (planned) |
 | GET/POST | /api/v1/projects | List/create |
 | GET/PATCH | /api/v1/projects/{id} | Project detail/update |
 | GET/POST | /api/v1/projects/{id}/jobs | List/create print jobs |
