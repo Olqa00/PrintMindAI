@@ -1,3 +1,5 @@
+import { BrowserRouter } from 'react-router'
+import { AppLayout } from './components/layout/AppLayout'
 import { useState, useEffect } from 'react'
 
 export type Status = 'Checking API…' | 'API connected' | 'API unavailable'
@@ -24,5 +26,5 @@ export function Screen({ status }: { status: Status }) {
 export function App() {
   const [status, setStatus] = useState<Status>('Checking API…')
   useEffect(() => { void checkApi().then(setStatus) }, [])
-  return <Screen status={status} />
+  return <BrowserRouter><AppLayout status={status}><h1>Dashboard</h1></AppLayout></BrowserRouter>
 }
