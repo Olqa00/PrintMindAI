@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../PrintMindAI.Domain/PrintMindAI.Domain.csproj" />
+  </ItemGroup>
+</Project>
