@@ -28,7 +28,8 @@ export function AppLayout({ children, status }: { children: ReactNode, status: R
   const title = pages.find(page => page.path === pathname)?.title ?? 'Page not found'
   useEffect(() => {
     document.title = title + ' · PrintMind AI'
-    document.getElementById('content')?.focus()
+    document.getElementById('content')?.focus({ preventScroll: true })
+    document.documentElement.scrollTop = 0
   }, [title])
   return <>
     <a className="skip" href="#content">Skip to content</a>
