@@ -1,0 +1,20 @@
+.projects { overflow-wrap: anywhere; }
+.projects button { padding: 8px 13px; font-size: 14px; font-weight: 600; }
+.projects button:disabled { opacity: .6; }
+.projects .save { background: var(--primary); color: var(--background); }
+.projects a { display: flex; align-items: center; gap: 6px; color: var(--primary); }
+.projects small, .projects dt { color: var(--secondary); }
+.projects [role=alert] { color: var(--error); }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,300px),1fr)); gap: 18px; }
+.project-card { display: flex; flex-direction: column; padding: 18px; gap: 6px; }
+.model-preview { display: grid; place-items: center; position: relative; border-radius: 12px; height: 150px; margin-bottom: 10px; color: var(--primary); background: radial-gradient(var(--border) 1px, transparent 1px) 0 0/14px 14px, var(--background); }
+.model-preview span { position: absolute; left: 10px; top: 10px; background: var(--accent); padding: 4px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; }
+.project-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; padding-top: 16px; margin-top: auto; }
+.project-actions button { border: 1px solid var(--border); }
+.project-card button:first-child { margin-right: auto; color: var(--primary); }
+.projects dialog { width: min(94vw,560px); max-height: 94dvh; margin: auto; padding: clamp(16px,4vw,25px); border-radius: var(--radius); border: 1px solid var(--border); }
+.projects fieldset { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; min-width: 0; }
+.projects .wide { grid-column: 1/-1; }
+.projects label { display: grid; gap: 5px; font-size: 14px; min-width: 0; }
+.projects :is(input,select,textarea) { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--background); padding: 9px; font-size: 14px; }
+@media(max-width: 520px) { .projects fieldset { grid-template-columns: 1fr; } }
