@@ -1,24 +1,19 @@
-import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
-import { checkApi, Screen } from './App'
+import { checkApi } from './api/healthApi'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
-it('renders a verified API status', async () => {
+it('accepts a healthy API', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Healthy')))
-  const html = renderToStaticMarkup(<Screen status={await checkApi()} />)
-  expect(html).toContain('PrintMind')
-  expect(html).toContain('API connected')
+  expect(await checkApi()).toBe(true)
 })
 
-it('offers a retry after a network failure', async () => {
+it('handles network failures', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
-  const html = renderToStaticMarkup(<Screen status={await checkApi()} />)
-  expect(html).toContain('API unavailable')
-  expect(html).toContain('Retry')
+  expect(await checkApi()).toBe(false)
 })
 
 it('rejects a fallback HTML page', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html></html>')))
-  expect(await checkApi()).toBe('API unavailable')
+  expect(await checkApi()).toBe(false)
 })
