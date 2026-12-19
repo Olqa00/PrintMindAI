@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PrintMindAI.Application.Projects;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Infrastructure.Persistence.Repositories;
@@ -19,6 +20,8 @@ public static class DependencyInjection
         services.AddScoped<PrinterService>();
         services.AddScoped<IFilamentRepository, FilamentRepository>();
         services.AddScoped<FilamentService>();
+        services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<ProjectService>();
         return services;
     }
 }
