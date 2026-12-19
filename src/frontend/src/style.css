@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: #101923;
+  color: #f2f7fc;
+  font: 1.125rem system-ui, sans-serif;
+}
+p { font: bold .8rem monospace; letter-spacing: .16em; }
+p, span { color: #69e6c6; }
+h1 { margin: 0 0 .4em; font-size: clamp(2rem, 10vw, 5rem); letter-spacing: -.05em; }
+button { margin-top: 1rem; padding: .6rem 1rem; font: inherit; cursor: pointer; }
