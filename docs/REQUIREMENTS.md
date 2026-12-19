@@ -47,7 +47,7 @@ Status: MVP scope approved on 2026-12-19. FR-08 and FR-10 use labeled simulation
 | NFR-03 | AI quality | Schema validate, ground outputs, preserve image originals, provide review/approval; run documented evaluation dataset. |
 | NFR-04 | Cost control | Configurable upload limits, per-user request quota and estimated/actual provider token or image usage where available; record only non-sensitive metadata. Additional spending limit USD 0. Real calls disabled in all environments pending a separate owner decision. |
 | NFR-05 | Maintainability | Clear module interfaces and ports, testable domain, documented decisions, code reviewable by the owner. |
-| NFR-06 | UX/accessibility | English UI, meaningful labels, keyboard-accessible controls, visible loading/errors, responsive desktop/mobile layouts. |
+| NFR-06 | UX/accessibility | Dark default and optional light theme with browser-local preference when available. English UI, meaningful labels, keyboard-accessible controls, visible loading/errors, responsive desktop/mobile layouts. |
 | NFR-07 | Delivery | Reproducible local setup, example configuration without secrets, CI build/test, migrations documented; public demo has protected AI or clearly labeled fixtures. |
 | NFR-08 | Observability | Correlation ID, queryable operation status/usage, versioned prompts and non-sensitive errors; avoid logging raw uploads and secrets. |
 

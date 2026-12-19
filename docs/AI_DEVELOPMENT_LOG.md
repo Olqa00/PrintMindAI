@@ -36,6 +36,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - The first database update probed the absent history table before creating it. Applying Baseline succeeded. The second update reported no pending migrations. Recreating the Compose container with the same volume preserved one history row. The API listened on 127.0.0.1:5080 and GET /health/ready returned 200.
 - No domain tables yet. Verify row ownership with the first persisted feature. No remote CI or paid provider calls. PM-004 awaits approval.
 
+## 2026-12-19 — PM-004 responsive workspace
+
+- The owner approved both themes, dark by default, and free frontend dependencies. Codex implemented nine routes, responsive navigation, shared UI controls, theme storage, live health checks and a decorative SVG illustration. Business features remain planned.
+- The frontend uses React Router, Lucide, Tailwind and shadcn CSS with local components. npm run lint passed. npm test passed 9 tests in 2 files. npm run build passed with module directive warnings from React Router and Lucide.
+- Browser checks covered desktop and 390 x 844 layouts, theme persistence, mobile navigation, Escape focus return, offline API and live connectivity. Fixed initial focus scrolling the header offscreen and a wrapping mobile brand. Tests shim missing jsdom dialog methods. No physical device testing or independent human review claimed.
+- No AI service calls or remote CI runs. Next issue pending approval is PM-005.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

@@ -2,7 +2,7 @@
 
 An AI-powered workspace for 3D-printing creators: manage projects and filaments, estimate printing costs, diagnose print failures, and prepare model listings with AI-assisted image and text tools.
 
-**Status:** PM-003 local persistence and owner baseline. The status screen and health endpoint work. Product features below remain planned.
+**Status:** PM-004 responsive workspace shell, local persistence and API health checks. Use the top bar to switch themes. Dark mode is the default. The dashboard has no business data yet. Product features below remain planned.
 
 ## Why this project?
 
@@ -49,7 +49,7 @@ npm run build
 npm run dev
 ```
 
-Open [the status screen](http://127.0.0.1:5173/). Vite proxies /health to [the loopback API](http://127.0.0.1:5080/health). Stop each process with Ctrl+C. OpenAPI is available at /openapi/v1.json in Development.
+Open [the dashboard](http://127.0.0.1:5173/). Vite proxies /health to [the loopback API](http://127.0.0.1:5080/health). Stop each process with Ctrl+C. OpenAPI is available at /openapi/v1.json in Development.
 
 The [CI workflow](.github/workflows/ci.yml) is manual only. It tests Release with `dotnet test -c Release --no-build` after building. Local Debug tests passed during PM-002. Windows Code Integrity blocked Release test assembly loading (0x800711C7) on the development machine. See [verification notes](docs/AI_DEVELOPMENT_LOG.md). Do not disable system protections.
 
