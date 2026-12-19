@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using PrintMindAI.Application.Printers;
+using PrintMindAI.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Application.Abstractions.Identity;
 using PrintMindAI.Infrastructure.Identity;
@@ -12,6 +14,8 @@ public static class DependencyInjection
     {
         services.AddScoped<ICurrentUser, LocalCurrentUser>();
         services.AddDbContext<PrintMindDbContext>(options => options.UseNpgsql(connection));
+        services.AddScoped<IPrinterRepository, PrinterRepository>();
+        services.AddScoped<PrinterService>();
         return services;
     }
 }
