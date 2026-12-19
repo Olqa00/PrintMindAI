@@ -1,11 +1,13 @@
 import { Link, Route, Routes } from 'react-router'
+import { PrintersPage } from '../features/printers/PrintersPage'
 import { pages } from './pages'
 import { Dashboard } from '../features/dashboard/Dashboard'
 
 export function WorkspaceRoutes() {
   return <Routes>
     <Route path="/" element={<Dashboard />} />
-    {pages.slice(1).map(({ path, title, description, icon: Icon }) =>
+    <Route path="/printers" element={<PrintersPage />} />
+    {pages.slice(1).filter(page => page.path !== '/printers').map(({ path, title, description, icon: Icon }) =>
       <Route key={path} path={path} element={<>
         <h1>{title}</h1>
         <section className="card placeholder">

@@ -1,0 +1,21 @@
+.printers { overflow-wrap: anywhere; }
+.printers button { padding: 8px 14px; font-size: 14px; font-weight: 600; }
+.printers button:disabled { opacity: .6; cursor: wait; }
+.printers .primary { background: var(--primary); color: var(--background); }
+.printers .primary:hover { filter: brightness(1.12); }
+.printer-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin: 24px 0; padding-bottom: 10px; }
+.printer-tabs [aria-pressed=true] { color: var(--primary); background: var(--accent); }
+.printer-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,320px),1fr)); gap: 20px; margin-top: 16px; }
+.printer-art { display: grid; place-items: center; padding: 28px; color: var(--primary); background: radial-gradient(var(--accent),var(--background)); border-radius: 10px; margin-bottom: 16px; }
+.printers dl { display: grid; grid-template-columns: auto 1fr; gap: 12px; margin: 20px 0; font-size: 14px; }
+.printers dt { display: flex; gap: 6px; align-items: center; color: var(--secondary); }
+.printers dd { text-align: right; }
+.printers .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.printers .actions button { border: 1px solid var(--border); }
+.printer-grid .actions button:first-child { margin-right: auto; color: var(--primary); }
+.printer-panel { width: min(94vw,480px); height: auto; margin: auto; border: 1px solid var(--border); border-radius: var(--radius); max-height: 94dvh; padding: clamp(16px,4vw,26px); }
+.printer-panel input, .printer-panel select { min-width: 0; width: 100%; padding: 9px; background: var(--background); border: 1px solid var(--border); border-radius: 8px; }
+.printer-panel label, .printer-panel legend { min-width: 0; font-size: 14px; }
+.printer-panel fieldset { min-width: 0; }
+.printers [role=alert] { color: var(--error); margin: 10px 0; }
+#power-hint { font-size: 13px; margin-top: -10px; }
