@@ -43,6 +43,15 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Browser checks covered desktop and 390 x 844 layouts, theme persistence, mobile navigation, Escape focus return, offline API and live connectivity. Fixed initial focus scrolling the header offscreen and a wrapping mobile brand. Tests shim missing jsdom dialog methods. No physical device testing or independent human review claimed.
 - No AI service calls or remote CI runs. Next issue pending approval is PM-005.
 
+## 2026-12-19 — PM-005 printer management
+
+- The owner approved manual entry, an editable A1 mini preset, local migration and phased develop pushes. Codex implemented domain validation, scoped use cases, EF mapping and migration, API contracts, React forms, tests and documentation.
+- The [Bambu Lab A1 mini Quick Start Guide, page 22](https://cdn1.bambulab.com/documentation/Quick%20Start%20Guide%20for%20A1%20mini%20Combo.pdf#page=22) confirms 180 × 180 × 180 mm. Average power remains unspecified. No automatic seeding.
+- Applied AddPrinters locally. A repeat update reported no pending migrations. Checked the migration history and an empty printer list. ArchivedAtUtc determines archive status. Archives remain readable. Testing historical job links awaits PM-008.
+- Linux Release build passed with zero warnings and errors. dotnet test passed 7 unit tests. dotnet vstest passed 8 integration tests including Testcontainers, invalid requests and foreign-owner access. npm run lint, npm test (12 passed) and npm run build succeeded with existing use client warnings.
+- Windows compiled the API but Code Integrity blocked native Debug and Release startup. Used the Linux build via a Docker port bound to host loopback. Browser checks used disposable PostgreSQL for preset creation, reload, editing, mobile light-mode details and archive confirmation. Removed test containers. Verified the development proxy returned HTTP 200 and an empty list against the local database.
+- No paid AI calls, remote CI runs or independent human review claimed. PM-006 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

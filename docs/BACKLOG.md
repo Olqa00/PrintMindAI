@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux 
 - Responsive sidebar, project screens skeleton, loading/empty/error UI, reusable form components and API client.
 - Acceptance: meaningful navigation, accessible labels/keyboard flow, English UI, explicit demo states; no decorative filler.
 
-### PM-005 — Printers
+### PM-005 — Printers (completed 2026-12-19)
 - Create/list/update/archive; domain constraints on dimensions/power, history preservation.
 - Acceptance: positive/negative CRUD tests, inaccessible resources denied under authenticated mode.
 

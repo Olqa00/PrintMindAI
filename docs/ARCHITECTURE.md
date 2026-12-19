@@ -91,7 +91,8 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | Method | Route | Purpose |
 |---|---|---|
 | GET/POST | /api/v1/printers | List/create |
-| GET/PATCH | /api/v1/printers/{id} | Detail/update/archive |
+| GET/PATCH | /api/v1/printers/{id} | Read details or update supplied fields. Explicit null clears power. |
+| POST | /api/v1/printers/{id}/archive | Archive while retaining read access. |
 | GET/POST | /api/v1/filaments | List/create spools |
 | POST | /api/v1/filaments/{id}/movements | Stock adjustment |
 | GET/POST | /api/v1/projects | List/create |

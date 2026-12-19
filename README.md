@@ -2,7 +2,7 @@
 
 An AI-powered workspace for 3D-printing creators: manage projects and filaments, estimate printing costs, diagnose print failures, and prepare model listings with AI-assisted image and text tools.
 
-**Status:** PM-004 responsive workspace shell, local persistence and API health checks. Use the top bar to switch themes. Dark mode is the default. The dashboard has no business data yet. Product features below remain planned.
+**Status:** PM-005 printer management, responsive workspace shell, local persistence and API health checks. Use the top bar to switch themes. Dark mode is the default. The dashboard has no business data yet. Open [Printers](http://127.0.0.1:5173/printers) to add a device manually or edit the A1 mini preset. Other product areas remain planned.
 
 ## Why this project?
 

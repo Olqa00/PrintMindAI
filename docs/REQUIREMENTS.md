@@ -6,7 +6,7 @@ Status: MVP scope approved on 2026-12-19. FR-08 and FR-10 use labeled simulation
 
 | ID | Stage | Requirement | Acceptance criteria |
 |---|---|---|---|
-| FR-01 | MVP | Printer management | Create/edit/archive printer with model, build volume and optional default power; validate positive dimensions; historical jobs remain readable. |
+| FR-01 | MVP | Printer management | Create, edit and archive a named printer with manufacturer, model, positive build dimensions in mm and optional positive average power in W. Allow manual entry and an editable A1 mini preset. Keep archived printers read-only and preserve history for future jobs. |
 | FR-02 | MVP | Filament inventory | Add spool with material, color, price, initial and remaining mass; prevent negative stock; show low-stock threshold. Distinguish spool from material type. |
 | FR-03 | MVP | Material movements | Record a usage/adjustment event with timestamp and reason; update stock transactionally; repeating the same finalized job must not deduct twice; distinguish estimate vs actual. |
 | FR-04 | MVP | Projects and jobs | Manage model/project, status, files and external model URL; select printer and one or multiple spools per job; store planned vs actual duration/mass; failed/canceled jobs may consume material. |

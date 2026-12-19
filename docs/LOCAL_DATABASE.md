@@ -31,7 +31,7 @@ dotnet test
 dotnet run --project src/backend/PrintMindAI.Api
 ```
 
-The Development profile loads user secrets. The API listens on 127.0.0.1:5080. GET /health checks liveness. GET /health/ready checks database connectivity (200 or 503), not migration status. Migrations are explicit. The baseline creates migration history only. Add entity mappings with the first domain feature.
+The Development profile loads user secrets. The API listens on 127.0.0.1:5080. GET /health checks liveness. GET /health/ready checks database connectivity (200 or 503), not migration status. Migrations are explicit. The baseline creates migration history only. AddPrinters creates the first business table, with a composite owner/archive index and positive dimension and power checks. The local API preview container pm005-api, if present, is a snapshot of the PM-005 build. Stop it with `docker stop pm005-api` before using port 5080 for another API build. Use `docker start pm005-api` to restart that snapshot after starting PostgreSQL. The development server proxies /api and /health to loopback.
 
 The API resolves a fixed local owner from ICurrentUser. This mode provides no login or isolation between local machine users. Do not expose it on a network. Apply owner filtering to each future owned entity and test it before release.
 
