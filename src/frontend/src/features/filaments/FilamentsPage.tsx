@@ -3,7 +3,8 @@ import { Disc3, Plus, X } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
 import { PageHeader } from '../../components/shared/States'
 import { archiveSpool, listSpools, saveSpool, type Inventory, type Spool } from './filamentsApi'
-import { SpoolCard, SpoolFacts, type Action } from './SpoolCard'
+import { InventoryList } from './InventoryList'
+import { SpoolFacts, type Action } from './SpoolCard'
 import { SpoolForm } from './SpoolForm'
 import './filaments.css'
 
@@ -87,8 +88,7 @@ export function FilamentsPage() {
       : !data.items.length ? <Card className="placeholder"><Disc3 size={42} />
         <h2>{archived ? 'No archived spools' : 'No spools yet'}</h2>
         <p>{archived ? 'Archived spools will appear here.' : 'Add a full or partially used spool to start tracking stock.'}</p>
-      </Card> : <div className="spool-grid">{data.items.map(spool =>
-        <SpoolCard key={spool.id} spool={spool} open={action => setPanel({ action, spool })} />)}</div>}
+      </Card> : <InventoryList data={data} archived={archived} open={(action, spool) => setPanel({ action, spool })} />}
     {panel && <SpoolPanel panel={panel} close={() => setPanel(undefined)} saved={() => {
       refresh(false)
       setNotice(panel.action === 'archive' ? 'Spool archived.' : 'Spool saved.')
