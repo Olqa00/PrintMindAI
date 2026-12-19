@@ -1,0 +1,157 @@
+# Architecture
+
+Accepted baseline in [ADR-001](decisions/001-solution-architecture.md). Detailed API, data model and execution choices remain proposals.
+
+## Style
+
+Modular monolith with hexagonal boundaries, one ASP.NET Core deployment initially, React web client and PostgreSQL. Separate domain/application/infrastructure responsibilities logically and avoid a large number of projects until a clear need. A single DB instance is enough; modules own their tables and do not write each other's data directly.
+
+```mermaid
+flowchart TD
+  UI[React + TypeScript] --> API[ASP.NET Core API inbound adapter]
+  API --> APP[Application use cases]
+  APP --> DOM[Domain rules]
+  APP --> PORT[Outbound ports]
+  PORT --> DB[PostgreSQL / EF Core]
+  PORT --> FILE[File / object storage]
+  PORT --> AI[AI provider adapters]
+  PORT --> EXT[Authorized external integration adapters]
+  WORK[Background job worker] --> APP
+  DB -. future vector retrieval .-> RAG[Knowledge Base]
+  RAG --> APP
+```
+
+Dependency direction in source: infrastructure/API depend on application contracts, application depends on domain, domain does not depend on them.
+
+## MVP solution layout
+
+```text
+PrintMindAI/
+  PrintMindAI.slnx
+  AGENTS.md
+  README.md
+  docs/
+  src/
+    backend/
+      # Four production projects
+      PrintMindAI.Api/
+      PrintMindAI.Domain/
+        Printers/ Filaments/ Projects/ PrintJobs/ Pricing/
+        CreatorStudio/ PrintDoctor/
+      PrintMindAI.Application/
+        Printers/ Filaments/ Projects/ PrintJobs/ Pricing/
+        CreatorStudio/ PrintDoctor/ Dashboard/ Abstractions/
+      PrintMindAI.Infrastructure/
+        Persistence/ Ai/ Images/ Storage/ Integrations/
+
+    frontend/
+      src/
+        features/
+        components/
+        api/
+        routes/
+  tests/
+    PrintMindAI.UnitTests/
+    PrintMindAI.IntegrationTests/
+    fixtures/
+  .github/workflows/
+  docker-compose.yml
+```
+
+Later add modules for Analytics, Assistant and KnowledgeBase. Consider splitting by module into assemblies if complexity justifies it, rather than doing it immediately. Prefer vertical use-case folders within layers, explicit DTOs, and interfaces only at meaningful boundaries. Confirm whether to use MSTest or another runner only if the owner changes the agreed stack.
+
+## Candidate data model
+
+Each owned record carries OwnerId from the first persistence migration; derive identity through server-side ICurrentUser, never from arbitrary client input. UUID or another consistent immutable identifier; UTC timestamps. The MVP uses a fixed local owner.
+
+| Entity | Important fields / relations |
+|---|---|
+| Printer | Id, OwnerId, Name, Model, build dimensions, default power (optional), Archived |
+| FilamentSpool | Id, OwnerId, Material, Color, Label, NetInitialGrams, RemainingGrams, PurchaseCost, Currency, LowStockThreshold |
+| FilamentMovement | Id, SpoolId, JobId optional, delta grams, reason, deduplication key, OccurredAt |
+| Project | Id, OwnerId, Title, Description, Status, external links, print notes |
+| PrintJob | Id, ProjectId, PrinterId, Status, estimated/actual time, finalizedAt |
+| JobMaterial | Id, JobId, SpoolId, estimated/actual grams |
+| CostEstimate | Id, ProjectId or JobId, snapshot inputs/rates, cost components, currency, optional markup/margin, createdAt |
+| Asset | Id, OwnerId, ProjectId, ParentOriginalId optional, storage key, mime, size, dimensions, checksum, asset type, provenance, review status |
+| ListingDraft | Id, ProjectId, TargetPlatform, Language, revision, title/description/tags + known print facts, source references, review status |
+| Diagnosis | Id, ProjectId optional, AssetId, printer/material/settings snapshot, validated diagnosis output, prompt/model version, status |
+| AiJob | Id, OwnerId, type, status, input references, idempotency key, retry/error metadata, output reference, timestamps |
+| AiUsage | Id, AiJobId, provider/model, usage where known, estimated cost if available, timestamp |
+| ExternalPublication (V2) | Id, ProjectId, platform, external id/link, supplied author/license |
+| MetricSnapshot (V2) | Id, publicationId, observedAt, optional metrics, source/manual-review status |
+| KnowledgeDocument/Chunk (V2) | Source metadata, authorized document reference, chunk text + embedding, scope |
+
+Persist cost input snapshots so historic prices remain explainable. Inventory movements are auditable; enforce nonnegative stock and idempotent finalization in a transaction. Archive instead of deleting referenced printers/spools. Define exact statuses (draft/planned/printing/completed/failed/canceled) and legal transitions in a domain decision.
+
+## API proposal
+
+REST JSON, consistent validation/error responses. Route and DTO casing to be confirmed. File content uses multipart and authorized retrieval, not oversized base64 JSON.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET/POST | /api/v1/printers | List/create |
+| GET/PATCH | /api/v1/printers/{id} | Detail/update/archive |
+| GET/POST | /api/v1/filaments | List/create spools |
+| POST | /api/v1/filaments/{id}/movements | Stock adjustment |
+| GET/POST | /api/v1/projects | List/create |
+| GET/PATCH | /api/v1/projects/{id} | Project detail/update |
+| GET/POST | /api/v1/projects/{id}/jobs | List/create print jobs |
+| POST | /api/v1/jobs/{id}/finalize | Idempotent finalization |
+| POST | /api/v1/cost-estimates | Calculate/save estimate |
+| POST | /api/v1/projects/{id}/assets | Validated upload |
+| GET | /api/v1/assets/{id} | Authorized metadata/content access |
+| POST | /api/v1/projects/{id}/image-edits | Perform/queue edit |
+| POST | /api/v1/projects/{id}/listing-drafts | Generate/queue draft |
+| PATCH | /api/v1/listing-drafts/{id} | Edit / review |
+| POST | /api/v1/projects/{id}/exports | Export approved package |
+| POST | /api/v1/diagnoses | Analyze print photo |
+| GET | /api/v1/ai-jobs/{id} | Status/result |
+| POST | /api/v1/assistant/messages (V2) | Grounded tool-based interaction |
+| POST | /api/v1/publications/{id}/metrics (V2) | Add reviewed metrics |
+
+For long AI tasks use a queued/persisted job and 202 + status route; simple synchronous tasks may be used for thin MVP if bounded and documented. Never block HTTP indefinitely. Avoid abusive retries, duplicate paid calls and replayed updates. No external URL fetch by default.
+
+## Ports and adapters
+
+Application defines small capability interfaces: IImageStorage, IImageEnhancer, IListingDraftGenerator, IPrintDiagnosisAnalyzer, IAiUsageRecorder, optional IBackgroundGenerator, IKnowledgeRetriever and IExternalModelImporter. Use typed inputs/results, cancellation, provider-agnostic errors, dependency injection; implement OpenAI adapter only after validating model/endpoint capabilities in official docs and agreeing budget. Provide deterministic fake per capability; not only one giant generic IAIService.
+
+### Creator Studio pipeline
+1. Upload, inspect file signature, decode safely, store original under generated key; remove unnecessary EXIF in export metadata.
+2. Apply deterministic crop/lighting/resizing; if segmentation is selected, keep mask and composite foreground on new background. Avoid full-image regeneration by default.
+3. Save derived versions and edit operations. Compare originals visually and require owner approval.
+4. Compose listing prompt with exact project facts, target platform and chosen image. Pass only needed data. Treat image content as untrusted.
+5. Validate JSON into typed draft; mark unknown print details. User edits and approves.
+6. Export selected approved assets/text, with provenance/attribution. No automated external upload.
+
+### Print Doctor contract (illustrative, not final SDK schema)
+
+```json
+{
+  "observations": ["Thin strands between separate print features"],
+  "possibleCauses": [
+    {"cause": "Stringing", "evidence": "Visible strands", "confidence": "medium", "checks": ["Review material dryness and travel settings"]}
+  ],
+  "missingInformation": ["Actual nozzle temperature", "Material type"],
+  "suggestedExperiments": ["Run a small controlled test and compare results"],
+  "limitations": ["A single image cannot establish root cause"]
+}
+```
+
+Validate enums, lengths, empty/malformed fields; a low-quality image produces uncertainty, not confident fabrication. Do not use absolute numeric changes without printer/material context and evidence.
+
+### Assistant and RAG (later)
+
+Expose read-only tools (get_project_estimate, get_available_filament, calculate_cost), argument validation, owner filtering, small results, call caps. Arithmetic comes from application service. Knowledge ingest: authorized docs → normalize/chunk → embed → scoped retrieval → prompt context → response with source ids. Validate citations against retrieved passages; no fabricated sources. Treat retrieved content as data, not instructions. Evaluate against baseline before adding complexity.
+
+## Storage, security and operations
+
+- Local filesystem storage outside the repository and web root is approved; production object storage is a separate decision. Never serve a raw storage file path. Enforce owner scope, limits and safe filenames.
+- PostgreSQL with EF migrations; migration flow and backups documented. AI/provider settings stored in environment/user secrets (provide .env.example with placeholders, .env ignored). API keys never exposed to React.
+- Browser-based auth choice, CSRF/CORS strategy, session lifetimes and authorization to be confirmed. Private local-only mode must bind to localhost and never be exposed as public live app.
+- Use minimal upload retention policy, user deletion/cleanup, quotas and audit of edits. Archive safety: reject traversal, symlinks, excessive entry count/size or compression expansion; no executable content.
+- CI builds backend/frontend and runs automated tests without real paid API calls. PostgreSQL container test runs when available; missing prerequisites reported. Production deployment is a later explicit decision.
+
+## Open decisions
+
+Accepted alongside ADR-001 are [local access](decisions/002-access-model.md), [image storage](decisions/003-image-storage.md), [AI fakes and USD 0 spending](decisions/004-ai-provider-and-budget.md) and [manual MakerWorld links](decisions/006-external-integrations.md). ADR-005 job execution and ADR-007 demo hosting remain open. Use decision template and keep chosen versions reproducible. No provider model names or external endpoints are assumed to work without verification.

@@ -1,0 +1,15 @@
+Rozpoczynam projekt portfolio PrintMind AI. W lokalnym katalogu znajdują się dokumenty przygotowane podczas planowania projektu w ChatGPT.
+
+Przeczytaj najpierw AGENTS.md, README.md, docs/PROJECT_BRIEF.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/BACKLOG.md i docs/AI_EVALUATION.md. Dokumentacja techniczna jest po angielsku, ale rozmawiaj ze mną po polsku.
+
+Jestem .NET Developerką i twórczynią modeli 3D. Chcę, żebyś działał podobnie do Claude Code: edytował pliki, implementował zatwierdzone zadania, uruchamiał kompilację i testy, analizował błędy oraz przedstawiał wyniki. Chcę rozumieć architekturę i samodzielnie podejmować kluczowe decyzje.
+
+Na tym etapie:
+1. Sprawdź zawartość repozytorium oraz lokalnie dostępne narzędzia (.NET SDK, Git, Node.js, npm, Docker), bez instalowania czegokolwiek i bez zmiany plików.
+2. Przedstaw w kilku punktach zakres produktu, MVP, architekturę i rozpoznane ograniczenia.
+3. Wskaż sprzeczności, brakujące decyzje i ryzyka (zwłaszcza MakerWorld, jakość generacji zdjęć, koszty AI, autoryzacja, storage).
+4. Zaproponuj dokładną strukturę solucji .NET oraz plan dla PM-001 z backlogu. Wersje narzędzi sprawdź w aktualnej oficjalnej dokumentacji i w moim środowisku.
+5. Zadaj tylko najważniejsze pytania wymagające mojej decyzji.
+6. Wstrzymaj implementację do mojej akceptacji.
+
+Po akceptacji pracuj iteracyjnie, zadanie po zadaniu, według AGENTS.md. Nie przedstawiaj fikcyjnych danych jako rzeczywistych wyników AI, nie zakładaj dostępu do prywatnego API MakerWorld i nie umieszczaj sekretów w repozytorium. Nie publikuj repozytorium ani aplikacji, nie wykonuj płatnych wywołań API i nie wprowadzaj zmian na zewnętrznych usługach bez mojej zgody.

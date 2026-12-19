@@ -1,0 +1,46 @@
+# AI-assisted development log
+
+Purpose: factual record of how AI assisted development, what the developer independently checked, and what changed. This is portfolio evidence; do not write imagined test results or reviews.
+
+## Initial planning entry
+
+- Activity: project ideation, prioritization and preparation of the starter documentation.
+- AI tool: ChatGPT.
+- AI contribution: proposed PrintMind AI, its architecture and product modules, drafted this starter package and suggested a safe manual-first MakerWorld strategy.
+- User input: selected the 3D-printing idea, requested MakerWorld integration and photo enhancement/listing generation, and agreed to prepare a Codex starter pack.
+- Verification: package structure/content checks during preparation only. No application implementation, provider call, test execution or real model evaluation has occurred.
+- Pending human review: exact MVP, architecture, tool versions, data rights, access, provider/storage selection and cost limits.
+
+## 2026-12-19 — PM-001 audit and decisions
+
+- Codex reviewed the planning files, compared local tools with official releases and proposed the MVP boundaries. The owner explicitly approved scope, architecture, local access, file storage and the zero-cost AI approach. No independent code review is claimed.
+- Windows x64. dotnet --info reported runtimes 8.0.19 and 10.0.15. dotnet --list-sdks returned no SDK. Git, Node.js, npm and Docker were unavailable on PATH. Some registry entries were inaccessible. No .git directory was present.
+- Audit references, not pins: [.NET SDK 10.0.405](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), [Git for Windows 2.56.1(2)](https://git-scm.com/install/windows), [Node 26.15.1 and npm 11.21.3](https://nodejs.org/en/download/archive/v26.15.1), [Docker Desktop 4.103.0](https://docs.docker.com/desktop/release-notes/), [PostgreSQL 18.7](https://www.postgresql.org/support/versioning/).
+- Recorded ADRs 001–004 and 006 and aligned the planning documents. Job execution remains open. No application code, installation, build, application tests, live AI evaluation or publication. PM-002 requires separate approval.
+
+## Entry template (copy for each meaningful task)
+
+### YYYY-MM-DD — PM-XXX: task title
+- Problem / desired outcome:
+- AI tool and model if known:
+- Useful prompt/context:
+- AI proposal or changes made:
+- Alternatives considered:
+- What I personally verified:
+- Problems I discovered and corrected:
+- Decisions accepted/rejected and why:
+- Files/commit/PR:
+- Test commands and observed output:
+- AI evaluation evidence (if applicable):
+- Remaining risks and unknowns:
+- Next step:
+
+## Suggested reflection questions
+
+- What did the agent accelerate, and what still required my own expertise?
+- Did its proposal include unsupported assumptions or security bugs?
+- How did I validate domain rules, test quality and architecture?
+- Which task was improved by multimodal AI versus deterministic code?
+- How did I handle AI failures, privacy and cost trade-offs?
+
+Do not attach private prompts, credentials, source images without rights, confidential employer code or misleading performance claims. Use real examples from this project, not fabricated professional achievements.
