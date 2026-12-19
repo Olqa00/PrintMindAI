@@ -36,3 +36,7 @@ main { margin: auto; max-width: 1370px; padding: 32px clamp(20px,4vw,60px); outl
   .status::before { height: 10px; width: 10px; }
   .status button { font-size: 12px; }
 }
+.card { padding: 23px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.placeholder { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 64px 24px; margin-top: 20px; }
+.placeholder svg,.placeholder a { color: var(--primary); }
+.placeholder a:hover { text-decoration: underline; }
