@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router'
+import { FilamentsPage } from '../features/filaments/FilamentsPage'
 import { PrintersPage } from '../features/printers/PrintersPage'
 import { pages } from './pages'
 import { Dashboard } from '../features/dashboard/Dashboard'
@@ -7,7 +8,8 @@ export function WorkspaceRoutes() {
   return <Routes>
     <Route path="/" element={<Dashboard />} />
     <Route path="/printers" element={<PrintersPage />} />
-    {pages.slice(1).filter(page => page.path !== '/printers').map(({ path, title, description, icon: Icon }) =>
+    <Route path="/filaments" element={<FilamentsPage />} />
+    {pages.slice(1).filter(page => !['/printers', '/filaments'].includes(page.path)).map(({ path, title, description, icon: Icon }) =>
       <Route key={path} path={path} element={<>
         <h1>{title}</h1>
         <section className="card placeholder">

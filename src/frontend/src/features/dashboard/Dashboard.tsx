@@ -21,7 +21,7 @@ export function Dashboard() {
       {pages.slice(1,5).map(({ path, title, icon: Icon }) =>
         <Link key={path} to={path} className="card metric">
           <div className="flex items-center gap-3"><Icon size={20} />{title}<ArrowUpRight size={16} className="ml-auto" /></div>
-          <div className="flex items-center gap-3">{path === '/printers' ? <small>Manage printers</small> :
+          <div className="flex items-center gap-3">{['/printers', '/filaments'].includes(path) ? <small>Manage {title.toLowerCase()}</small> :
               <><b aria-hidden="true">—</b> <small>No data yet</small></>}</div>
         </Link>)}
     </div>
