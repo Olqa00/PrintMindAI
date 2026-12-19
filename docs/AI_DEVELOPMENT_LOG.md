@@ -27,6 +27,15 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - npm ci, npm run lint, npm test (3 passed) and npm run build succeeded. HTTP checks returned 200 for the Vite page and Healthy via direct and proxied /health.
 - No live provider calls, hosting or remote CI runs. PM-003 awaits approval.
 
+## 2026-12-19 — PM-003 persistence and access
+
+- The owner installed Docker Desktop and requested phased pushes on develop only. Codex configured Compose, EF Core, local secrets, scoped identity, readiness, the empty baseline migration and tests. No human code review is claimed.
+- wsl -l -v showed docker-desktop running on WSL 2. Docker Engine 29.10.2 and Compose 5.8.1 served PostgreSQL 18.7 on 127.0.0.1:5432.
+- Windows builds succeeded but native integration tests and database updates encountered Code Integrity 0x800711C7. No security settings changed. Used the official Linux SDK 10.0.405 image for verification.
+- Linux dotnet build -c Release produced zero warnings and errors. dotnet test --no-build -c Release excluding Docker passed 2 unit and 4 integration tests. A separate dotnet vstest Docker category run passed 1 Testcontainers test with a disposable database.
+- The first database update probed the absent history table before creating it. Applying Baseline succeeded. The second update reported no pending migrations. Recreating the Compose container with the same volume preserved one history row. The API listened on 127.0.0.1:5080 and GET /health/ready returned 200.
+- No domain tables yet. Verify row ownership with the first persisted feature. No remote CI or paid provider calls. PM-004 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

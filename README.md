@@ -2,7 +2,7 @@
 
 An AI-powered workspace for 3D-printing creators: manage projects and filaments, estimate printing costs, diagnose print failures, and prepare model listings with AI-assisted image and text tools.
 
-**Status:** PM-002 local skeleton. The status screen and health endpoint work. Product features below remain planned.
+**Status:** PM-003 local persistence and owner baseline. The status screen and health endpoint work. Product features below remain planned.
 
 ## Why this project?
 
@@ -27,7 +27,7 @@ ASP.NET Core Web API, C#, React, TypeScript, PostgreSQL, EF Core, labeled AI fak
 
 ## Getting started
 
-Use .NET SDK 10.0.405, Node 26.15.1 and npm 11.21.3. No database or API key is needed. On Windows PowerShell use npm.cmd if npm.ps1 is restricted.
+Use .NET SDK 10.0.405, Node 26.15.1 and npm 11.21.3. Follow [local PostgreSQL setup](docs/LOCAL_DATABASE.md) for migrations and database readiness. Full tests need Docker. No AI key is required. On Windows PowerShell use npm.cmd if npm.ps1 is restricted.
 
 From the repository root, start the API in one terminal.
 

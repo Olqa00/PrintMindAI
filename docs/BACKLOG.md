@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -48,7 +48,9 @@ Local builds, Debug MSTest, frontend tests and HTTP smoke checks passed. Windows
 - Initialize approved .NET solution and React project, repository rules, lint/build/test pipelines, example config and folder layout.
 - Acceptance: backend/frontend build commands and starter tests run or blockers documented; dependency direction preserved; no secrets committed. Do not push/create external repo without approval.
 
-### PM-003 — Persistence/access baseline
+### PM-003 — Persistence/access baseline (completed 2026-12-19)
+
+See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux Release passed. Native Windows integration tests remain blocked by Code Integrity.
 - EF Core PostgreSQL, approved local DB/container configuration, initial migration, DB tests, chosen owner/access model.
 - Acceptance: new DB can migrate; protected resources use server identity, or local-only app binds to localhost; access policy documented and tested. No public live mode without auth.
 
