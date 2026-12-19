@@ -2,7 +2,7 @@
 
 An AI-powered workspace for 3D-printing creators: manage projects and filaments, estimate printing costs, diagnose print failures, and prepare model listings with AI-assisted image and text tools.
 
-**Status:** PM-001 complete / pre-implementation. Features described here are planned, not claims of a working product.
+**Status:** PM-002 local skeleton. The status screen and health endpoint work. Product features below remain planned.
 
 ## Why this project?
 
@@ -27,7 +27,31 @@ ASP.NET Core Web API, C#, React, TypeScript, PostgreSQL, EF Core, labeled AI fak
 
 ## Getting started
 
-This is a documentation starter; no executable application exists yet. See [START_HERE.md](START_HERE.md) for setup and [AGENTS.md](AGENTS.md) for collaboration rules. The audit is complete. PM-002 (solution skeleton and CI) awaits approval in [the backlog](docs/BACKLOG.md).
+Use .NET SDK 10.0.405, Node 26.15.1 and npm 11.21.3. No database or API key is needed. On Windows PowerShell use npm.cmd if npm.ps1 is restricted.
+
+From the repository root, start the API in one terminal.
+
+```sh
+dotnet restore
+dotnet build -c Release --no-restore
+dotnet test --no-restore
+dotnet run --project src/backend/PrintMindAI.Api
+```
+
+In a second terminal run the frontend checks and start Vite.
+
+```sh
+cd src/frontend
+npm ci
+npm run lint
+npm test
+npm run build
+npm run dev
+```
+
+Open [the status screen](http://127.0.0.1:5173/). Vite proxies /health to [the loopback API](http://127.0.0.1:5080/health). Stop each process with Ctrl+C. OpenAPI is available at /openapi/v1.json in Development.
+
+The [CI workflow](.github/workflows/ci.yml) is manual only. It tests Release with `dotnet test -c Release --no-build` after building. Local Debug tests passed during PM-002. Windows Code Integrity blocked Release test assembly loading (0x800711C7) on the development machine. See [verification notes](docs/AI_DEVELOPMENT_LOG.md). Do not disable system protections.
 
 ## Documentation
 

@@ -18,6 +18,15 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Audit references, not pins: [.NET SDK 10.0.405](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), [Git for Windows 2.56.1(2)](https://git-scm.com/install/windows), [Node 26.15.1 and npm 11.21.3](https://nodejs.org/en/download/archive/v26.15.1), [Docker Desktop 4.103.0](https://docs.docker.com/desktop/release-notes/), [PostgreSQL 18.7](https://www.postgresql.org/support/versioning/).
 - Recorded ADRs 001–004 and 006 and aligned the planning documents. Job execution remains open. No application code, installation, build, application tests, live AI evaluation or publication. PM-002 requires separate approval.
 
+## 2026-12-19 — PM-002 solution skeleton and manual CI
+
+- The owner approved setup, free tools and phased pushes to the existing repository. Codex reused main and origin, installed Git 2.56.1.windows.2, .NET SDK 10.0.405 and Node 26.15.1 with npm 11.21.3. No independent review is claimed.
+- Changes cover repository defaults, six .NET projects, health and error handling, React status UI with a Vite proxy, starter tests, manual CI and setup instructions.
+- Fixed NU1605 by matching Microsoft.NET.Test.Sdk 18.4.0 to MSTest 4.3.3. dotnet restore and dotnet build -c Release succeeded. The verified build had zero warnings and errors.
+- dotnet test --no-restore passed 2 dependency and 2 HTTP tests in Debug. Release test attempts hit Windows Code Integrity 0x800711C7 loading local assemblies. Release tests remain unverified. No policy changes made.
+- npm ci, npm run lint, npm test (3 passed) and npm run build succeeded. HTTP checks returned 200 for the Vite page and Healthy via direct and proxied /health.
+- No live provider calls, hosting or remote CI runs. PM-003 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

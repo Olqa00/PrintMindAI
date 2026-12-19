@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 is complete. PM-002 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -42,7 +42,9 @@ Owner approved FR-01–12 and ADRs 001–004 and 006 in [decisions](decisions/).
 - Review requirements and identify conflicting or open decisions; propose versions, layer names, authorization/storage approaches and scope.
 - Acceptance: present plan and high-priority questions, obtain explicit owner approval, record accepted ADRs. No code generated during initial review.
 
-### PM-002 — Skeleton and CI
+### PM-002 — Skeleton and CI (2026-12-19)
+
+Local builds, Debug MSTest, frontend tests and HTTP smoke checks passed. Windows Code Integrity blocked Release tests. The manual-only workflow was pushed without running it. See [verification notes](AI_DEVELOPMENT_LOG.md).
 - Initialize approved .NET solution and React project, repository rules, lint/build/test pipelines, example config and folder layout.
 - Acceptance: backend/frontend build commands and starter tests run or blockers documented; dependency direction preserved; no secrets committed. Do not push/create external repo without approval.
 
