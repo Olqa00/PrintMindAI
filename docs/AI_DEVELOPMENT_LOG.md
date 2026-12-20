@@ -96,6 +96,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Compared active and archived inventory JSON before and after the local API update using in-memory digests. Both matched. Database readiness, all three catalog routes and Aspire responded with HTTP 200.
 - No paid calls, remote CI runs or independent review claimed. Other modules await explicit approval.
 
+## CQRS rollout for Printers and Projects
+
+- Replaced both services with ten scoped handlers. Added owner-filtered, no-tracking readers and snapshots. Preserved PATCH power semantics, remix attribution, attachment names and idempotent archiving. No additional packages or database migrations.
+- The Linux SDK Release rebuild with warnings treated as errors succeeded. The two formatting checks, 44 unit tests, 20 integration tests with PostgreSQL Testcontainers, 21 Vitest tests, ESLint and the frontend production build passed.
+- Compared in-memory digests for the three active lists and three archives before and after the local API update. All six responses matched. Readiness and Aspire responded with HTTP 200.
+- No remote CI run, paid calls or independent review claimed. PM-008 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

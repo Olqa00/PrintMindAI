@@ -29,9 +29,9 @@ flowchart TD
 
 Dependency direction in source: infrastructure/API depend on application contracts, application depends on domain, domain does not depend on them.
 
-## Filaments CQRS pilot
+## CQRS for Filaments, Printers and Projects
 
-[ADR-008](decisions/008-filaments-cqrs.md) describes the five directly injected handlers, the write repository and the read adapter. Printers and Projects still use application services.
+[ADR-008](decisions/008-filaments-cqrs.md) describes the five directly injected handlers, the write repository and the read adapter. [ADR-009](decisions/009-catalog-cqrs.md) extends the same pattern to Printers and Projects. Each module has three commands and two queries.
 
 ## MVP solution layout
 

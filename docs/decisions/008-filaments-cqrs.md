@@ -27,4 +27,4 @@ The read adapter applies ownership, archive filtering and ordering in PostgreSQL
 
 Each handler has one operation and one persistence port. The controller now depends on five handlers. This adds files and explicit registrations. The list still reads all matching spools and computes totals in memory. Revisit aggregate SQL and pagination if inventory size warrants them.
 
-Printers and Projects retain their services. Further rollout requires owner review.
+The original pilot was limited to Filaments. See [ADR-009](009-catalog-cqrs.md) for the approved rollout.
