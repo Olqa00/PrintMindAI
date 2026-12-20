@@ -16,6 +16,15 @@ using PrintMindAI.Application.Jobs.Commands.PlanJob;
 using PrintMindAI.Application.Jobs.Commands.StartJob;
 using PrintMindAI.Application.Jobs.Queries.GetJobs;
 using PrintMindAI.Application.Jobs.Queries.GetMovements;
+using PrintMindAI.Application.Media;
+using PrintMindAI.Application.Media.Commands.AssignImage;
+using PrintMindAI.Application.Media.Commands.DeleteImage;
+using PrintMindAI.Application.Media.Commands.RestoreImage;
+using PrintMindAI.Application.Media.Commands.SetCoverImage;
+using PrintMindAI.Application.Media.Commands.TrashImage;
+using PrintMindAI.Application.Media.Commands.UploadImage;
+using PrintMindAI.Application.Media.Queries.GetImages;
+using PrintMindAI.Application.Media.Queries.GetImageVersion;
 using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
 using PrintMindAI.Application.Pricing.Commands.SavePricingSettings;
 using PrintMindAI.Application.Pricing.Queries.CalculateCost;
@@ -72,6 +81,14 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<SaveCostCalculationCommand, CostSnapshot>, SaveCostCalculationCommandHandler>();
         services.AddScoped<ICommandHandler<SavePricingSettingsCommand, bool>, SavePricingSettingsCommandHandler>();
         services.AddScoped<IQueryHandler<GetDashboardQuery, DashboardView>, GetDashboardQueryHandler>();
+        services.AddScoped<ICommandHandler<AssignImageCommand, bool>, AssignImageCommandHandler>();
+        services.AddScoped<ICommandHandler<DeleteImageCommand, bool>, DeleteImageCommandHandler>();
+        services.AddScoped<ICommandHandler<RestoreImageCommand, bool>, RestoreImageCommandHandler>();
+        services.AddScoped<ICommandHandler<SetCoverImageCommand, bool>, SetCoverImageCommandHandler>();
+        services.AddScoped<ICommandHandler<TrashImageCommand, bool>, TrashImageCommandHandler>();
+        services.AddScoped<ICommandHandler<UploadImageCommand, Guid>, UploadImageCommandHandler>();
+        services.AddScoped<IQueryHandler<GetImagesQuery, ImageView[]>, GetImagesQueryHandler>();
+        services.AddScoped<IQueryHandler<GetImageVersionQuery, ImageContent>, GetImageVersionQueryHandler>();
         return services;
     }
 }

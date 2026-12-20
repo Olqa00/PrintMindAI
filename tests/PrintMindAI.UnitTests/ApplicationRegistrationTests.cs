@@ -17,6 +17,15 @@ using PrintMindAI.Application.Jobs.Commands.PlanJob;
 using PrintMindAI.Application.Jobs.Commands.StartJob;
 using PrintMindAI.Application.Jobs.Queries.GetJobs;
 using PrintMindAI.Application.Jobs.Queries.GetMovements;
+using PrintMindAI.Application.Media;
+using PrintMindAI.Application.Media.Commands.AssignImage;
+using PrintMindAI.Application.Media.Commands.DeleteImage;
+using PrintMindAI.Application.Media.Commands.RestoreImage;
+using PrintMindAI.Application.Media.Commands.SetCoverImage;
+using PrintMindAI.Application.Media.Commands.TrashImage;
+using PrintMindAI.Application.Media.Commands.UploadImage;
+using PrintMindAI.Application.Media.Queries.GetImages;
+using PrintMindAI.Application.Media.Queries.GetImageVersion;
 using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
 using PrintMindAI.Application.Pricing.Commands.SavePricingSettings;
 using PrintMindAI.Application.Pricing.Queries.CalculateCost;
@@ -73,6 +82,14 @@ public sealed class ApplicationRegistrationTests
     [DataRow(typeof(ICommandHandler<SaveCostCalculationCommand, CostSnapshot>), typeof(SaveCostCalculationCommandHandler))]
     [DataRow(typeof(ICommandHandler<SavePricingSettingsCommand, bool>), typeof(SavePricingSettingsCommandHandler))]
     [DataRow(typeof(IQueryHandler<GetDashboardQuery, DashboardView>), typeof(GetDashboardQueryHandler))]
+    [DataRow(typeof(ICommandHandler<AssignImageCommand, bool>), typeof(AssignImageCommandHandler))]
+    [DataRow(typeof(ICommandHandler<DeleteImageCommand, bool>), typeof(DeleteImageCommandHandler))]
+    [DataRow(typeof(ICommandHandler<RestoreImageCommand, bool>), typeof(RestoreImageCommandHandler))]
+    [DataRow(typeof(ICommandHandler<SetCoverImageCommand, bool>), typeof(SetCoverImageCommandHandler))]
+    [DataRow(typeof(ICommandHandler<TrashImageCommand, bool>), typeof(TrashImageCommandHandler))]
+    [DataRow(typeof(ICommandHandler<UploadImageCommand, Guid>), typeof(UploadImageCommandHandler))]
+    [DataRow(typeof(IQueryHandler<GetImagesQuery, ImageView[]>), typeof(GetImagesQueryHandler))]
+    [DataRow(typeof(IQueryHandler<GetImageVersionQuery, ImageContent>), typeof(GetImageVersionQueryHandler))]
     public void RegistersScopedUseCases(Type contract, Type implementation)
     {
         // Arrange
