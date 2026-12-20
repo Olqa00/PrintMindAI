@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using PrintMindAI.Api.Contracts.Dashboard;
 using PrintMindAI.Api.Contracts.Filaments;
 using PrintMindAI.Api.Contracts.Jobs;
 using PrintMindAI.Api.Contracts.Printers;
@@ -79,6 +80,51 @@ public sealed class JobApiTests
         Assert.IsTrue(responses.All(r => r.IsSuccessStatusCode));
         Assert.AreEqual("Failed", (await History(first)).Single().Reason);
         Assert.AreEqual(40m, (await History(second)).Single().BalanceGrams);
+    }
+
+    [TestMethod]
+    public async Task DashboardCountsOneCompleteActualPriceAndIgnoresForeignSnapshots()
+    {
+        // Arrange
+        const string url = "/api/v1/dashboard";
+        var empty = await client.GetFromJsonAsync<DashboardResponse>(url);
+        var spool = await Spool();
+        var job = await Start(spool);
+        var live = await client.GetFromJsonAsync<DashboardResponse>(url);
+        (await Finish(job, spool)).EnsureSuccessStatusCode();
+        var source = (await client.GetFromJsonAsync<JobResponse>(job))!;
+        var input = new CostInput("PLN", 2, 12, [new(60, 750, 75, "PLN", spool)], 0, null, 0,
+            0, null, 0, 0, "Markup", 0, source.Id, true, source.Plan.PrinterId);
+        foreach (var estimate in new[] { input, input with { Extras = 2 }, input with { WearRate = null } })
+        {
+            (await client.PostAsJsonAsync("/api/v1/cost-estimates", estimate)).EnsureSuccessStatusCode();
+        }
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PrintMindDbContext>();
+        db.CostSnapshots.Add(new CostSnapshot(Guid.NewGuid(), Guid.NewGuid(), DateTimeOffset.UtcNow.AddSeconds(5),
+            input, CostCalculator.Calculate(input with { Extras = 999 })));
+        await db.SaveChangesAsync();
+
+        // Act
+        var dashboard = (await client.GetFromJsonAsync<DashboardResponse>(url + "?period=all"))!;
+        var eur = (await client.GetFromJsonAsync<DashboardResponse>(url + "?currency=EUR"))!;
+
+        // Assert
+        Assert.IsNull(empty!.Summary.Cost);
+        Assert.HasCount(1, live!.Printing);
+        Assert.IsEmpty(dashboard.Printing);
+        Assert.AreEqual(1, dashboard.Catalog.ActiveProjects);
+        Assert.AreEqual(40m, dashboard.Catalog.RemainingGrams);
+        Assert.HasCount(1, dashboard.Catalog.Alerts);
+        Assert.AreEqual(1, dashboard.Summary.Failed);
+        Assert.AreEqual(60m, dashboard.Activity.Single().Grams);
+        Assert.AreEqual(12L, dashboard.Summary.Minutes);
+        Assert.AreEqual(8m, dashboard.Summary.Cost);
+        Assert.IsNull(eur.Summary.Cost);
+        Assert.AreEqual(1, eur.Summary.Unpriced);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.GetAsync(url + "?period=bad")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.GetAsync(url + "?currency=bad")).StatusCode);
     }
 
     [TestMethod]
