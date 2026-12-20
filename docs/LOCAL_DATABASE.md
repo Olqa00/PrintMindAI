@@ -39,7 +39,11 @@ Use `docker compose stop` to stop PostgreSQL while retaining its named volume. B
 
 ## Local structured logs
 
-For the existing Docker preview, start PostgreSQL, then run `docker start printmindai-dashboard printmindai-api`. The two containers share their original ingestion key. Restart them together. Open http://127.0.0.1:18888 and use the login link from the dashboard container logs in Docker Desktop. Treat the link as a secret. In Structured Logs, filter by PrintMindAI.Api. Data is held in memory and expires on restart.
+For the existing Docker preview, start PostgreSQL, then run `docker start printmindai-dashboard printmindai-api`. The two containers share their original ingestion key. Restart them together. Open http://127.0.0.1:18888 and use the login link from the dashboard container logs in Docker Desktop. Treat the link as a secret. In Structured Logs, filter by PrintMindAI.Api. For a successful create, update or archive operation, match the X-Trace-Id response header to the trace ID on the repository, service and HTTP log records. Include Debug events to see repository writes. Repeated archive requests do not create a second success event. Unhandled failures produce one sanitized error with the exception type and trace ID.
+
+The API appsettings.json file sets Logging:LogLevel for general logging and Logging:OpenTelemetry:LogLevel for the dashboard. Service reads are Debug and disabled by default. Keep framework and SQL diagnostics out of the export. Never add user input, request bodies, raw URLs, credentials or exception messages to these events.
+
+Data is held in memory and expires on restart.
 
 For a new native API session, stop the preview API first. Run `.\scripts\Start-Dashboard.ps1` from the repository root before starting the API in the same PowerShell window. This opts into OTLP and generates a session key outside the repository. Starting from a fresh shell can rotate this key and recreate the dashboard, so a previous container preview must be reconfigured with the matching key. To disable export in a new shell just omit the script. No dashboard is required by CI.
 

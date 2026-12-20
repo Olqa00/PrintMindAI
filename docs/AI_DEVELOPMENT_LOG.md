@@ -82,6 +82,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Applied IDE0011 to 41 single-statement branches and loops in 15 C# files, excluding generated migrations. Confirmed that the remaining non-whitespace source text was unchanged.
 - Added the style check to manual CI and documented the convention. The local IDE0011 and whitespace checks passed in the Linux SDK container. Release build passed with zero warnings and errors, along with 29 unit and 14 integration tests.
 
+## Structured logging across layers
+
+- Added the approved Logging.Abstractions dependency, injected typed loggers in three services and repositories, configured logging levels and centralized unhandled exceptions. Domain is unchanged.
+- The initial check found missing trace correlation and repository events. After adjusting logging levels and rebuilding, a temporary Aspire dashboard received three events under a single trace ID for each successful create across all three modules. Repeated archive produced only the request event for printers and filaments. The test marker in input and query strings was absent.
+- Normalized the ProblemDetails trace ID after a test showed an activity ID mismatch. Verified one sanitized error event for a simulated unhandled exception.
+- Linux SDK Release build succeeded with no warnings or errors. IDE0011 and whitespace checks passed. All 29 unit and 16 integration tests passed with PostgreSQL Testcontainers. No paid calls, remote CI runs or independent review claimed.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

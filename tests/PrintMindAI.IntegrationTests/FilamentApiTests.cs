@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using PrintMindAI.Api.Contracts.Filaments;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Infrastructure.Persistence;
@@ -19,6 +21,7 @@ public sealed class FilamentApiTests
     private static readonly CreateSpoolRequest Input =
         new(new SpoolMetadata("Maker", "PLA", "Mint", PurchasePrice: 15.75m, ColorHex: "#aabbcc"), 750, 150);
 
+    private readonly RecordingLoggerProvider logs = new();
     private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:18.7").Build();
     private HttpClient client = null!;
     private WebApplicationFactory<Program> factory = null!;
@@ -29,7 +32,8 @@ public sealed class FilamentApiTests
         await postgres.StartAsync();
         var connection = postgres.GetConnectionString();
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseSetting("ConnectionStrings:PrintMind", connection));
+            builder.UseSetting("ConnectionStrings:PrintMind", connection)
+                .ConfigureLogging(logging => logging.AddProvider(logs)));
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PrintMindDbContext>();
         Assert.IsTrue(connection == db.Database.GetConnectionString(), "Unexpected test database.");
@@ -47,6 +51,26 @@ public sealed class FilamentApiTests
         }
 
         await postgres.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task CreateCorrelatesPersistenceAndBusinessLogsWithoutMetadata()
+    {
+        // Arrange
+        const string marker = "private-spool-name";
+        var input = Input with { Details = Input.Details with { Manufacturer = marker } };
+
+        // Act
+        using var created = await client.PostAsJsonAsync(Url, input);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
+        var traceId = created.Headers.GetValues("X-Trace-Id").Single();
+        var messages = logs.Entries.Where(entry => entry.TraceId == traceId).Select(entry => entry.Message).ToArray();
+        Assert.IsTrue(messages.Any(message => message.Contains("entries for spool operation", StringComparison.Ordinal)));
+        Assert.IsTrue(messages.Any(message => message.StartsWith("Created spool", StringComparison.Ordinal)));
+        Assert.IsTrue(messages.Any(message => message.StartsWith("HTTP POST", StringComparison.Ordinal)));
+        Assert.IsFalse(messages.Any(message => message.Contains(marker, StringComparison.Ordinal)));
     }
 
     [TestMethod]
