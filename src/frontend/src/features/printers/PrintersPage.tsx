@@ -71,7 +71,7 @@ export function PrintersPage({ create = false }: { create?: boolean }) {
   const [version, setVersion] = useState(0)
   const [items, setItems] = useState<Printer[]>()
   const [failed, setFailed] = useState(false)
-  const [panel, setPanel] = useState<Panel>(create ? { mode: 'add' } : undefined)
+  const [panel, setPanel] = useState<Panel | undefined>(create ? { mode: 'add' } : undefined)
   const [notice, setNotice] = useState('')
   function refresh(next = archived) {
     setArchived(next)

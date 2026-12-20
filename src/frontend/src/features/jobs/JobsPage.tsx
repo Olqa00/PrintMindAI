@@ -10,7 +10,7 @@ export function JobsPage({ create = false }: { create?: boolean }) {
   const [busy, setBusy] = useState(false)
   const [data, setData] = useState<Catalog>()
   const [error, setError] = useState('')
-  const [editing, setEditing] = useState<Job | 'new'>(create ? 'new' : undefined)
+  const [editing, setEditing] = useState<Job | 'new' | undefined>(create ? 'new' : undefined)
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
