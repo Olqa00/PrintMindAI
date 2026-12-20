@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Application.Abstractions.Messaging;
+using PrintMindAI.Application.Dashboard;
+using PrintMindAI.Application.Dashboard.Queries.GetDashboard;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Commands.ArchiveSpool;
 using PrintMindAI.Application.Filaments.Commands.CreateSpool;
@@ -69,6 +71,7 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetPricingSettingsQuery, PricingRate[]>, GetPricingSettingsQueryHandler>();
         services.AddScoped<ICommandHandler<SaveCostCalculationCommand, CostSnapshot>, SaveCostCalculationCommandHandler>();
         services.AddScoped<ICommandHandler<SavePricingSettingsCommand, bool>, SavePricingSettingsCommandHandler>();
+        services.AddScoped<IQueryHandler<GetDashboardQuery, DashboardView>, GetDashboardQueryHandler>();
         return services;
     }
 }

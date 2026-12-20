@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Application;
 using PrintMindAI.Application.Abstractions.Messaging;
+using PrintMindAI.Application.Dashboard;
+using PrintMindAI.Application.Dashboard.Queries.GetDashboard;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Commands.ArchiveSpool;
 using PrintMindAI.Application.Filaments.Commands.CreateSpool;
@@ -70,6 +72,7 @@ public sealed class ApplicationRegistrationTests
     [DataRow(typeof(IQueryHandler<GetPricingSettingsQuery, PricingRate[]>), typeof(GetPricingSettingsQueryHandler))]
     [DataRow(typeof(ICommandHandler<SaveCostCalculationCommand, CostSnapshot>), typeof(SaveCostCalculationCommandHandler))]
     [DataRow(typeof(ICommandHandler<SavePricingSettingsCommand, bool>), typeof(SavePricingSettingsCommandHandler))]
+    [DataRow(typeof(IQueryHandler<GetDashboardQuery, DashboardView>), typeof(GetDashboardQueryHandler))]
     public void RegistersScopedUseCases(Type contract, Type implementation)
     {
         // Arrange

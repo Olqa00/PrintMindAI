@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Application.Abstractions.Identity;
+using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Queries;
 using PrintMindAI.Application.Jobs;
@@ -22,6 +23,7 @@ public static class DependencyInjection
     {
         services.AddScoped<ICurrentUser, LocalCurrentUser>();
         services.AddDbContext<PrintMindDbContext>(options => options.UseNpgsql(connection));
+        services.AddScoped<IDashboardReader, DashboardReader>();
         services.AddScoped<IFilamentRepository, FilamentRepository>();
         services.AddScoped<IJobReader, JobReader>();
         services.AddScoped<IJobRepository, JobRepository>();
