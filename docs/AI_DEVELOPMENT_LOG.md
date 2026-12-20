@@ -117,6 +117,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - MSTest passed 65 unit tests. PostgreSQL Testcontainers passed 27 integration tests before the rounding correction. All five integration cases matching Pricing passed again after the correction. Local preview confirmed two 0.004 USD costs sum to 0.01 USD displayed. Catalog, job and pricing reads matched across the last API update.
 - npm run lint, npm test (25 passed) and npm run build succeeded with dependency use client warnings. Browser previews returned 26.00 PLN for 30% markup and 28.57 PLN for 30% margin on a 20 PLN example without persisting user data. Saves verified via integration tests. No paid calls, remote CI run or independent human review claimed. PM-010 awaits approval.
 
+## PM-010 — Dashboard
+
+- Added the scoped CQRS query, EF Core read projections, API, React filters, metrics, quick actions and operational lists. Installed MIT-licensed Recharts 3.11.3 and matching react-is 19.3.1. No database migration. The reader aggregates owner-scoped job and pricing JSON in memory, which needs profiling before large deployments.
+- Linux SDK container Release build passed with warnings as errors. dotnet format verified whitespace and IDE0011. MSTest passed 71 unit and 28 PostgreSQL integration tests, including competing snapshot prices, owner isolation, missing currency and invalid filters. Local API returned 200 and existing catalog, job and pricing responses matched across the update.
+- Corrected optional editor state after TypeScript diagnostics. npm run lint, npm run build and npm test (27 passed) succeeded. Vite reported dependency use client warnings. Browser checks covered local empty activity, all time, EUR, light and dark themes, 375px layout and opening a new job without saving. Populated activity tested with test fixtures, no visual check of populated charts on the owner's empty job history.
+- No paid calls, fabricated AI events, remote CI run or independent human review claimed. PM-011 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

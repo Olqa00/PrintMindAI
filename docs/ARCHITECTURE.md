@@ -116,6 +116,7 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET/PUT | /api/v1/jobs/{id} | Read or edit |
 | POST | /api/v1/jobs/{id}/plan or /start | Advance job |
 | POST | /api/v1/jobs/{id}/finalize | Idempotent finalization |
+| GET | /api/v1/dashboard | Owner-scoped activity, current inventory and costs per [ADR 012](decisions/012-dashboard.md) |
 | GET/POST | /api/v1/cost-estimates | List snapshots or calculate and save a new one |
 | POST | /api/v1/cost-estimates/preview | Calculate without saving |
 | GET/PUT | /api/v1/cost-estimates/settings | Read or update currency and printer defaults |
