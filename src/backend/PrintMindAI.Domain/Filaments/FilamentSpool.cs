@@ -1,35 +1,22 @@
 namespace PrintMindAI.Domain.Filaments;
 
-public sealed record SpoolDetails(string Manufacturer, string MaterialType, string ColorName,
-    string Currency = "PLN", decimal? PurchasePrice = null, decimal? LowStockThresholdGrams = null,
-    string? ProductLine = null, string? ColorHex = null, string? StorageLocation = null, DateOnly? OpenedAt = null);
+public sealed record SpoolDetails(
+    string Manufacturer,
+    string MaterialType,
+    string ColorName,
+    string Currency = "PLN",
+    decimal? PurchasePrice = null,
+    decimal? LowStockThresholdGrams = null,
+    string? ProductLine = null,
+    string? ColorHex = null,
+    string? StorageLocation = null,
+    DateOnly? OpenedAt = null);
 
 public sealed class FilamentSpool
 {
-    public Guid Id { get; private set; }
-    public Guid OwnerId { get; private set; }
-    public string Manufacturer { get; private set; } = null!;
-    public string MaterialType { get; private set; } = null!;
-    public string ColorName { get; private set; } = null!;
-    public string? ProductLine { get; private set; }
-    public string? ColorHex { get; private set; }
-    public string? StorageLocation { get; private set; }
-    public DateOnly? OpenedAt { get; private set; }
-    public string Currency { get; private set; } = null!;
-    public decimal? PurchasePrice { get; private set; }
-    public decimal InitialWeightGrams { get; private set; }
-    public decimal RemainingWeightGrams { get; private set; }
-    public decimal LowStockThresholdGrams { get; private set; }
-    public DateTimeOffset CreatedAtUtc { get; private set; }
-    public DateTimeOffset UpdatedAtUtc { get; private set; }
-    public DateTimeOffset? ArchivedAtUtc { get; private set; }
-
-    public bool IsEmpty => RemainingWeightGrams == 0;
-    public bool IsLowStock => RemainingWeightGrams <= LowStockThresholdGrams;
-    public decimal RemainingPercentage => RemainingWeightGrams / InitialWeightGrams * 100m;
-    public decimal? CostPerKilogram => PurchasePrice * 1000m / InitialWeightGrams;
-
-    private FilamentSpool() { }
+    private FilamentSpool()
+    {
+    }
 
     public FilamentSpool(Guid ownerId, decimal initial, decimal remaining, SpoolDetails details)
     {
@@ -45,7 +32,33 @@ public sealed class FilamentSpool
         CreatedAtUtc = UpdatedAtUtc;
     }
 
-    private static string? Optional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    public Guid Id { get; private set; }
+    public Guid OwnerId { get; private set; }
+    public string Manufacturer { get; private set; } = null!;
+    public string MaterialType { get; private set; } = null!;
+    public string ColorName { get; private set; } = null!;
+    public string? ProductLine { get; private set; }
+    public string? ColorHex { get; private set; }
+    public string? StorageLocation { get; private set; }
+    public DateOnly? OpenedAt { get; private set; }
+    public string Currency { get; private set; } = null!;
+    public decimal? PurchasePrice { get; private set; }
+    public decimal InitialWeightGrams { get; }
+    public decimal RemainingWeightGrams { get; }
+    public decimal LowStockThresholdGrams { get; private set; }
+    public DateTimeOffset CreatedAtUtc { get; private set; }
+    public DateTimeOffset UpdatedAtUtc { get; private set; }
+    public DateTimeOffset? ArchivedAtUtc { get; private set; }
+
+    public bool IsEmpty => RemainingWeightGrams == 0;
+    public bool IsLowStock => RemainingWeightGrams <= LowStockThresholdGrams;
+    public decimal RemainingPercentage => RemainingWeightGrams / InitialWeightGrams * 100m;
+    public decimal? CostPerKilogram => PurchasePrice * 1000m / InitialWeightGrams;
+
+    private static string? Optional(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
 
     public void Update(SpoolDetails details)
     {
@@ -59,9 +72,16 @@ public sealed class FilamentSpool
         {
             if (price < 0 || decimal.Round(price, 2) != price)
                 throw new ArgumentOutOfRangeException(nameof(details.PurchasePrice));
-            try { _ = price * 1000m / InitialWeightGrams; }
-            catch (OverflowException) { throw new ArgumentOutOfRangeException(nameof(details.PurchasePrice)); }
+            try
+            {
+                _ = price * 1000m / InitialWeightGrams;
+            }
+            catch (OverflowException)
+            {
+                throw new ArgumentOutOfRangeException(nameof(details.PurchasePrice));
+            }
         }
+
         var threshold = details.LowStockThresholdGrams ?? InitialWeightGrams * .2m;
         if (threshold < 0 || threshold > InitialWeightGrams)
             throw new ArgumentOutOfRangeException(nameof(details.LowStockThresholdGrams));

@@ -5,11 +5,15 @@ namespace PrintMindAI.Application.Filaments;
 
 public sealed class FilamentService(IFilamentRepository repository, ICurrentUser user)
 {
-    public Task<IReadOnlyList<FilamentSpool>> ListAsync(bool archived, CancellationToken token) =>
-        repository.ListAsync(user.UserId, archived, token);
+    public Task<IReadOnlyList<FilamentSpool>> ListAsync(bool archived, CancellationToken token)
+    {
+        return repository.ListAsync(user.UserId, archived, token);
+    }
 
-    public Task<FilamentSpool?> GetAsync(Guid id, CancellationToken token) =>
-        repository.FindAsync(user.UserId, id, token);
+    public Task<FilamentSpool?> GetAsync(Guid id, CancellationToken token)
+    {
+        return repository.FindAsync(user.UserId, id, token);
+    }
 
     public async Task<FilamentSpool> CreateAsync(decimal initial, decimal remaining,
         SpoolDetails details, CancellationToken token)
@@ -40,4 +44,6 @@ public sealed class FilamentService(IFilamentRepository repository, ICurrentUser
     }
 }
 
-public sealed class SpoolArchivedException : Exception { }
+public sealed class SpoolArchivedException : Exception
+{
+}

@@ -2,10 +2,6 @@ namespace PrintMindAI.Domain.Printers;
 
 public sealed record BuildVolume
 {
-    public decimal WidthMm { get; }
-    public decimal DepthMm { get; }
-    public decimal HeightMm { get; }
-
     public BuildVolume(decimal widthMm, decimal depthMm, decimal heightMm)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthMm);
@@ -13,4 +9,8 @@ public sealed record BuildVolume
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(heightMm);
         (WidthMm, DepthMm, HeightMm) = (widthMm, depthMm, heightMm);
     }
+
+    public decimal WidthMm { get; }
+    public decimal DepthMm { get; }
+    public decimal HeightMm { get; }
 }

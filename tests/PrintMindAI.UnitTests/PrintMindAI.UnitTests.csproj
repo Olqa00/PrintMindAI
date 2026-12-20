@@ -4,9 +4,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/backend/PrintMindAI.Domain/PrintMindAI.Domain.csproj" />
-    <ProjectReference Include="../../src/backend/PrintMindAI.Application/PrintMindAI.Application.csproj" />
-    <PackageReference Include="MSTest" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <ProjectReference Include="../../src/backend/PrintMindAI.Domain/PrintMindAI.Domain.csproj"/>
+    <ProjectReference Include="../../src/backend/PrintMindAI.Application/PrintMindAI.Application.csproj"/>
+    <PackageReference Include="MSTest"/>
+    <PackageReference Include="Microsoft.NET.Test.Sdk"/>
   </ItemGroup>
 </Project>

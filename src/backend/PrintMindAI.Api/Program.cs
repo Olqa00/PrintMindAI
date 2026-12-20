@@ -13,10 +13,7 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+if (app.Environment.IsDevelopment()) app.MapOpenApi();
 
 app.MapControllers();
 app.MapHealthChecks("/health");
@@ -26,4 +23,6 @@ app.MapGet("/health/ready", async (PrintMindDbContext db, CancellationToken toke
         : Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Database unavailable"));
 app.Run();
 
-public partial class Program { }
+public partial class Program
+{
+}

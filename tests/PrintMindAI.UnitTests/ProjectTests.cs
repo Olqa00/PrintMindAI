@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PrintMindAI.Domain.Projects;
 
 namespace PrintMindAI.UnitTests;
@@ -28,16 +27,21 @@ public sealed class ProjectTests
     [DataRow("https://127.0.0.1/")]
     [DataRow("https://makerworld.com:8888")]
     [DataRow("https://makerworld.com.example.org/")]
-    public void RejectsUnsafeOrMismatchedLinks(string url) =>
+    public void RejectsUnsafeOrMismatchedLinks(string url)
+    {
         Assert.ThrowsExactly<ArgumentException>(() => new Project(Guid.NewGuid(),
             Input with { Source = ModelSource.MakerWorld, ModelUrl = url }));
+    }
 
     [TestMethod]
     public void InvalidEditPreservesDetails()
     {
         var project = new Project(Guid.NewGuid(), Input);
-        foreach (var invalid in new[] { Input with { Title = " " }, Input with { AttachmentNames = ["../file"] },
-            Input with { OriginalUrl = "https://example.org" }, Input with { Status = (ProjectStatus)99 } })
+        foreach (var invalid in new[]
+                 {
+                     Input with { Title = " " }, Input with { AttachmentNames = ["../file"] },
+                     Input with { OriginalUrl = "https://example.org" }, Input with { Status = (ProjectStatus)99 }
+                 })
             Assert.ThrowsExactly<ArgumentException>(() => project.Update(invalid));
         Assert.AreEqual("Clip", project.Title);
     }

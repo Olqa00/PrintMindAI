@@ -11,8 +11,8 @@ internal sealed class PrinterConfiguration : IEntityTypeConfiguration<Printer>
         builder.ToTable("Printers", table =>
         {
             table.HasCheckConstraint("CK_Printer_Volume", """
-                "WidthMm" > 0 AND "DepthMm" > 0 AND "HeightMm" > 0
-                """);
+                                                          "WidthMm" > 0 AND "DepthMm" > 0 AND "HeightMm" > 0
+                                                          """);
             table.HasCheckConstraint("CK_Printer_Power", "\"DefaultPowerWatts\" > 0");
         });
         builder.Property(p => p.Id).ValueGeneratedNever();

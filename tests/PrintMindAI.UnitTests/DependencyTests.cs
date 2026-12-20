@@ -1,5 +1,4 @@
 using System.Xml.Linq;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace PrintMindAI.UnitTests;
 
@@ -12,10 +11,7 @@ public sealed class DependencyTests
     public void InnerLayersKeepOnlyApprovedReferences(string layer, string expected)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root != null && !File.Exists(Path.Combine(root.FullName, "PrintMindAI.slnx")))
-        {
-            root = root.Parent;
-        }
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "PrintMindAI.slnx"))) root = root.Parent;
 
         Assert.IsNotNull(root);
         var name = $"PrintMindAI.{layer}";

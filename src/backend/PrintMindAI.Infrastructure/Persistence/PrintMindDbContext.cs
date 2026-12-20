@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Printers;
 using PrintMindAI.Domain.Projects;
-using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Infrastructure.Persistence.Configurations;
 
 namespace PrintMindAI.Infrastructure.Persistence;

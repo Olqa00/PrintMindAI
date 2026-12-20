@@ -5,11 +5,15 @@ namespace PrintMindAI.Application.Projects;
 
 public sealed class ProjectService(IProjectRepository repository, ICurrentUser user)
 {
-    public Task<IReadOnlyList<Project>> ListAsync(bool archived, CancellationToken token) =>
-        repository.ListAsync(user.UserId, archived, token);
+    public Task<IReadOnlyList<Project>> ListAsync(bool archived, CancellationToken token)
+    {
+        return repository.ListAsync(user.UserId, archived, token);
+    }
 
-    public Task<Project?> GetAsync(Guid id, CancellationToken token) =>
-        repository.FindAsync(user.UserId, id, token);
+    public Task<Project?> GetAsync(Guid id, CancellationToken token)
+    {
+        return repository.FindAsync(user.UserId, id, token);
+    }
 
     public async Task<Project> CreateAsync(
         ProjectDetails details, CancellationToken token)
@@ -40,4 +44,6 @@ public sealed class ProjectService(IProjectRepository repository, ICurrentUser u
     }
 }
 
-public sealed class ProjectArchivedException : Exception { }
+public sealed class ProjectArchivedException : Exception
+{
+}

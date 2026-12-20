@@ -1,10 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PrintMindAI.Api.Contracts.Printers;
 using PrintMindAI.Domain.Printers;
 using PrintMindAI.Infrastructure.Persistence;
@@ -17,10 +15,10 @@ namespace PrintMindAI.IntegrationTests;
 public sealed class PrinterApiTests
 {
     private const string Url = "/api/v1/printers";
-    private static readonly CreatePrinterRequest Input = new("Desk", "Maker", "Test", new(10, 20, 30), 42.5m);
+    private static readonly CreatePrinterRequest Input = new("Desk", "Maker", "Test", new VolumeDto(10, 20, 30), 42.5m);
     private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:18.7").Build();
-    private WebApplicationFactory<Program> factory = null!;
     private HttpClient client = null!;
+    private WebApplicationFactory<Program> factory = null!;
 
     [TestInitialize]
     public async Task Initialize()
@@ -55,7 +53,8 @@ public sealed class PrinterApiTests
         Assert.AreEqual(Input.BuildVolume, printer.BuildVolume);
         Assert.HasCount(1, (await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
 
-        using var edit = await client.PatchAsJsonAsync(uri, new { name = "Office", buildVolume = new VolumeDto(2, 3, 4) });
+        using var edit =
+            await client.PatchAsJsonAsync(uri, new { name = "Office", buildVolume = new VolumeDto(2, 3, 4) });
         edit.EnsureSuccessStatusCode();
         Assert.AreEqual(42.5m, (await edit.Content.ReadFromJsonAsync<PrinterResponse>())!.DefaultPowerWatts);
         using var clear = await client.PatchAsJsonAsync(uri, new { defaultPowerWatts = (decimal?)null });
@@ -78,19 +77,27 @@ public sealed class PrinterApiTests
     [TestMethod]
     public async Task RejectsInvalidInputAndOwnerInjection()
     {
-        foreach (var request in new[] { Input with { Name = " " }, Input with { Manufacturer = "" },
-            Input with { Model = "" }, Input with { DefaultPowerWatts = 0 }, Input with { BuildVolume = new(-1, 1, 1) } })
+        foreach (var request in new[]
+                 {
+                     Input with { Name = " " }, Input with { Manufacturer = "" },
+                     Input with { Model = "" }, Input with { DefaultPowerWatts = 0 },
+                     Input with { BuildVolume = new VolumeDto(-1, 1, 1) }
+                 })
         {
             using var response = await client.PostAsJsonAsync(Url, request);
             Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.AreEqual("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         }
+
         var injected = new { Input.Name, Input.Manufacturer, Input.Model, Input.BuildVolume, ownerId = Guid.NewGuid() };
         Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Url, injected)).StatusCode);
         Assert.IsEmpty((await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
         var uri = (await client.PostAsJsonAsync(Url, Input)).Headers.Location!;
-        foreach (var change in new object[] { new { ownerId = Guid.NewGuid() }, new { name = (string?)null },
-            new { defaultPowerWatts = -1 }, new { name = " " }, new { } })
+        foreach (var change in new object[]
+                 {
+                     new { ownerId = Guid.NewGuid() }, new { name = (string?)null },
+                     new { defaultPowerWatts = -1 }, new { name = " " }, new { }
+                 })
             Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PatchAsJsonAsync(uri, change)).StatusCode);
     }
 
@@ -99,14 +106,15 @@ public sealed class PrinterApiTests
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PrintMindDbContext>();
-        var other = new Printer(Guid.NewGuid(), "Other", "Test", "Test", new(1, 2, 3), null);
+        var other = new Printer(Guid.NewGuid(), "Other", "Test", "Test", new BuildVolume(1, 2, 3), null);
         db.Printers.Add(other);
         await db.SaveChangesAsync();
         var uri = $"{Url}/{other.Id}";
         client.DefaultRequestHeaders.Add("X-Owner-Id", other.OwnerId.ToString());
         Assert.IsEmpty((await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync(uri)).StatusCode);
-        Assert.AreEqual(HttpStatusCode.NotFound, (await client.PatchAsJsonAsync(uri, new { name = "Test" })).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound,
+            (await client.PatchAsJsonAsync(uri, new { name = "Test" })).StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.PostAsync(uri + "/archive", null)).StatusCode);
         await db.Entry(other).ReloadAsync();
         Assert.AreEqual("Other", other.Name);

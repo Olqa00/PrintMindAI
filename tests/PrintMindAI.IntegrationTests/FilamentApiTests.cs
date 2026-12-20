@@ -1,10 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PrintMindAI.Api.Contracts.Filaments;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Infrastructure.Persistence;
@@ -17,10 +15,13 @@ namespace PrintMindAI.IntegrationTests;
 public sealed class FilamentApiTests
 {
     private const string Url = "/api/v1/filaments";
-    private static readonly CreateSpoolRequest Input = new(new("Maker", "PLA", "Mint", PurchasePrice: 15.75m, ColorHex: "#aabbcc"), 750, 150);
+
+    private static readonly CreateSpoolRequest Input =
+        new(new SpoolMetadata("Maker", "PLA", "Mint", PurchasePrice: 15.75m, ColorHex: "#aabbcc"), 750, 150);
+
     private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:18.7").Build();
-    private WebApplicationFactory<Program> factory = null!;
     private HttpClient client = null!;
+    private WebApplicationFactory<Program> factory = null!;
 
     [TestInitialize]
     public async Task Initialize()
@@ -64,8 +65,11 @@ public sealed class FilamentApiTests
         Assert.AreEqual(1, list.LowCount);
         Assert.AreEqual(1, list.EmptyCount);
 
-        var edit = Input.Details with { Currency = "USD", PurchasePrice = null, LowStockThresholdGrams = 10,
-            StorageLocation = "Shelf 2", OpenedAt = new DateOnly(2026, 1, 1), ColorHex = "#AABBCC" };
+        var edit = Input.Details with
+        {
+            Currency = "USD", PurchasePrice = null, LowStockThresholdGrams = 10,
+            StorageLocation = "Shelf 2", OpenedAt = new DateOnly(2026, 1, 1), ColorHex = "#AABBCC"
+        };
         using var result = await client.PutAsJsonAsync(uri + "/details", edit);
         result.EnsureSuccessStatusCode();
         var updated = await client.GetFromJsonAsync<SpoolResponse>(uri);
@@ -84,19 +88,27 @@ public sealed class FilamentApiTests
     [TestMethod]
     public async Task RejectsInvalidPricingAndUntrackedInventoryChanges()
     {
-        foreach (var request in new[] { Input with { RemainingWeightGrams = null },
-            Input with { RemainingWeightGrams = 751 }, Input with { RemainingWeightGrams = -1 },
-            Input with { Details = Input.Details with { Currency = "XYZ" } },
-            Input with { Details = Input.Details with { PurchasePrice = -1 } } })
+        foreach (var request in new[]
+                 {
+                     Input with { RemainingWeightGrams = null },
+                     Input with { RemainingWeightGrams = 751 }, Input with { RemainingWeightGrams = -1 },
+                     Input with { Details = Input.Details with { Currency = "XYZ" } },
+                     Input with { Details = Input.Details with { PurchasePrice = -1 } }
+                 })
         {
             using var response = await client.PostAsJsonAsync(Url, request);
             Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.AreEqual("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         }
-        var injected = new { Input.Details, Input.InitialWeightGrams, Input.RemainingWeightGrams, ownerId = Guid.NewGuid() };
+
+        var injected = new
+            { Input.Details, Input.InitialWeightGrams, Input.RemainingWeightGrams, ownerId = Guid.NewGuid() };
         Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Url, injected)).StatusCode);
         var uri = (await client.PostAsJsonAsync(Url, Input)).Headers.Location!;
-        var change = new { Input.Details.Manufacturer, Input.Details.MaterialType, Input.Details.ColorName, remainingWeightGrams = 0 };
+        var change = new
+        {
+            Input.Details.Manufacturer, Input.Details.MaterialType, Input.Details.ColorName, remainingWeightGrams = 0
+        };
         Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(uri + "/details", change)).StatusCode);
     }
 
@@ -114,7 +126,8 @@ public sealed class FilamentApiTests
         Assert.IsEmpty(list!.Items);
         Assert.AreEqual(0m, list.RemainingGrams);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync(uri)).StatusCode);
-        Assert.AreEqual(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(uri + "/details", Input.Details)).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound,
+            (await client.PutAsJsonAsync(uri + "/details", Input.Details)).StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.PostAsync(uri + "/archive", null)).StatusCode);
     }
 }

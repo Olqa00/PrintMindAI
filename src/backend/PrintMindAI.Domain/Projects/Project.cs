@@ -1,17 +1,48 @@
 namespace PrintMindAI.Domain.Projects;
 
-public enum ProjectStatus { Idea, InProgress, ReadyToPrint, Completed, Archived }
-public enum DesignKind { MyDesign, ThirdParty, Remix }
-public enum ModelSource { Own, MakerWorld, Printables, Thingiverse, Cults3D, Other }
+public enum ProjectStatus
+{
+    Idea,
+    InProgress,
+    ReadyToPrint,
+    Completed,
+    Archived
+}
 
-public sealed record ProjectDetails(string Title, ProjectStatus Status, DesignKind Design,
-    ModelSource? Source = null, string? Description = null, string? Author = null,
-    string? License = null, string? ModelUrl = null, string? OriginalUrl = null,
+public enum DesignKind
+{
+    MyDesign,
+    ThirdParty,
+    Remix
+}
+
+public enum ModelSource
+{
+    Own,
+    MakerWorld,
+    Printables,
+    Thingiverse,
+    Cults3D,
+    Other
+}
+
+public sealed record ProjectDetails(
+    string Title,
+    ProjectStatus Status,
+    DesignKind Design,
+    ModelSource? Source = null,
+    string? Description = null,
+    string? Author = null,
+    string? License = null,
+    string? ModelUrl = null,
+    string? OriginalUrl = null,
     string[]? AttachmentNames = null);
 
 public sealed class Project
 {
-    private Project() { }
+    private Project()
+    {
+    }
 
     public Project(Guid ownerId, ProjectDetails details)
     {
@@ -39,10 +70,10 @@ public sealed class Project
     public void Update(ProjectDetails details)
     {
         if (!Enum.IsDefined(details.Status) || !Enum.IsDefined(details.Design) ||
-            details.Source is { } source && !Enum.IsDefined(source))
+            (details.Source is { } source && !Enum.IsDefined(source)))
             throw new ArgumentException("Invalid project category.");
         var title = Clean(details.Title, 160, nameof(Title)) ??
-            throw new ArgumentException("Enter a title.", nameof(Title));
+                    throw new ArgumentException("Enter a title.", nameof(Title));
         var description = Clean(details.Description, 4000, nameof(Description));
         var author = Clean(details.Author, 160, nameof(Author));
         var license = Clean(details.License, 200, nameof(License));
@@ -56,7 +87,8 @@ public sealed class Project
 
         var names = details.AttachmentNames ?? [];
         if (names.Length > 20 || names.Any(n => string.IsNullOrWhiteSpace(n) || n.Length > 200 ||
-            n.Trim() is "." or ".." || n.Any(char.IsControl) || n.IndexOfAny(['/', '\\', ':']) >= 0))
+                                                n.Trim() is "." or ".." || n.Any(char.IsControl) ||
+                                                n.IndexOfAny(['/', '\\', ':']) >= 0))
             throw new ArgumentException("Enter up to 20 filenames without paths.", nameof(AttachmentNames));
 
         Title = title;
@@ -102,12 +134,15 @@ public sealed class Project
         return uri;
     }
 
-    private static ModelSource Platform(string host) => host switch
+    private static ModelSource Platform(string host)
     {
-        "makerworld.com" or "www.makerworld.com" => ModelSource.MakerWorld,
-        "printables.com" or "www.printables.com" => ModelSource.Printables,
-        "thingiverse.com" or "www.thingiverse.com" => ModelSource.Thingiverse,
-        "cults3d.com" or "www.cults3d.com" => ModelSource.Cults3D,
-        _ => ModelSource.Other
-    };
+        return host switch
+        {
+            "makerworld.com" or "www.makerworld.com" => ModelSource.MakerWorld,
+            "printables.com" or "www.printables.com" => ModelSource.Printables,
+            "thingiverse.com" or "www.thingiverse.com" => ModelSource.Thingiverse,
+            "cults3d.com" or "www.cults3d.com" => ModelSource.Cults3D,
+            _ => ModelSource.Other
+        };
+    }
 }

@@ -12,7 +12,7 @@ public sealed class FilamentsController(FilamentService service) : ControllerBas
     public async Task<SpoolList> List([FromQuery] bool archived, CancellationToken token)
     {
         var items = (await service.ListAsync(archived, token)).Select(SpoolResponse.From).ToArray();
-        return new(items, items.Sum(s => s.RemainingWeightGrams),
+        return new SpoolList(items, items.Sum(s => s.RemainingWeightGrams),
             items.Count(s => s.Stock == "low"), items.Count(s => s.Stock == "empty"));
     }
 
@@ -32,7 +32,10 @@ public sealed class FilamentsController(FilamentService service) : ControllerBas
                 request.RemainingWeightGrams!.Value, request.Details.ToDomain(), token);
             return CreatedAtAction(nameof(Get), new { spool.Id }, SpoolResponse.From(spool));
         }
-        catch (ArgumentException error) { return InvalidSpool(error); }
+        catch (ArgumentException error)
+        {
+            return InvalidSpool(error);
+        }
     }
 
     [HttpPut("{id:guid}/details")]
@@ -43,15 +46,27 @@ public sealed class FilamentsController(FilamentService service) : ControllerBas
             var spool = await service.UpdateAsync(id, request.ToDomain(), token);
             return spool is null ? NotFound() : SpoolResponse.From(spool);
         }
-        catch (ArgumentException error) { return InvalidSpool(error); }
-        catch (SpoolArchivedException) { return Problem(statusCode: 409, title: "Spool is archived."); }
+        catch (ArgumentException error)
+        {
+            return InvalidSpool(error);
+        }
+        catch (SpoolArchivedException)
+        {
+            return Problem(statusCode: 409, title: "Spool is archived.");
+        }
     }
 
     [HttpPost("{id:guid}/archive")]
     public async Task<IActionResult> Archive(Guid id, CancellationToken token)
     {
-        try { return await service.ArchiveAsync(id, token) ? NoContent() : NotFound(); }
-        catch (SpoolArchivedException) { return NoContent(); }
+        try
+        {
+            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
+        }
+        catch (SpoolArchivedException)
+        {
+            return NoContent();
+        }
     }
 
     private ActionResult InvalidSpool(ArgumentException error)

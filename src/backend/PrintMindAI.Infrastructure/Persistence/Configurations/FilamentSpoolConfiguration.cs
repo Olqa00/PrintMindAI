@@ -11,17 +11,17 @@ internal sealed class FilamentSpoolConfiguration : IEntityTypeConfiguration<Fila
         builder.ToTable("FilamentSpools", table =>
         {
             table.HasCheckConstraint("CK_Spool_Weight", """
-                "InitialWeightGrams" > 0 AND "RemainingWeightGrams" BETWEEN 0 AND "InitialWeightGrams"
-                """);
+                                                        "InitialWeightGrams" > 0 AND "RemainingWeightGrams" BETWEEN 0 AND "InitialWeightGrams"
+                                                        """);
             table.HasCheckConstraint("CK_Spool_Threshold", """
-                "LowStockThresholdGrams" BETWEEN 0 AND "InitialWeightGrams"
-                """);
+                                                           "LowStockThresholdGrams" BETWEEN 0 AND "InitialWeightGrams"
+                                                           """);
             table.HasCheckConstraint("CK_Spool_Price", """
-                "PurchasePrice" >= 0 AND "PurchasePrice" = round("PurchasePrice", 2)
-                """);
+                                                       "PurchasePrice" >= 0 AND "PurchasePrice" = round("PurchasePrice", 2)
+                                                       """);
             table.HasCheckConstraint("CK_Spool_Currency", """
-                "Currency" IN ('PLN', 'EUR', 'USD')
-                """);
+                                                          "Currency" IN ('PLN', 'EUR', 'USD')
+                                                          """);
         });
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Property(s => s.ArchivedAtUtc).IsConcurrencyToken();

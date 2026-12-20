@@ -9,8 +9,10 @@ namespace PrintMindAI.Api.Controllers;
 public sealed class PrintersController(PrinterService service) : ControllerBase
 {
     [HttpGet]
-    public async Task<IEnumerable<PrinterResponse>> List([FromQuery] bool archived, CancellationToken token) =>
-        (await service.ListAsync(archived, token)).Select(PrinterResponse.From);
+    public async Task<IEnumerable<PrinterResponse>> List([FromQuery] bool archived, CancellationToken token)
+    {
+        return (await service.ListAsync(archived, token)).Select(PrinterResponse.From);
+    }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PrinterResponse>> Get(Guid id, CancellationToken token)
@@ -24,15 +26,19 @@ public sealed class PrintersController(PrinterService service) : ControllerBase
     {
         try
         {
-            var p = await service.CreateAsync(new(request.Name, request.Manufacturer, request.Model,
+            var p = await service.CreateAsync(new PrinterInput(request.Name, request.Manufacturer, request.Model,
                 request.BuildVolume.ToDomain(), request.DefaultPowerWatts), token);
             return CreatedAtAction(nameof(Get), new { p.Id }, PrinterResponse.From(p));
         }
-        catch (ArgumentException ex) { return InvalidPrinter(ex); }
+        catch (ArgumentException ex)
+        {
+            return InvalidPrinter(ex);
+        }
     }
 
     [HttpPatch("{id:guid}")]
-    public async Task<ActionResult<PrinterResponse>> Update(Guid id, UpdatePrinterRequest request, CancellationToken token)
+    public async Task<ActionResult<PrinterResponse>> Update(Guid id, UpdatePrinterRequest request,
+        CancellationToken token)
     {
         if (request.Name is null && request.Manufacturer is null && request.Model is null &&
             request.BuildVolume is null && !request.ChangePower)
@@ -40,25 +46,38 @@ public sealed class PrintersController(PrinterService service) : ControllerBase
 
         try
         {
-            var p = await service.UpdateAsync(id, new(request.Name, request.Manufacturer, request.Model,
+            var p = await service.UpdateAsync(id, new PrinterChanges(request.Name, request.Manufacturer, request.Model,
                 request.BuildVolume?.ToDomain(), request.ChangePower, request.DefaultPowerWatts), token);
             return p is null ? NotFound() : PrinterResponse.From(p);
         }
-        catch (ArgumentException ex) { return InvalidPrinter(ex); }
-        catch (PrinterArchivedException) { return Problem(statusCode: 409, title: "Printer is archived."); }
+        catch (ArgumentException ex)
+        {
+            return InvalidPrinter(ex);
+        }
+        catch (PrinterArchivedException)
+        {
+            return Problem(statusCode: 409, title: "Printer is archived.");
+        }
     }
 
     [HttpPost("{id:guid}/archive")]
     public async Task<IActionResult> Archive(Guid id, CancellationToken token)
     {
-        try { return await service.ArchiveAsync(id, token) ? NoContent() : NotFound(); }
-        catch (PrinterArchivedException) { return NoContent(); }
+        try
+        {
+            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
+        }
+        catch (PrinterArchivedException)
+        {
+            return NoContent();
+        }
     }
 
     private ActionResult InvalidPrinter(ArgumentException error)
     {
         ModelState.AddModelError(error.ParamName ?? "printer", error is ArgumentOutOfRangeException
-            ? "Enter a positive value." : "Enter a non-empty value.");
+            ? "Enter a positive value."
+            : "Enter a non-empty value.");
         return ValidationProblem(ModelState);
     }
 }

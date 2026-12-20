@@ -3,19 +3,32 @@ using PrintMindAI.Domain.Printers;
 
 namespace PrintMindAI.Application.Printers;
 
-public sealed record PrinterInput(string Name, string Manufacturer, string Model,
-    BuildVolume Volume, decimal? Power);
+public sealed record PrinterInput(
+    string Name,
+    string Manufacturer,
+    string Model,
+    BuildVolume Volume,
+    decimal? Power);
 
-public sealed record PrinterChanges(string? Name, string? Manufacturer, string? Model,
-    BuildVolume? Volume, bool ChangePower, decimal? Power);
+public sealed record PrinterChanges(
+    string? Name,
+    string? Manufacturer,
+    string? Model,
+    BuildVolume? Volume,
+    bool ChangePower,
+    decimal? Power);
 
 public sealed class PrinterService(IPrinterRepository repository, ICurrentUser user)
 {
-    public Task<IReadOnlyList<Printer>> ListAsync(bool archived, CancellationToken token) =>
-        repository.ListAsync(user.UserId, archived, token);
+    public Task<IReadOnlyList<Printer>> ListAsync(bool archived, CancellationToken token)
+    {
+        return repository.ListAsync(user.UserId, archived, token);
+    }
 
-    public Task<Printer?> GetAsync(Guid id, CancellationToken token) =>
-        repository.FindAsync(user.UserId, id, token);
+    public Task<Printer?> GetAsync(Guid id, CancellationToken token)
+    {
+        return repository.FindAsync(user.UserId, id, token);
+    }
 
     public async Task<Printer> CreateAsync(PrinterInput input, CancellationToken token)
     {
@@ -48,4 +61,6 @@ public sealed class PrinterService(IPrinterRepository repository, ICurrentUser u
     }
 }
 
-public sealed class PrinterArchivedException : Exception { }
+public sealed class PrinterArchivedException : Exception
+{
+}

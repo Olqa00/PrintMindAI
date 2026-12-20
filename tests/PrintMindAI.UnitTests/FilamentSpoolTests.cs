@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PrintMindAI.Domain.Filaments;
 
 namespace PrintMindAI.UnitTests;
@@ -25,9 +24,11 @@ public sealed class FilamentSpoolTests
     [DataRow(-1, 0)]
     [DataRow(500, -1)]
     [DataRow(500, 501)]
-    public void RejectsInvalidStock(int initial, int remaining) =>
+    public void RejectsInvalidStock(int initial, int remaining)
+    {
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
             new FilamentSpool(Guid.NewGuid(), initial, remaining, Details));
+    }
 
     [TestMethod]
     public void UsesOriginalNetWeightAndSupportsCustomThreshold()
@@ -45,10 +46,13 @@ public sealed class FilamentSpoolTests
     public void RejectsInvalidEditsWithoutChangingState()
     {
         var spool = new FilamentSpool(Guid.NewGuid(), 100, 0, Details);
-        foreach (var invalid in new[] { Details with { PurchasePrice = -1 }, Details with { Currency = "GBP" },
-            Details with { PurchasePrice = 0.001m }, Details with { LowStockThresholdGrams = 101 },
-            Details with { LowStockThresholdGrams = -1 }, Details with { ColorHex = "#fake00" },
-            Details with { MaterialType = " " }, Details with { ColorName = "" } })
+        foreach (var invalid in new[]
+                 {
+                     Details with { PurchasePrice = -1 }, Details with { Currency = "GBP" },
+                     Details with { PurchasePrice = 0.001m }, Details with { LowStockThresholdGrams = 101 },
+                     Details with { LowStockThresholdGrams = -1 }, Details with { ColorHex = "#fake00" },
+                     Details with { MaterialType = " " }, Details with { ColorName = "" }
+                 })
             Assert.Throws<ArgumentException>(() => spool.Update(invalid));
         Assert.IsTrue(spool.IsEmpty);
         Assert.IsNull(spool.PurchasePrice);

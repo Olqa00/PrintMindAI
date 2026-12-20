@@ -2,6 +2,20 @@ namespace PrintMindAI.Domain.Printers;
 
 public sealed class Printer
 {
+    private Printer()
+    {
+    }
+
+    public Printer(Guid ownerId, string name, string manufacturer, string model,
+        BuildVolume volume, decimal? power)
+    {
+        if (ownerId == Guid.Empty) throw new ArgumentException("Owner is required.", nameof(ownerId));
+        Id = Guid.NewGuid();
+        OwnerId = ownerId;
+        Update(name, manufacturer, model, volume, power);
+        CreatedAtUtc = UpdatedAtUtc;
+    }
+
     public Guid Id { get; private set; }
     public Guid OwnerId { get; private set; }
     public string Name { get; private set; } = null!;
@@ -13,18 +27,6 @@ public sealed class Printer
     public DateTimeOffset UpdatedAtUtc { get; private set; }
     public DateTimeOffset? ArchivedAtUtc { get; private set; }
     public bool IsArchived => ArchivedAtUtc.HasValue;
-
-    private Printer() { }
-
-    public Printer(Guid ownerId, string name, string manufacturer, string model,
-        BuildVolume volume, decimal? power)
-    {
-        if (ownerId == Guid.Empty) throw new ArgumentException("Owner is required.", nameof(ownerId));
-        Id = Guid.NewGuid();
-        OwnerId = ownerId;
-        Update(name, manufacturer, model, volume, power);
-        CreatedAtUtc = UpdatedAtUtc;
-    }
 
     public void Update(string name, string manufacturer, string model, BuildVolume volume, decimal? power)
     {

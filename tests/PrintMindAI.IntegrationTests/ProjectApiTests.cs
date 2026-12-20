@@ -1,10 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PrintMindAI.Api.Contracts.Projects;
 using PrintMindAI.Domain.Projects;
 using PrintMindAI.Infrastructure.Persistence;
@@ -17,12 +15,14 @@ namespace PrintMindAI.IntegrationTests;
 public sealed class ProjectApiTests
 {
     private const string Url = "/api/v1/projects";
+
     private static readonly ProjectRequest Input = new("Clip", "ReadyToPrint", "Remix",
         ModelUrl: "https://makerworld.com/en/models/1", OriginalUrl: "https://example.org/original",
         AttachmentNames: ["clip.3mf"]);
+
     private readonly PostgreSqlContainer postgres = new PostgreSqlBuilder("postgres:18.7").Build();
-    private WebApplicationFactory<Program> factory = null!;
     private HttpClient client = null!;
+    private WebApplicationFactory<Program> factory = null!;
 
     [TestInitialize]
     public async Task Initialize()
@@ -70,8 +70,12 @@ public sealed class ProjectApiTests
     [TestMethod]
     public async Task InvalidRequestsDoNotPersist()
     {
-        foreach (var request in new object[] { Input with { Status = "0" }, Input with { OriginalUrl = "file:///x" },
-            Input with { Title = " " }, new { Input.Title, Input.Design, Input.Status, OwnerId = Guid.NewGuid() } })
+        foreach (var request in new object[]
+                 {
+                     Input with { Status = "0" }, Input with { OriginalUrl = "file:///x" },
+                     Input with { Title = " " },
+                     new { Input.Title, Input.Design, Input.Status, OwnerId = Guid.NewGuid() }
+                 })
             Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Url, request)).StatusCode);
         Assert.IsEmpty((await client.GetFromJsonAsync<ProjectResponse[]>(Url))!);
     }
