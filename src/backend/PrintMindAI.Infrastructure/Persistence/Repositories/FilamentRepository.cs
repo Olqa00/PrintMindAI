@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PrintMindAI.Application.Filaments;
+using PrintMindAI.Application.Filaments.Exceptions;
 using PrintMindAI.Domain.Filaments;
 
 namespace PrintMindAI.Infrastructure.Persistence.Repositories;
