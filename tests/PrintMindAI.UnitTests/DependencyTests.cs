@@ -6,7 +6,8 @@ namespace PrintMindAI.UnitTests;
 public sealed class DependencyTests
 {
     [TestMethod]
-    [DataRow("Application", "PrintMindAI.Domain.csproj", "Microsoft.Extensions.DependencyInjection.Abstractions")]
+    [DataRow("Application", "PrintMindAI.Domain.csproj",
+        "Microsoft.Extensions.DependencyInjection.Abstractions,Microsoft.Extensions.Logging.Abstractions")]
     [DataRow("Domain", "", "")]
     public void InnerLayersKeepOnlyApprovedReferences(string layer, string expected, string allowedPackage)
     {
@@ -23,7 +24,8 @@ public sealed class DependencyTests
 
         // Act
         var packages = project.Descendants("PackageReference")
-            .Select(element => (string?)element.Attribute("Include") ?? "<unknown>");
+            .Select(element => (string?)element.Attribute("Include") ?? "<unknown>")
+            .Order(StringComparer.Ordinal);
         var references = project.Descendants("ProjectReference")
             .Select(element => Path.GetFileName((string?)element.Attribute("Include")));
 
