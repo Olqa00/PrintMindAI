@@ -1,4 +1,4 @@
-using PrintMindAI.Domain.Printers;
+using PrintMindAI.Application.Printers;
 
 namespace PrintMindAI.Api.Contracts.Printers;
 
@@ -14,7 +14,7 @@ public sealed record PrinterResponse(
     DateTimeOffset UpdatedAtUtc,
     DateTimeOffset? ArchivedAtUtc)
 {
-    public static PrinterResponse From(Printer p)
+    public static PrinterResponse From(PrinterView p)
     {
         return new PrinterResponse(p.Id, p.Name, p.Manufacturer, p.Model,
             new VolumeDto(p.BuildVolume.WidthMm, p.BuildVolume.DepthMm, p.BuildVolume.HeightMm),

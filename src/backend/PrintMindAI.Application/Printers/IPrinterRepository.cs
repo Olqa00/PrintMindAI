@@ -8,7 +8,5 @@ public interface IPrinterRepository
 
     Task<Printer?> FindAsync(Guid ownerId, Guid id, CancellationToken token);
 
-    Task<IReadOnlyList<Printer>> ListAsync(Guid ownerId, bool archived, CancellationToken token);
-
     Task SaveAsync(CancellationToken token);
 }

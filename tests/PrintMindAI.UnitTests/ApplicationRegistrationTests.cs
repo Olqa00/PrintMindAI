@@ -8,6 +8,11 @@ using PrintMindAI.Application.Filaments.Commands.UpdateSpool;
 using PrintMindAI.Application.Filaments.Queries.GetSpoolById;
 using PrintMindAI.Application.Filaments.Queries.GetSpools;
 using PrintMindAI.Application.Printers;
+using PrintMindAI.Application.Printers.Commands.ArchivePrinter;
+using PrintMindAI.Application.Printers.Commands.CreatePrinter;
+using PrintMindAI.Application.Printers.Commands.UpdatePrinter;
+using PrintMindAI.Application.Printers.Queries.GetPrinterById;
+using PrintMindAI.Application.Printers.Queries.GetPrinters;
 using PrintMindAI.Application.Projects;
 
 namespace PrintMindAI.UnitTests;
@@ -16,13 +21,17 @@ namespace PrintMindAI.UnitTests;
 public sealed class ApplicationRegistrationTests
 {
     [TestMethod]
+    [DataRow(typeof(ICommandHandler<ArchivePrinterCommand, bool>), typeof(ArchivePrinterCommandHandler))]
     [DataRow(typeof(ICommandHandler<ArchiveSpoolCommand, bool>), typeof(ArchiveSpoolCommandHandler))]
+    [DataRow(typeof(ICommandHandler<CreatePrinterCommand, PrinterView>), typeof(CreatePrinterCommandHandler))]
     [DataRow(typeof(ICommandHandler<CreateSpoolCommand, SpoolView>), typeof(CreateSpoolCommandHandler))]
+    [DataRow(typeof(ICommandHandler<UpdatePrinterCommand, PrinterView?>), typeof(UpdatePrinterCommandHandler))]
     [DataRow(typeof(ICommandHandler<UpdateSpoolCommand, SpoolView?>), typeof(UpdateSpoolCommandHandler))]
+    [DataRow(typeof(IProjectService), typeof(ProjectService))]
+    [DataRow(typeof(IQueryHandler<GetPrinterByIdQuery, PrinterView?>), typeof(GetPrinterByIdQueryHandler))]
+    [DataRow(typeof(IQueryHandler<GetPrintersQuery, IReadOnlyList<PrinterView>>), typeof(GetPrintersQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetSpoolByIdQuery, SpoolView?>), typeof(GetSpoolByIdQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetSpoolsQuery, SpoolInventory>), typeof(GetSpoolsQueryHandler))]
-    [DataRow(typeof(IPrinterService), typeof(PrinterService))]
-    [DataRow(typeof(IProjectService), typeof(ProjectService))]
     public void RegistersScopedUseCases(Type contract, Type implementation)
     {
         // Arrange

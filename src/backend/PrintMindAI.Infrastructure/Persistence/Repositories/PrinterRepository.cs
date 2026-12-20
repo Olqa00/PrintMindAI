@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PrintMindAI.Application.Printers;
+using PrintMindAI.Application.Printers.Exceptions;
 using PrintMindAI.Domain.Printers;
 
 namespace PrintMindAI.Infrastructure.Persistence.Repositories;
@@ -16,13 +17,6 @@ internal sealed class PrinterRepository(PrintMindDbContext db, ILogger<PrinterRe
     public Task<Printer?> FindAsync(Guid ownerId, Guid id, CancellationToken token)
     {
         return Owned(ownerId).SingleOrDefaultAsync(p => p.Id == id, token);
-    }
-
-    public async Task<IReadOnlyList<Printer>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
-    {
-        return await Owned(ownerId).AsNoTracking()
-            .Where(p => p.ArchivedAtUtc.HasValue == archived)
-            .OrderBy(p => p.Name).ThenBy(p => p.Id).ToListAsync(token);
     }
 
     public async Task SaveAsync(CancellationToken token)

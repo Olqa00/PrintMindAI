@@ -1,24 +1,29 @@
 using Microsoft.AspNetCore.Mvc;
 using PrintMindAI.Api.Contracts.Printers;
+using PrintMindAI.Application.Abstractions.Messaging;
 using PrintMindAI.Application.Printers;
+using PrintMindAI.Application.Printers.Commands.ArchivePrinter;
+using PrintMindAI.Application.Printers.Commands.CreatePrinter;
+using PrintMindAI.Application.Printers.Commands.UpdatePrinter;
+using PrintMindAI.Application.Printers.Exceptions;
+using PrintMindAI.Application.Printers.Queries.GetPrinterById;
+using PrintMindAI.Application.Printers.Queries.GetPrinters;
 
 namespace PrintMindAI.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/printers")]
-public sealed class PrintersController(IPrinterService service) : ControllerBase
+public sealed class PrintersController(
+    ICommandHandler<ArchivePrinterCommand, bool> archivePrinter,
+    ICommandHandler<CreatePrinterCommand, PrinterView> createPrinter,
+    ICommandHandler<UpdatePrinterCommand, PrinterView?> updatePrinter,
+    IQueryHandler<GetPrinterByIdQuery, PrinterView?> getPrinter,
+    IQueryHandler<GetPrintersQuery, IReadOnlyList<PrinterView>> listPrinters) : ControllerBase
 {
     [HttpPost("{id:guid}/archive")]
     public async Task<IActionResult> Archive(Guid id, CancellationToken token)
     {
-        try
-        {
-            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
-        }
-        catch (PrinterArchivedException)
-        {
-            return NoContent();
-        }
+        return await archivePrinter.HandleAsync(new ArchivePrinterCommand(id), token) ? NoContent() : NotFound();
     }
 
     [HttpPost]
@@ -26,9 +31,10 @@ public sealed class PrintersController(IPrinterService service) : ControllerBase
     {
         try
         {
-            var p = await service.CreateAsync(new PrinterInput(request.Name, request.Manufacturer, request.Model,
-                request.BuildVolume.ToDomain(), request.DefaultPowerWatts), token);
-            return CreatedAtAction(nameof(Get), new { p.Id }, PrinterResponse.From(p));
+            var input = new PrinterInput(request.Name, request.Manufacturer, request.Model,
+                request.BuildVolume.ToDomain(), request.DefaultPowerWatts);
+            var printer = await createPrinter.HandleAsync(new CreatePrinterCommand(input), token);
+            return CreatedAtAction(nameof(Get), new { printer.Id }, PrinterResponse.From(printer));
         }
         catch (ArgumentException ex)
         {
@@ -39,14 +45,15 @@ public sealed class PrintersController(IPrinterService service) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PrinterResponse>> Get(Guid id, CancellationToken token)
     {
-        var p = await service.GetAsync(id, token);
-        return p is null ? NotFound() : PrinterResponse.From(p);
+        var printer = await getPrinter.HandleAsync(new GetPrinterByIdQuery(id), token);
+        return printer is null ? NotFound() : PrinterResponse.From(printer);
     }
 
     [HttpGet]
     public async Task<IEnumerable<PrinterResponse>> List([FromQuery] bool archived, CancellationToken token)
     {
-        return (await service.ListAsync(archived, token)).Select(PrinterResponse.From);
+        var items = await listPrinters.HandleAsync(new GetPrintersQuery(archived), token);
+        return items.Select(PrinterResponse.From);
     }
 
     [HttpPatch("{id:guid}")]
@@ -61,9 +68,10 @@ public sealed class PrintersController(IPrinterService service) : ControllerBase
 
         try
         {
-            var p = await service.UpdateAsync(id, new PrinterChanges(request.Name, request.Manufacturer, request.Model,
-                request.BuildVolume?.ToDomain(), request.ChangePower, request.DefaultPowerWatts), token);
-            return p is null ? NotFound() : PrinterResponse.From(p);
+            var changes = new PrinterChanges(request.Name, request.Manufacturer, request.Model,
+                request.BuildVolume?.ToDomain(), request.ChangePower, request.DefaultPowerWatts);
+            var printer = await updatePrinter.HandleAsync(new UpdatePrinterCommand(id, changes), token);
+            return printer is null ? NotFound() : PrinterResponse.From(printer);
         }
         catch (ArgumentException ex)
         {

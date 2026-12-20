@@ -1,4 +1,4 @@
-namespace PrintMindAI.Application.Printers;
+namespace PrintMindAI.Application.Printers.Exceptions;
 
 public sealed class PrinterArchivedException : Exception
 {
