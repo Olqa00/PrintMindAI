@@ -9,9 +9,5 @@ public interface IFilamentService
     Task<FilamentSpool> CreateAsync(decimal initial, decimal remaining,
         SpoolDetails details, CancellationToken token);
 
-    Task<FilamentSpool?> GetAsync(Guid id, CancellationToken token);
-
-    Task<IReadOnlyList<FilamentSpool>> ListAsync(bool archived, CancellationToken token);
-
     Task<FilamentSpool?> UpdateAsync(Guid id, SpoolDetails details, CancellationToken token);
 }

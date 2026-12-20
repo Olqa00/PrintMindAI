@@ -1,4 +1,4 @@
-using PrintMindAI.Domain.Filaments;
+using PrintMindAI.Application.Filaments;
 
 namespace PrintMindAI.Api.Contracts.Filaments;
 
@@ -14,15 +14,16 @@ public sealed record SpoolResponse(
     DateTimeOffset UpdatedAtUtc,
     DateTimeOffset? ArchivedAtUtc)
 {
-    public static SpoolResponse From(FilamentSpool s)
+    public static SpoolResponse From(SpoolView s)
     {
+        var details = s.Details;
         return new SpoolResponse(s.Id,
-            new SpoolMetadata(s.Manufacturer, s.MaterialType, s.ColorName, s.Currency, s.PurchasePrice,
-                s.LowStockThresholdGrams,
-                s.ProductLine, s.ColorHex, s.StorageLocation, s.OpenedAt),
+            new SpoolMetadata(details.Manufacturer, details.MaterialType, details.ColorName, details.Currency, details.PurchasePrice,
+                details.LowStockThresholdGrams,
+                details.ProductLine, details.ColorHex, details.StorageLocation, details.OpenedAt),
             s.InitialWeightGrams, s.RemainingWeightGrams, s.RemainingPercentage,
             s.CostPerKilogram is decimal rate ? decimal.Round(rate, 2, MidpointRounding.AwayFromZero) : null,
-            s.IsEmpty ? "empty" : s.IsLowStock ? "low" : "available",
+            s.Stock.ToString().ToLowerInvariant(),
             s.CreatedAtUtc, s.UpdatedAtUtc, s.ArchivedAtUtc);
     }
 }

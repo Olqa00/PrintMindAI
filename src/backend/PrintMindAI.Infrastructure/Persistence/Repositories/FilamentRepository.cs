@@ -18,13 +18,6 @@ internal sealed class FilamentRepository(PrintMindDbContext db, ILogger<Filament
         return Owned(ownerId).SingleOrDefaultAsync(p => p.Id == id, token);
     }
 
-    public async Task<IReadOnlyList<FilamentSpool>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
-    {
-        return await Owned(ownerId).AsNoTracking()
-            .Where(p => p.ArchivedAtUtc.HasValue == archived)
-            .OrderBy(p => p.Manufacturer).ThenBy(p => p.Id).ToListAsync(token);
-    }
-
     public async Task SaveAsync(CancellationToken token)
     {
         try

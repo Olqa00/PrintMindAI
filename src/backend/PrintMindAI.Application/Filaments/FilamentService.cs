@@ -9,7 +9,7 @@ public sealed class FilamentService(IFilamentRepository repository, ICurrentUser
 {
     public async Task<bool> ArchiveAsync(Guid id, CancellationToken token)
     {
-        var spool = await GetAsync(id, token);
+        var spool = await repository.FindAsync(user.UserId, id, token);
         if (spool is null)
         {
             logger.LogWarning("Spool {SpoolId} was not found", id);
@@ -37,21 +37,9 @@ public sealed class FilamentService(IFilamentRepository repository, ICurrentUser
         return spool;
     }
 
-    public Task<FilamentSpool?> GetAsync(Guid id, CancellationToken token)
-    {
-        logger.LogDebug("Looking up spool {SpoolId}", id);
-        return repository.FindAsync(user.UserId, id, token);
-    }
-
-    public Task<IReadOnlyList<FilamentSpool>> ListAsync(bool archived, CancellationToken token)
-    {
-        logger.LogDebug("Listing spools with archived flag {Archived}", archived);
-        return repository.ListAsync(user.UserId, archived, token);
-    }
-
     public async Task<FilamentSpool?> UpdateAsync(Guid id, SpoolDetails details, CancellationToken token)
     {
-        var spool = await GetAsync(id, token);
+        var spool = await repository.FindAsync(user.UserId, id, token);
         if (spool is null)
         {
             logger.LogWarning("Spool {SpoolId} was not found", id);

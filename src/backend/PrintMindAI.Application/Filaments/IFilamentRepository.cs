@@ -8,7 +8,5 @@ public interface IFilamentRepository
 
     Task<FilamentSpool?> FindAsync(Guid ownerId, Guid id, CancellationToken token);
 
-    Task<IReadOnlyList<FilamentSpool>> ListAsync(Guid ownerId, bool archived, CancellationToken token);
-
     Task SaveAsync(CancellationToken token);
 }
