@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router'
+import { PricingPage } from '../features/pricing/PricingPage'
 import { JobsPage } from '../features/jobs/JobsPage'
 import { ProjectsPage } from '../features/projects/ProjectsPage'
 import { FilamentsPage } from '../features/filaments/FilamentsPage'
@@ -10,10 +11,11 @@ export function WorkspaceRoutes() {
   return <Routes>
     <Route path="/" element={<Dashboard />} />
     <Route path="/printers" element={<PrintersPage />} />
+    <Route path="/cost-calculator" element={<PricingPage />} />
     <Route path="/print-jobs" element={<JobsPage />} />
     <Route path="/projects" element={<ProjectsPage />} />
     <Route path="/filaments" element={<FilamentsPage />} />
-    {pages.slice(1).filter(page => !['/print-jobs', '/printers', '/filaments', '/projects'].includes(page.path)).map(({ path, title, description, icon: Icon }) =>
+    {pages.slice(1).filter(page => !['/cost-calculator', '/print-jobs', '/printers', '/filaments', '/projects'].includes(page.path)).map(({ path, title, description, icon: Icon }) =>
       <Route key={path} path={path} element={<>
         <h1>{title}</h1>
         <section className="card placeholder">

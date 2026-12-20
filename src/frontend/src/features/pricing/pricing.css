@@ -1,0 +1,12 @@
+.cost-layout, .cost-history { display: grid; align-items: start; gap: 18px; min-width: 0; }
+.cost-history { grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); }
+.cost-summary dl > div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.cost-summary dd { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.cost-summary dl > div:nth-last-child(-n+2), .cost-summary summary { color: var(--primary); }
+.cost-summary details { margin-top: 12px; font-size: 14px; }
+.cost-summary summary { cursor: pointer; }
+.cost-layout p, .cost-history p { color: var(--secondary); font-size: 14px; }
+@media (min-width: 1100px) {
+  .cost-layout { grid-template-columns: minmax(0, 1fr) minmax(310px, 34%); }
+  .cost-result { position: sticky; top: 88px; }
+}
