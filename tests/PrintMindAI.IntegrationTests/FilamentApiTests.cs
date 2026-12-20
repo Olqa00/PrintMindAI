@@ -6,6 +6,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PrintMindAI.Api.Contracts.Filaments;
+using PrintMindAI.Application.Abstractions.Messaging;
+using PrintMindAI.Application.Filaments;
+using PrintMindAI.Application.Filaments.Queries.GetSpoolById;
+using PrintMindAI.Application.Filaments.Queries.GetSpools;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
@@ -51,6 +55,27 @@ public sealed class FilamentApiTests
         }
 
         await postgres.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task ArchiveRetryDoesNotPersistOrLogAnotherMutation()
+    {
+        // Arrange
+        using var created = await client.PostAsJsonAsync(Url, Input);
+        var uri = created.Headers.Location! + "/archive";
+        using var first = await client.PostAsync(uri, null);
+        first.EnsureSuccessStatusCode();
+
+        // Act
+        using var retry = await client.PostAsync(uri, null);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.NoContent, retry.StatusCode);
+        var trace = retry.Headers.GetValues("X-Trace-Id").Single();
+        var entries = logs.Entries.Where(entry => entry.TraceId == trace).ToArray();
+        Assert.IsTrue(entries.Any(entry => entry.Message.StartsWith("HTTP POST", StringComparison.Ordinal)));
+        Assert.IsFalse(entries.Any(entry => entry.Message.StartsWith("Archived spool", StringComparison.Ordinal)
+            || entry.Message.Contains("entries for spool operation", StringComparison.Ordinal)));
     }
 
     [TestMethod]
@@ -155,6 +180,29 @@ public sealed class FilamentApiTests
         var archived = await client.GetFromJsonAsync<SpoolList>(Url + "?archived=true");
         Assert.AreEqual(first.Id, archived!.Items.Single().Id);
         Assert.AreEqual(1, (await client.GetFromJsonAsync<SpoolList>(Url))!.EmptyCount);
+    }
+
+    [TestMethod]
+    public async Task QueriesReturnConsistentViewsWithoutTrackingEntities()
+    {
+        // Arrange
+        using var created = await client.PostAsJsonAsync(Url, Input);
+        created.EnsureSuccessStatusCode();
+        var spool = await created.Content.ReadFromJsonAsync<SpoolResponse>();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var db = services.GetRequiredService<PrintMindDbContext>();
+        var get = services.GetRequiredService<IQueryHandler<GetSpoolByIdQuery, SpoolView?>>();
+        var list = services.GetRequiredService<IQueryHandler<GetSpoolsQuery, SpoolInventory>>();
+
+        // Act
+        var detail = await get.HandleAsync(new GetSpoolByIdQuery(spool!.Id), CancellationToken.None);
+        var inventory = await list.HandleAsync(new GetSpoolsQuery(false), CancellationToken.None);
+
+        // Assert
+        Assert.AreEqual(detail, inventory.Items.Single());
+        Assert.AreEqual(spool.Id, detail!.Id);
+        Assert.IsEmpty(db.ChangeTracker.Entries<FilamentSpool>().ToArray());
     }
 
     [TestMethod]
