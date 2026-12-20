@@ -3,6 +3,7 @@ import { Disc3, Plus, X } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
 import { PageHeader } from '../../components/shared/States'
 import { archiveSpool, listSpools, saveSpool, type Inventory, type Spool } from './filamentsApi'
+import { StockHistory } from '../jobs/StockHistory'
 import { InventoryList } from './InventoryList'
 import { SpoolFacts, type Action } from './SpoolCard'
 import { SpoolForm } from './SpoolForm'
@@ -39,7 +40,7 @@ function SpoolPanel({ panel, close, saved }: { panel: Panel, close: () => void, 
       <Button aria-label="Close" disabled={busy} onClick={close}><X size={20}/></Button>
     </div>
     {panel.spool && <h3 className="mb-3">{panel.spool.details.manufacturer} · {panel.spool.details.materialType} {panel.spool.details.productLine} · {panel.spool.details.colorName}</h3>}
-    {panel.action === 'details' ? <SpoolFacts spool={panel.spool} /> :
+    {panel.action === 'details' ? <><SpoolFacts spool={panel.spool} /><StockHistory spool={panel.spool} saved={saved} /></> :
       panel.action === 'archive' ? <>
         <p>Remove spool #{panel.spool.id.slice(0,8)} from active inventory? Its {panel.spool.remainingWeightGrams} g will be excluded from active totals. Archived spools are read-only.</p>
         <div className="spool-actions">

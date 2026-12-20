@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PageHeader } from '../../components/shared/States'
 import { Button, Card } from '../../components/ui'
+import { FinalizeForm } from './FinalizeForm'
 import { JobForm } from './JobForm'
 import { loadJobs, request, type Catalog, type Job } from './jobsApi'
 import './jobs.css'
@@ -72,6 +73,7 @@ export function JobsPage() {
             {status === 'Draft' && <Button className="save" onClick={() => submit('jobs/' + id + '/plan')}>Plan</Button>}
             {status === 'Planned' && <Button className="save" onClick={() => submit('jobs/' + id + '/start')}>Start printing</Button>}
           </div>
+          {!result && <FinalizeForm data={data} job={job} submit={submit} />}
         </Card>
       })}
     </>)}
