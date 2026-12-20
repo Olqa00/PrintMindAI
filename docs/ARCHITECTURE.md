@@ -99,7 +99,8 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | POST | /api/v1/filaments/{id}/archive | Archive spool |
 | POST | /api/v1/filaments/{id}/movements | Stock adjustment (planned) |
 | GET/POST | /api/v1/projects | List/create |
-| GET/PATCH | /api/v1/projects/{id} | Project detail/update |
+| GET/PUT | /api/v1/projects/{id} | Project detail/full update |
+| POST | /api/v1/projects/{id}/archive | Archive a project (read-only afterwards) |
 | GET/POST | /api/v1/projects/{id}/jobs | List/create print jobs |
 | POST | /api/v1/jobs/{id}/finalize | Idempotent finalization |
 | POST | /api/v1/cost-estimates | Calculate/save estimate |

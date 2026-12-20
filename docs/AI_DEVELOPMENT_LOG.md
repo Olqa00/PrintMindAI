@@ -61,6 +61,15 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Verified creation, reload, price per kg, low stock and metadata editing in the browser against a disposable database. Local preview returned HTTP 200 for printers and empty filament inventory after switching to the development database.
 - No paid AI calls or new dependencies. Remote CI and independent review remain unverified.
 
+## PM-007 — Project catalog (2026-12-20)
+
+- Added project validation, owner-scoped operations, persistence, HTTP API, React catalog, filters, remix attribution and filename metadata. Links are never fetched automatically.
+- Applied 20261219193329_AddProjects locally via dotnet ef database update. A second run found no pending migrations.
+- Linux SDK Release build passed with zero warnings and errors. dotnet test passed 26 unit cases. dotnet vstest passed 14 integration cases with PostgreSQL Testcontainers including archive and owner isolation.
+- Browser on disposable storage verified remix creation, reload, attribution, filenames and the archive prompt. Archive completion was verified via API tests.
+- Removed emitted JS copies and configured noEmit. After providing missing jsdom dialog methods in the test, npm test passed 21 cases. ESLint and npm run build passed.
+- No new dependencies or paid calls. Remote CI and independent review unverified.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
