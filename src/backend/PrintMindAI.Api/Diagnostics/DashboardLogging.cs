@@ -15,11 +15,15 @@ internal static class DashboardLogging
             _ => throw new InvalidOperationException("Unsupported dashboard mode.")
         };
         if (endpoint is null)
+        {
             return;
+        }
 
         var key = configuration["PRINTMIND_OTLP_KEY"];
         if (string.IsNullOrWhiteSpace(key))
+        {
             throw new InvalidOperationException("Start the local dashboard before enabling log export.");
+        }
 
         logging.AddFilter<OpenTelemetryLoggerProvider>((category, _) =>
             category == typeof(RequestLogMiddleware).FullName);

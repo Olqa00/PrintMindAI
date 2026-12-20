@@ -42,7 +42,10 @@ public sealed class FilamentApiTests
     {
         client?.Dispose();
         if (factory is not null)
+        {
             await factory.DisposeAsync();
+        }
+
         await postgres.DisposeAsync();
     }
 

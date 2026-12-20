@@ -9,7 +9,10 @@ public sealed class FilamentSpool
     public FilamentSpool(Guid ownerId, decimal initial, decimal remaining, SpoolDetails details)
     {
         if (ownerId == Guid.Empty)
+        {
             throw new ArgumentException("Owner is required.", nameof(ownerId));
+        }
+
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(initial);
         ArgumentOutOfRangeException.ThrowIfNegative(remaining);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(remaining, initial);
@@ -47,7 +50,10 @@ public sealed class FilamentSpool
     public void Archive()
     {
         if (ArchivedAtUtc.HasValue)
+        {
             return;
+        }
+
         UpdatedAtUtc = DateTimeOffset.UtcNow;
         ArchivedAtUtc = UpdatedAtUtc;
     }
@@ -55,16 +61,25 @@ public sealed class FilamentSpool
     public void Update(SpoolDetails details)
     {
         if (ArchivedAtUtc.HasValue)
+        {
             throw new InvalidOperationException("Archived spools are read-only.");
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(details.Manufacturer);
         ArgumentException.ThrowIfNullOrWhiteSpace(details.MaterialType);
         ArgumentException.ThrowIfNullOrWhiteSpace(details.ColorName);
         if (details.Currency is not ("PLN" or "EUR" or "USD"))
+        {
             throw new ArgumentException("Unsupported currency.", nameof(details.Currency));
+        }
+
         if (details.PurchasePrice is decimal price)
         {
             if (price < 0 || decimal.Round(price, 2) != price)
+            {
                 throw new ArgumentOutOfRangeException(nameof(details.PurchasePrice));
+            }
+
             try
             {
                 _ = price * 1000m / InitialWeightGrams;
@@ -77,10 +92,15 @@ public sealed class FilamentSpool
 
         var threshold = details.LowStockThresholdGrams ?? InitialWeightGrams * .2m;
         if (threshold < 0 || threshold > InitialWeightGrams)
+        {
             throw new ArgumentOutOfRangeException(nameof(details.LowStockThresholdGrams));
+        }
+
         var hex = Optional(details.ColorHex);
         if (hex != null && (hex.Length != 7 || hex[0] != '#' || !hex.Skip(1).All(Uri.IsHexDigit)))
+        {
             throw new ArgumentException("Expected #RRGGBB.", nameof(details.ColorHex));
+        }
 
         Manufacturer = details.Manufacturer.Trim();
         MaterialType = details.MaterialType.Trim();

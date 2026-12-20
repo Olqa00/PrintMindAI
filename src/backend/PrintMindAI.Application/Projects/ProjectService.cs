@@ -9,7 +9,10 @@ public sealed class ProjectService(IProjectRepository repository, ICurrentUser u
     {
         var project = await GetAsync(id, token);
         if (project is null)
+        {
             return false;
+        }
+
         project.Archive();
         await repository.SaveAsync(token);
         return true;
@@ -38,9 +41,15 @@ public sealed class ProjectService(IProjectRepository repository, ICurrentUser u
     {
         var project = await GetAsync(id, token);
         if (project is null)
+        {
             return null;
+        }
+
         if (project.ArchivedAtUtc.HasValue)
+        {
             throw new ProjectArchivedException();
+        }
+
         project.Update(details);
         await repository.SaveAsync(token);
         return project;

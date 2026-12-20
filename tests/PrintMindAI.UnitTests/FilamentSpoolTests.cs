@@ -42,7 +42,10 @@ public sealed class FilamentSpoolTests
                      Details with { LowStockThresholdGrams = -1 }, Details with { ColorHex = "#fake00" },
                      Details with { MaterialType = " " }, Details with { ColorName = "" }
                  })
+        {
             Assert.Throws<ArgumentException>(() => Update(invalid));
+        }
+
         Assert.IsTrue(spool.IsEmpty);
         Assert.IsNull(spool.PurchasePrice);
         spool.Archive();

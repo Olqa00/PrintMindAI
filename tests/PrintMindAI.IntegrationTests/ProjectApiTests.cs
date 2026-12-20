@@ -43,7 +43,10 @@ public sealed class ProjectApiTests
     {
         client?.Dispose();
         if (factory is not null)
+        {
             await factory.DisposeAsync();
+        }
+
         await postgres.DisposeAsync();
     }
 

@@ -9,7 +9,10 @@ public sealed class PrinterService(IPrinterRepository repository, ICurrentUser u
     {
         var printer = await GetAsync(id, token);
         if (printer is null)
+        {
             return false;
+        }
+
         printer.Archive();
         await repository.SaveAsync(token);
         return true;
@@ -38,9 +41,15 @@ public sealed class PrinterService(IPrinterRepository repository, ICurrentUser u
     {
         var printer = await GetAsync(id, token);
         if (printer is null)
+        {
             return null;
+        }
+
         if (printer.IsArchived)
+        {
             throw new PrinterArchivedException();
+        }
+
         printer.Update(changes.Name ?? printer.Name, changes.Manufacturer ?? printer.Manufacturer,
             changes.Model ?? printer.Model, changes.Volume ?? printer.BuildVolume,
             changes.ChangePower ? changes.Power : printer.DefaultPowerWatts);

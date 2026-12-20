@@ -9,7 +9,10 @@ public sealed class FilamentService(IFilamentRepository repository, ICurrentUser
     {
         var spool = await GetAsync(id, token);
         if (spool is null)
+        {
             return false;
+        }
+
         spool.Archive();
         await repository.SaveAsync(token);
         return true;
@@ -38,9 +41,15 @@ public sealed class FilamentService(IFilamentRepository repository, ICurrentUser
     {
         var spool = await GetAsync(id, token);
         if (spool is null)
+        {
             return null;
+        }
+
         if (spool.ArchivedAtUtc.HasValue)
+        {
             throw new SpoolArchivedException();
+        }
+
         spool.Update(details);
         await repository.SaveAsync(token);
         return spool;

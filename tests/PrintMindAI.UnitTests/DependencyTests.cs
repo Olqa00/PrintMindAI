@@ -13,7 +13,9 @@ public sealed class DependencyTests
         // Arrange
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "PrintMindAI.slnx")))
+        {
             root = root.Parent;
+        }
 
         Assert.IsNotNull(root);
         var name = $"PrintMindAI.{layer}";

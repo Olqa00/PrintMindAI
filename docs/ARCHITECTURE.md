@@ -4,9 +4,9 @@ Accepted baseline in [ADR-001](decisions/001-solution-architecture.md). Detailed
 
 ## Backend conventions
 
-See [ADR-007](decisions/007-composition-and-logging.md). Keep one named top-level type per matching C# file, including records, enums and exceptions. Exclude generated migrations. Use file-scoped namespaces. Alphabetize imports (System first), types, and members within each visibility and purpose group. Sort independent local declarations only when initialization, validation order, disposal and readability are preserved. Keep positional parameters and ordered operations stable. Use Arrange, Act and Assert comments in MSTest, repeating action and verification sections for multi-step scenarios.
+See [ADR-007](decisions/007-composition-and-logging.md). Keep one named top-level type per matching C# file, including records, enums and exceptions. Exclude generated migrations. Use file-scoped namespaces. Always use braces for C# conditionals and loops, including single statements and early returns. Alphabetize imports (System first), types, and members within each visibility and purpose group. Sort independent local declarations only when initialization, validation order, disposal and readability are preserved. Keep positional parameters and ordered operations stable. Use Arrange, Act and Assert comments in MSTest, repeating action and verification sections for multi-step scenarios.
 
-Run `dotnet format whitespace --no-restore` after restoring the solution. Check with `dotnet format whitespace --no-restore --verify-no-changes`. The repository EditorConfig defines shared C# style. Member order and test structure require review.
+After restoring the solution, run `dotnet format style --diagnostics IDE0011 --no-restore` followed by `dotnet format whitespace --no-restore`. Add `--verify-no-changes` to each command for the same checks as CI. The repository EditorConfig defines shared C# style. Member order and test structure require review.
 
 ## Style
 

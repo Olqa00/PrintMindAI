@@ -9,7 +9,10 @@ public sealed class Project
     public Project(Guid ownerId, ProjectDetails details)
     {
         if (ownerId == Guid.Empty)
+        {
             throw new ArgumentException("Owner required.", nameof(ownerId));
+        }
+
         OwnerId = ownerId;
         Update(details);
     }
@@ -33,7 +36,10 @@ public sealed class Project
     public void Archive()
     {
         if (ArchivedAtUtc.HasValue)
+        {
             return;
+        }
+
         Status = ProjectStatus.Archived;
         ArchivedAtUtc = UpdatedAtUtc = DateTimeOffset.UtcNow;
     }
@@ -42,7 +48,10 @@ public sealed class Project
     {
         if (!Enum.IsDefined(details.Status) || !Enum.IsDefined(details.Design) ||
             (details.Source is { } source && !Enum.IsDefined(source)))
+        {
             throw new ArgumentException("Invalid project category.");
+        }
+
         var title = Clean(details.Title, 160, nameof(Title)) ??
                     throw new ArgumentException("Enter a title.", nameof(Title));
         var description = Clean(details.Description, 4000, nameof(Description));
@@ -51,16 +60,23 @@ public sealed class Project
         var model = Link(details.ModelUrl, nameof(ModelUrl));
         var original = Link(details.OriginalUrl, nameof(OriginalUrl));
         if (original != null && details.Design != DesignKind.Remix)
+        {
             throw new ArgumentException("Only remixes can reference an original.", nameof(OriginalUrl));
+        }
+
         var platform = model == null ? details.Source : Platform(model.Host);
         if (details.Source != null && platform != details.Source)
+        {
             throw new ArgumentException("Select the matching platform or use automatic detection.", nameof(Source));
+        }
 
         var names = details.AttachmentNames ?? [];
         if (names.Length > 20 || names.Any(n => string.IsNullOrWhiteSpace(n) || n.Length > 200 ||
                                                 n.Trim() is "." or ".." || n.Any(char.IsControl) ||
                                                 n.IndexOfAny(['/', '\\', ':']) >= 0))
+        {
             throw new ArgumentException("Enter up to 20 filenames without paths.", nameof(AttachmentNames));
+        }
 
         Title = title;
         Description = description;
@@ -79,9 +95,15 @@ public sealed class Project
     private static string? Clean(string? value, int limit, string field)
     {
         if (string.IsNullOrWhiteSpace(value))
+        {
             return null;
+        }
+
         if (value.Length > limit || value.Contains('\0'))
+        {
             throw new ArgumentException($"Enter up to {limit} characters.", field);
+        }
+
         return value.Trim();
     }
 
@@ -89,14 +111,20 @@ public sealed class Project
     {
         var value = Clean(input, 2048, field);
         if (value == null)
+        {
             return null;
+        }
+
         if (!value.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
             value.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c == '\\') ||
             value[8..].Split('/', '?', '#')[0].Contains('@') ||
             !Uri.TryCreate(value, UriKind.Absolute, out var uri) || !uri.IsDefaultPort ||
             uri.HostNameType != UriHostNameType.Dns || !uri.Host.Contains('.') ||
             uri.Host.EndsWith('.') || !uri.Host.All(char.IsAscii) || uri.AbsoluteUri.Length > 2048)
+        {
             throw new ArgumentException("Use an HTTPS domain link without credentials or custom ports.", field);
+        }
+
         return uri;
     }
 

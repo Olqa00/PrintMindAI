@@ -22,7 +22,10 @@ public sealed class ProjectTests
                      Input with { Title = " " }, Input with { AttachmentNames = ["../file"] },
                      Input with { OriginalUrl = "https://example.org" }, Input with { Status = (ProjectStatus)99 }
                  })
+        {
             Assert.ThrowsExactly<ArgumentException>(() => Update(invalid));
+        }
+
         Assert.AreEqual("Clip", project.Title);
     }
 

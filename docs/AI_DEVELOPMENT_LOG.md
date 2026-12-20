@@ -77,6 +77,11 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Linux SDK Release build passed with zero warnings and errors. The whitespace check, 29 unit cases and 14 PostgreSQL/API integration cases passed. Frontend lint, 21 tests and production build passed.
 - A temporary Aspire instance received the request event and elapsed time without the query marker. The local dashboard, database readiness and three catalog endpoints responded with HTTP 200 after the fix. No paid calls, remote CI result or human review claimed.
 
+## Required C# braces
+
+- Applied IDE0011 to 41 single-statement branches and loops in 15 C# files, excluding generated migrations. Confirmed that the remaining non-whitespace source text was unchanged.
+- Added the style check to manual CI and documented the convention. The local IDE0011 and whitespace checks passed in the Linux SDK container. Release build passed with zero warnings and errors, along with 29 unit and 14 integration tests.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

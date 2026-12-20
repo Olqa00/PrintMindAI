@@ -39,7 +39,10 @@ public sealed class PrinterApiTests
     {
         client?.Dispose();
         if (factory is not null)
+        {
             await factory.DisposeAsync();
+        }
+
         await postgres.DisposeAsync();
     }
 
@@ -75,7 +78,9 @@ public sealed class PrinterApiTests
         clear.EnsureSuccessStatusCode();
 
         for (var i = 0; i < 2; i++)
+        {
             Assert.AreEqual(HttpStatusCode.NoContent, (await client.PostAsync(uri + "/archive", null)).StatusCode);
+        }
 
         Assert.IsEmpty((await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
         var archived = (await client.GetFromJsonAsync<PrinterResponse[]>(Url + "?archived=true"))!.Single();

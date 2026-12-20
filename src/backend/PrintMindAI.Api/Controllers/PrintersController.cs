@@ -55,7 +55,9 @@ public sealed class PrintersController(IPrinterService service) : ControllerBase
     {
         if (request.Name is null && request.Manufacturer is null && request.Model is null &&
             request.BuildVolume is null && !request.ChangePower)
+        {
             return Problem(statusCode: 400, title: "Supply at least one field.");
+        }
 
         try
         {
