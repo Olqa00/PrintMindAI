@@ -6,11 +6,11 @@ import { JobForm } from './JobForm'
 import { loadJobs, request, type Catalog, type Job } from './jobsApi'
 import './jobs.css'
 
-export function JobsPage() {
+export function JobsPage({ create = false }: { create?: boolean }) {
   const [busy, setBusy] = useState(false)
   const [data, setData] = useState<Catalog>()
   const [error, setError] = useState('')
-  const [editing, setEditing] = useState<Job | 'new'>()
+  const [editing, setEditing] = useState<Job | 'new'>(create ? 'new' : undefined)
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export function JobsPage() {
     <PageHeader title="Print jobs" subtitle="Plan a run and compare actual usage with your estimates." />
     {error && <div role="alert">{error} <Button onClick={refresh}>Refresh</Button></div>}
     {!data && !error && <p role="status">Loading jobs…</p>}
-    {data && (editing ? <Card className="p-5">
+    {data && (editing && (editing !== 'new' || ready) ? <Card className="p-5">
       <Button onClick={() => { setEditing(undefined); setError('') }}>Back to jobs</Button>
       <JobForm data={data} job={editing === 'new' ? undefined : editing} submit={submit} />
     </Card> : <>

@@ -18,3 +18,12 @@
 .overview-table table { width: 100%; text-align: right; white-space: nowrap; }
 .overview-table :is(th,td) { padding: 10px; border-bottom: 1px solid var(--border); }
 .overview .card p { margin-top: 12px; }
+
+.quick-actions a { padding: 9px 14px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; font-weight: 600; }
+.quick-actions a:first-child { color: var(--background); background: var(--primary); }
+.quick-actions a:hover { border-color: var(--primary); }
+.operations li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.operations ul { margin-top: 12px; max-height: 260px; overflow: auto; }
+.operations li span { text-align: right; color: var(--secondary); }
+.operations .card { font-size: 14px; }
+.operations .card a { white-space: nowrap; }

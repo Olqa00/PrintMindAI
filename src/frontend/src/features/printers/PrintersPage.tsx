@@ -66,12 +66,12 @@ function PrinterPanel({ panel, close, saved }: { panel: Panel, close: () => void
   </dialog>
 }
 
-export function PrintersPage() {
+export function PrintersPage({ create = false }: { create?: boolean }) {
   const [archived, setArchived] = useState(false)
   const [version, setVersion] = useState(0)
   const [items, setItems] = useState<Printer[]>()
   const [failed, setFailed] = useState(false)
-  const [panel, setPanel] = useState<Panel>()
+  const [panel, setPanel] = useState<Panel>(create ? { mode: 'add' } : undefined)
   const [notice, setNotice] = useState('')
   function refresh(next = archived) {
     setArchived(next)

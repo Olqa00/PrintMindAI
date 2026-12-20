@@ -52,8 +52,8 @@ function SpoolPanel({ panel, close, saved }: { panel: Panel, close: () => void, 
   </dialog>
 }
 
-export function FilamentsPage() {
-  const [panel, setPanel] = useState<Panel>()
+export function FilamentsPage({ create = false }: { create?: boolean }) {
+  const [panel, setPanel] = useState<Panel>(create ? { action: 'add' } : undefined)
   const [archived, setArchived] = useState(false)
   const [version, setVersion] = useState(0)
   const [data, setData] = useState<Inventory>()

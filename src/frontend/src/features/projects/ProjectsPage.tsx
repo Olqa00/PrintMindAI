@@ -7,8 +7,8 @@ import { ProjectPanel, type Panel } from './ProjectPanel'
 import { designs, listProjects, sources, statuses, type Project } from './projectsApi'
 import './projects.css'
 
-export function ProjectsPage() {
-  const [panel, setPanel] = useState<Panel>()
+export function ProjectsPage({ create = false }: { create?: boolean }) {
+  const [panel, setPanel] = useState<Panel>(create ? { action: 'add' } : undefined)
   const [version, setVersion] = useState(0)
   const [data, setData] = useState<Project[]>()
   const [failed, setFailed] = useState(false)

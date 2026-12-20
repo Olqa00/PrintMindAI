@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router'
+import { Link, Route, Routes, useLocation } from 'react-router'
 import { PricingPage } from '../features/pricing/PricingPage'
 import { JobsPage } from '../features/jobs/JobsPage'
 import { ProjectsPage } from '../features/projects/ProjectsPage'
@@ -8,13 +8,14 @@ import { pages } from './pages'
 import { Dashboard } from '../features/dashboard/Dashboard'
 
 export function WorkspaceRoutes() {
+  const create = useLocation().state?.create === true
   return <Routes>
     <Route path="/" element={<Dashboard />} />
-    <Route path="/printers" element={<PrintersPage />} />
+    <Route path="/printers" element={<PrintersPage create={create} />} />
     <Route path="/cost-calculator" element={<PricingPage />} />
-    <Route path="/print-jobs" element={<JobsPage />} />
-    <Route path="/projects" element={<ProjectsPage />} />
-    <Route path="/filaments" element={<FilamentsPage />} />
+    <Route path="/print-jobs" element={<JobsPage create={create} />} />
+    <Route path="/projects" element={<ProjectsPage create={create} />} />
+    <Route path="/filaments" element={<FilamentsPage create={create} />} />
     {pages.slice(1).filter(page => !['/cost-calculator', '/print-jobs', '/printers', '/filaments', '/projects'].includes(page.path)).map(({ path, title, description, icon: Icon }) =>
       <Route key={path} path={path} element={<>
         <h1>{title}</h1>
