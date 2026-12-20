@@ -25,8 +25,6 @@ internal static class DashboardLogging
             throw new InvalidOperationException("Start the local dashboard before enabling log export.");
         }
 
-        logging.AddFilter<OpenTelemetryLoggerProvider>((category, _) =>
-            category == typeof(RequestLogMiddleware).FullName);
         logging.AddOpenTelemetry(options =>
         {
             options.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("PrintMindAI.Api"));

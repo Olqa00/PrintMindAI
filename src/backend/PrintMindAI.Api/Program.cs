@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using PrintMindAI.Api.Diagnostics;
 using PrintMindAI.Application;
@@ -9,10 +10,18 @@ builder.Logging.AddDashboardLogging(builder.Configuration);
 builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, 5080));
 builder.Services.AddApplication();
 builder.Services.AddControllers();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks();
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("PrintMind"));
 builder.Services.AddOpenApi();
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["traceId"] =
+            Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier;
+    };
+});
 
 var app = builder.Build();
 app.UseMiddleware<RequestLogMiddleware>();
