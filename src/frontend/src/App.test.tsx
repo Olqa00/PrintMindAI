@@ -4,16 +4,34 @@ import { checkApi } from './api/healthApi'
 afterEach(() => { vi.unstubAllGlobals() })
 
 it('accepts a healthy API', async () => {
+  // Arrange
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Healthy')))
-  expect(await checkApi()).toBe(true)
+
+  // Act
+  const healthy = await checkApi()
+
+  // Assert
+  expect(healthy).toBe(true)
 })
 
 it('handles network failures', async () => {
+  // Arrange
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
-  expect(await checkApi()).toBe(false)
+
+  // Act
+  const healthy = await checkApi()
+
+  // Assert
+  expect(healthy).toBe(false)
 })
 
 it('rejects a fallback HTML page', async () => {
+  // Arrange
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html></html>')))
-  expect(await checkApi()).toBe(false)
+
+  // Act
+  const healthy = await checkApi()
+
+  // Assert
+  expect(healthy).toBe(false)
 })
