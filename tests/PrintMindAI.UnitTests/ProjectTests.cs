@@ -8,6 +8,25 @@ public sealed class ProjectTests
     private static readonly ProjectDetails Input = new(" Clip ", ProjectStatus.Idea, DesignKind.MyDesign);
 
     [TestMethod]
+    public void InvalidEditPreservesDetails()
+    {
+        // Arrange
+        var project = new Project(Guid.NewGuid(), Input);
+
+        // Act
+        void Update(ProjectDetails invalid) => project.Update(invalid);
+
+        // Assert
+        foreach (var invalid in new[]
+                 {
+                     Input with { Title = " " }, Input with { AttachmentNames = ["../file"] },
+                     Input with { OriginalUrl = "https://example.org" }, Input with { Status = (ProjectStatus)99 }
+                 })
+            Assert.ThrowsExactly<ArgumentException>(() => Update(invalid));
+        Assert.AreEqual("Clip", project.Title);
+    }
+
+    [TestMethod]
     [DataRow("makerworld.com", ModelSource.MakerWorld)]
     [DataRow("www.printables.com", ModelSource.Printables)]
     [DataRow("thingiverse.com", ModelSource.Thingiverse)]
@@ -15,7 +34,13 @@ public sealed class ProjectTests
     [DataRow("makerworld.com.example.org", ModelSource.Other)]
     public void RecognizesExactHosts(string host, ModelSource expected)
     {
-        var project = new Project(Guid.NewGuid(), Input with { ModelUrl = $"https://{host}/model" });
+        // Arrange
+        var ownerId = Guid.NewGuid();
+
+        // Act
+        var project = new Project(ownerId, Input with { ModelUrl = $"https://{host}/model" });
+
+        // Assert
         Assert.AreEqual(expected, project.Source);
         Assert.AreEqual("Clip", project.Title);
     }
@@ -29,20 +54,14 @@ public sealed class ProjectTests
     [DataRow("https://makerworld.com.example.org/")]
     public void RejectsUnsafeOrMismatchedLinks(string url)
     {
-        Assert.ThrowsExactly<ArgumentException>(() => new Project(Guid.NewGuid(),
-            Input with { Source = ModelSource.MakerWorld, ModelUrl = url }));
-    }
+        // Arrange
+        var ownerId = Guid.NewGuid();
 
-    [TestMethod]
-    public void InvalidEditPreservesDetails()
-    {
-        var project = new Project(Guid.NewGuid(), Input);
-        foreach (var invalid in new[]
-                 {
-                     Input with { Title = " " }, Input with { AttachmentNames = ["../file"] },
-                     Input with { OriginalUrl = "https://example.org" }, Input with { Status = (ProjectStatus)99 }
-                 })
-            Assert.ThrowsExactly<ArgumentException>(() => project.Update(invalid));
-        Assert.AreEqual("Clip", project.Title);
+        // Act
+        void CreateInvalid() => _ = new Project(ownerId,
+            Input with { Source = ModelSource.MakerWorld, ModelUrl = url });
+
+        // Assert
+        Assert.ThrowsExactly<ArgumentException>(CreateInvalid);
     }
 }

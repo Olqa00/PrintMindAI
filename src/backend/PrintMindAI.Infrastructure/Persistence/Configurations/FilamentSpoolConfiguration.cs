@@ -25,6 +25,8 @@ internal sealed class FilamentSpoolConfiguration : IEntityTypeConfiguration<Fila
         });
         builder.Property(s => s.Id).ValueGeneratedNever();
         builder.Property(s => s.ArchivedAtUtc).IsConcurrencyToken();
+        builder.Property(s => s.InitialWeightGrams);
+        builder.Property(s => s.RemainingWeightGrams);
         builder.HasIndex(s => new { s.OwnerId, s.ArchivedAtUtc });
     }
 }

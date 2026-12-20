@@ -8,7 +8,8 @@ public sealed class Project
 
     public Project(Guid ownerId, ProjectDetails details)
     {
-        if (ownerId == Guid.Empty) throw new ArgumentException("Owner required.", nameof(ownerId));
+        if (ownerId == Guid.Empty)
+            throw new ArgumentException("Owner required.", nameof(ownerId));
         OwnerId = ownerId;
         Update(details);
     }
@@ -28,6 +29,14 @@ public sealed class Project
     public ProjectStatus Status { get; private set; }
     public string Title { get; private set; } = "";
     public DateTimeOffset UpdatedAtUtc { get; private set; }
+
+    public void Archive()
+    {
+        if (ArchivedAtUtc.HasValue)
+            return;
+        Status = ProjectStatus.Archived;
+        ArchivedAtUtc = UpdatedAtUtc = DateTimeOffset.UtcNow;
+    }
 
     public void Update(ProjectDetails details)
     {
@@ -67,16 +76,10 @@ public sealed class Project
         ArchivedAtUtc = Status == ProjectStatus.Archived ? UpdatedAtUtc : null;
     }
 
-    public void Archive()
-    {
-        if (ArchivedAtUtc.HasValue) return;
-        Status = ProjectStatus.Archived;
-        ArchivedAtUtc = UpdatedAtUtc = DateTimeOffset.UtcNow;
-    }
-
     private static string? Clean(string? value, int limit, string field)
     {
-        if (string.IsNullOrWhiteSpace(value)) return null;
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
         if (value.Length > limit || value.Contains('\0'))
             throw new ArgumentException($"Enter up to {limit} characters.", field);
         return value.Trim();
@@ -85,7 +88,8 @@ public sealed class Project
     private static Uri? Link(string? input, string field)
     {
         var value = Clean(input, 2048, field);
-        if (value == null) return null;
+        if (value == null)
+            return null;
         if (!value.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
             value.Any(c => char.IsWhiteSpace(c) || char.IsControl(c) || c == '\\') ||
             value[8..].Split('/', '?', '#')[0].Contains('@') ||

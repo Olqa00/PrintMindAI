@@ -41,18 +41,51 @@ public sealed class FilamentApiTests
     public async Task Cleanup()
     {
         client?.Dispose();
-        if (factory is not null) await factory.DisposeAsync();
+        if (factory is not null)
+            await factory.DisposeAsync();
         await postgres.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task ForeignStockIsInvisibleInTotalsAndCannotBeChanged()
+    {
+        // Arrange
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PrintMindDbContext>();
+        var other = new FilamentSpool(Guid.NewGuid(), 500, 300, Input.Details.ToDomain());
+        db.FilamentSpools.Add(other);
+        await db.SaveChangesAsync();
+        client.DefaultRequestHeaders.Add("X-Owner-Id", other.OwnerId.ToString());
+        var uri = $"{Url}/{other.Id}";
+
+        // Act
+        var list = await client.GetFromJsonAsync<SpoolList>(Url);
+
+        // Assert
+        Assert.IsEmpty(list!.Items);
+        Assert.AreEqual(0m, list.RemainingGrams);
+        Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync(uri)).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound,
+            (await client.PutAsJsonAsync(uri + "/details", Input.Details)).StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, (await client.PostAsync(uri + "/archive", null)).StatusCode);
     }
 
     [TestMethod]
     public async Task IdenticalSpoolsRemainIndependentThroughEditAndArchive()
     {
-        using var created = await client.PostAsJsonAsync(Url, Input);
+        // Arrange
+        var input = Input;
+
+        // Act
+        using var created = await client.PostAsJsonAsync(Url, input);
+
+        // Assert
         Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
         var uri = created.Headers.Location!;
         var first = await client.GetFromJsonAsync<SpoolResponse>(uri);
         Assert.IsNotNull(first);
+        Assert.AreEqual(750m, first.InitialWeightGrams);
+        Assert.AreEqual(150m, first.RemainingWeightGrams);
         Assert.AreEqual(21m, first.CostPerKilogram);
         Assert.AreEqual("#AABBCC", first.Details.ColorHex);
         Assert.AreEqual(150m, first.Details.LowStockThresholdGrams);
@@ -65,12 +98,19 @@ public sealed class FilamentApiTests
         Assert.AreEqual(1, list.LowCount);
         Assert.AreEqual(1, list.EmptyCount);
 
+        // Act
         var edit = Input.Details with
         {
-            Currency = "USD", PurchasePrice = null, LowStockThresholdGrams = 10,
-            StorageLocation = "Shelf 2", OpenedAt = new DateOnly(2026, 1, 1), ColorHex = "#AABBCC"
+            Currency = "USD",
+            PurchasePrice = null,
+            LowStockThresholdGrams = 10,
+            StorageLocation = "Shelf 2",
+            OpenedAt = new DateOnly(2026, 1, 1),
+            ColorHex = "#AABBCC"
         };
         using var result = await client.PutAsJsonAsync(uri + "/details", edit);
+
+        // Assert
         result.EnsureSuccessStatusCode();
         var updated = await client.GetFromJsonAsync<SpoolResponse>(uri);
         Assert.IsNotNull(updated);
@@ -78,7 +118,12 @@ public sealed class FilamentApiTests
         Assert.AreEqual("available", updated.Stock);
         Assert.IsNull(updated.CostPerKilogram);
         Assert.AreEqual(first.RemainingWeightGrams, updated.RemainingWeightGrams);
-        Assert.AreEqual(HttpStatusCode.NoContent, (await client.PostAsync(uri + "/archive", null)).StatusCode);
+
+        // Act
+        using var archive = await client.PostAsync(uri + "/archive", null);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.NoContent, archive.StatusCode);
         Assert.AreEqual(HttpStatusCode.Conflict, (await client.PutAsJsonAsync(uri + "/details", edit)).StatusCode);
         var archived = await client.GetFromJsonAsync<SpoolList>(Url + "?archived=true");
         Assert.AreEqual(first.Id, archived!.Items.Single().Id);
@@ -88,46 +133,49 @@ public sealed class FilamentApiTests
     [TestMethod]
     public async Task RejectsInvalidPricingAndUntrackedInventoryChanges()
     {
-        foreach (var request in new[]
-                 {
-                     Input with { RemainingWeightGrams = null },
-                     Input with { RemainingWeightGrams = 751 }, Input with { RemainingWeightGrams = -1 },
-                     Input with { Details = Input.Details with { Currency = "XYZ" } },
-                     Input with { Details = Input.Details with { PurchasePrice = -1 } }
-                 })
+        // Arrange
+        var requests = new[]
         {
+            Input with { RemainingWeightGrams = null },
+            Input with { RemainingWeightGrams = 751 }, Input with { RemainingWeightGrams = -1 },
+            Input with { Details = Input.Details with { Currency = "XYZ" } },
+            Input with { Details = Input.Details with { PurchasePrice = -1 } }
+        };
+        foreach (var request in requests)
+        {
+            // Act
             using var response = await client.PostAsJsonAsync(Url, request);
+
+            // Assert
             Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.AreEqual("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         }
 
+        // Arrange
         var injected = new
-            { Input.Details, Input.InitialWeightGrams, Input.RemainingWeightGrams, ownerId = Guid.NewGuid() };
-        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Url, injected)).StatusCode);
-        var uri = (await client.PostAsJsonAsync(Url, Input)).Headers.Location!;
+        { Input.Details, Input.InitialWeightGrams, Input.RemainingWeightGrams, ownerId = Guid.NewGuid() };
+
+        // Act
+        using var rejected = await client.PostAsJsonAsync(Url, injected);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.BadRequest, rejected.StatusCode);
+
+        // Arrange
+        using var created = await client.PostAsJsonAsync(Url, Input);
+        var uri = created.Headers.Location!;
         var change = new
         {
-            Input.Details.Manufacturer, Input.Details.MaterialType, Input.Details.ColorName, remainingWeightGrams = 0
+            Input.Details.Manufacturer,
+            Input.Details.MaterialType,
+            Input.Details.ColorName,
+            remainingWeightGrams = 0
         };
-        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync(uri + "/details", change)).StatusCode);
-    }
 
-    [TestMethod]
-    public async Task ForeignStockIsInvisibleInTotalsAndCannotBeChanged()
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<PrintMindDbContext>();
-        var other = new FilamentSpool(Guid.NewGuid(), 500, 300, Input.Details.ToDomain());
-        db.FilamentSpools.Add(other);
-        await db.SaveChangesAsync();
-        client.DefaultRequestHeaders.Add("X-Owner-Id", other.OwnerId.ToString());
-        var uri = $"{Url}/{other.Id}";
-        var list = await client.GetFromJsonAsync<SpoolList>(Url);
-        Assert.IsEmpty(list!.Items);
-        Assert.AreEqual(0m, list.RemainingGrams);
-        Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync(uri)).StatusCode);
-        Assert.AreEqual(HttpStatusCode.NotFound,
-            (await client.PutAsJsonAsync(uri + "/details", Input.Details)).StatusCode);
-        Assert.AreEqual(HttpStatusCode.NotFound, (await client.PostAsync(uri + "/archive", null)).StatusCode);
+        // Act
+        using var updated = await client.PutAsJsonAsync(uri + "/details", change);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.BadRequest, updated.StatusCode);
     }
 }

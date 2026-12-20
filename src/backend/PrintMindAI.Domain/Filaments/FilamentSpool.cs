@@ -8,7 +8,8 @@ public sealed class FilamentSpool
 
     public FilamentSpool(Guid ownerId, decimal initial, decimal remaining, SpoolDetails details)
     {
-        if (ownerId == Guid.Empty) throw new ArgumentException("Owner is required.", nameof(ownerId));
+        if (ownerId == Guid.Empty)
+            throw new ArgumentException("Owner is required.", nameof(ownerId));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(initial);
         ArgumentOutOfRangeException.ThrowIfNegative(remaining);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(remaining, initial);
@@ -26,7 +27,7 @@ public sealed class FilamentSpool
     public DateTimeOffset CreatedAtUtc { get; private set; }
     public string Currency { get; private set; } = null!;
     public Guid Id { get; private set; }
-    public decimal InitialWeightGrams { get; }
+    public decimal InitialWeightGrams { get; private set; }
     public decimal LowStockThresholdGrams { get; private set; }
     public string Manufacturer { get; private set; } = null!;
     public string MaterialType { get; private set; } = null!;
@@ -34,7 +35,7 @@ public sealed class FilamentSpool
     public Guid OwnerId { get; private set; }
     public string? ProductLine { get; private set; }
     public decimal? PurchasePrice { get; private set; }
-    public decimal RemainingWeightGrams { get; }
+    public decimal RemainingWeightGrams { get; private set; }
     public string? StorageLocation { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
 
@@ -43,14 +44,18 @@ public sealed class FilamentSpool
     public bool IsLowStock => RemainingWeightGrams <= LowStockThresholdGrams;
     public decimal RemainingPercentage => RemainingWeightGrams / InitialWeightGrams * 100m;
 
-    private static string? Optional(string? value)
+    public void Archive()
     {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        if (ArchivedAtUtc.HasValue)
+            return;
+        UpdatedAtUtc = DateTimeOffset.UtcNow;
+        ArchivedAtUtc = UpdatedAtUtc;
     }
 
     public void Update(SpoolDetails details)
     {
-        if (ArchivedAtUtc.HasValue) throw new InvalidOperationException("Archived spools are read-only.");
+        if (ArchivedAtUtc.HasValue)
+            throw new InvalidOperationException("Archived spools are read-only.");
         ArgumentException.ThrowIfNullOrWhiteSpace(details.Manufacturer);
         ArgumentException.ThrowIfNullOrWhiteSpace(details.MaterialType);
         ArgumentException.ThrowIfNullOrWhiteSpace(details.ColorName);
@@ -90,10 +95,8 @@ public sealed class FilamentSpool
         UpdatedAtUtc = DateTimeOffset.UtcNow;
     }
 
-    public void Archive()
+    private static string? Optional(string? value)
     {
-        if (ArchivedAtUtc.HasValue) return;
-        UpdatedAtUtc = DateTimeOffset.UtcNow;
-        ArchivedAtUtc = UpdatedAtUtc;
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 }

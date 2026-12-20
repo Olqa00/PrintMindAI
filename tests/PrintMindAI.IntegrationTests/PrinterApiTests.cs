@@ -38,14 +38,21 @@ public sealed class PrinterApiTests
     public async Task Cleanup()
     {
         client?.Dispose();
-        if (factory is not null) await factory.DisposeAsync();
+        if (factory is not null)
+            await factory.DisposeAsync();
         await postgres.DisposeAsync();
     }
 
     [TestMethod]
     public async Task CreateEditAndArchivePreservesHistoricalDetails()
     {
-        using var created = await client.PostAsJsonAsync(Url, Input);
+        // Arrange
+        var input = Input;
+
+        // Act
+        using var created = await client.PostAsJsonAsync(Url, input);
+
+        // Assert
         Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
         var uri = created.Headers.Location!;
         var printer = await client.GetFromJsonAsync<PrinterResponse>(uri);
@@ -53,11 +60,18 @@ public sealed class PrinterApiTests
         Assert.AreEqual(Input.BuildVolume, printer.BuildVolume);
         Assert.HasCount(1, (await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
 
+        // Act
         using var edit =
             await client.PatchAsJsonAsync(uri, new { name = "Office", buildVolume = new VolumeDto(2, 3, 4) });
+
+        // Assert
         edit.EnsureSuccessStatusCode();
         Assert.AreEqual(42.5m, (await edit.Content.ReadFromJsonAsync<PrinterResponse>())!.DefaultPowerWatts);
+
+        // Act
         using var clear = await client.PatchAsJsonAsync(uri, new { defaultPowerWatts = (decimal?)null });
+
+        // Assert
         clear.EnsureSuccessStatusCode();
 
         for (var i = 0; i < 2; i++)
@@ -75,35 +89,9 @@ public sealed class PrinterApiTests
     }
 
     [TestMethod]
-    public async Task RejectsInvalidInputAndOwnerInjection()
-    {
-        foreach (var request in new[]
-                 {
-                     Input with { Name = " " }, Input with { Manufacturer = "" },
-                     Input with { Model = "" }, Input with { DefaultPowerWatts = 0 },
-                     Input with { BuildVolume = new VolumeDto(-1, 1, 1) }
-                 })
-        {
-            using var response = await client.PostAsJsonAsync(Url, request);
-            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.AreEqual("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        }
-
-        var injected = new { Input.Name, Input.Manufacturer, Input.Model, Input.BuildVolume, ownerId = Guid.NewGuid() };
-        Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Url, injected)).StatusCode);
-        Assert.IsEmpty((await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
-        var uri = (await client.PostAsJsonAsync(Url, Input)).Headers.Location!;
-        foreach (var change in new object[]
-                 {
-                     new { ownerId = Guid.NewGuid() }, new { name = (string?)null },
-                     new { defaultPowerWatts = -1 }, new { name = " " }, new { }
-                 })
-            Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PatchAsJsonAsync(uri, change)).StatusCode);
-    }
-
-    [TestMethod]
     public async Task ForeignPrinterIsInvisibleAndCannotBeChanged()
     {
+        // Arrange
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PrintMindDbContext>();
         var other = new Printer(Guid.NewGuid(), "Other", "Test", "Test", new BuildVolume(1, 2, 3), null);
@@ -111,7 +99,12 @@ public sealed class PrinterApiTests
         await db.SaveChangesAsync();
         var uri = $"{Url}/{other.Id}";
         client.DefaultRequestHeaders.Add("X-Owner-Id", other.OwnerId.ToString());
-        Assert.IsEmpty((await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
+
+        // Act
+        var list = await client.GetFromJsonAsync<PrinterResponse[]>(Url);
+
+        // Assert
+        Assert.IsEmpty(list!);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync(uri)).StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound,
             (await client.PatchAsJsonAsync(uri, new { name = "Test" })).StatusCode);
@@ -119,5 +112,52 @@ public sealed class PrinterApiTests
         await db.Entry(other).ReloadAsync();
         Assert.AreEqual("Other", other.Name);
         Assert.IsFalse(other.IsArchived);
+    }
+
+    [TestMethod]
+    public async Task RejectsInvalidInputAndOwnerInjection()
+    {
+        // Arrange
+        var requests = new[]
+        {
+            Input with { Name = " " }, Input with { Manufacturer = "" },
+            Input with { Model = "" }, Input with { DefaultPowerWatts = 0 },
+            Input with { BuildVolume = new VolumeDto(-1, 1, 1) }
+        };
+        foreach (var request in requests)
+        {
+            // Act
+            using var response = await client.PostAsJsonAsync(Url, request);
+
+            // Assert
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.AreEqual("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        }
+
+        // Arrange
+        var injected = new { Input.Name, Input.Manufacturer, Input.Model, Input.BuildVolume, ownerId = Guid.NewGuid() };
+
+        // Act
+        using var rejected = await client.PostAsJsonAsync(Url, injected);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.BadRequest, rejected.StatusCode);
+        Assert.IsEmpty((await client.GetFromJsonAsync<PrinterResponse[]>(Url))!);
+
+        // Arrange
+        using var created = await client.PostAsJsonAsync(Url, Input);
+        var uri = created.Headers.Location!;
+        foreach (var change in new object[]
+                 {
+                     new { ownerId = Guid.NewGuid() }, new { name = (string?)null },
+                     new { defaultPowerWatts = -1 }, new { name = " " }, new { }
+                 })
+        {
+            // Act
+            using var updated = await client.PatchAsJsonAsync(uri, change);
+
+            // Assert
+            Assert.AreEqual(HttpStatusCode.BadRequest, updated.StatusCode);
+        }
     }
 }

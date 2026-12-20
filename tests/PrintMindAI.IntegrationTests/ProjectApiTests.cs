@@ -42,47 +42,15 @@ public sealed class ProjectApiTests
     public async Task Cleanup()
     {
         client?.Dispose();
-        if (factory is not null) await factory.DisposeAsync();
+        if (factory is not null)
+            await factory.DisposeAsync();
         await postgres.DisposeAsync();
-    }
-
-    [TestMethod]
-    public async Task RemixRoundTripAndArchive()
-    {
-        using var created = await client.PostAsJsonAsync(Url, Input);
-        Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
-        var uri = created.Headers.Location!;
-        var result = await client.GetFromJsonAsync<ProjectResponse>(uri);
-        Assert.AreEqual("MakerWorld", result!.Details.Source);
-        Assert.AreEqual(Input.OriginalUrl, result.Details.OriginalUrl);
-        CollectionAssert.AreEqual(Input.AttachmentNames, result.Details.AttachmentNames);
-        using var edit = await client.PutAsJsonAsync(uri, Input with { Title = "Clip II", Status = "Completed" });
-        edit.EnsureSuccessStatusCode();
-        Assert.AreEqual("Clip II", (await client.GetFromJsonAsync<ProjectResponse[]>(Url))!.Single().Details.Title);
-        Assert.AreEqual(HttpStatusCode.NoContent, (await client.PostAsync(uri + "/archive", null)).StatusCode);
-        Assert.IsEmpty((await client.GetFromJsonAsync<ProjectResponse[]>(Url))!);
-        var archived = (await client.GetFromJsonAsync<ProjectResponse[]>(Url + "?archived=true"))!.Single();
-        Assert.AreEqual("Archived", archived.Details.Status);
-        Assert.IsNotNull(archived.ArchivedAtUtc);
-        Assert.AreEqual(HttpStatusCode.Conflict, (await client.PutAsJsonAsync(uri, Input)).StatusCode);
-    }
-
-    [TestMethod]
-    public async Task InvalidRequestsDoNotPersist()
-    {
-        foreach (var request in new object[]
-                 {
-                     Input with { Status = "0" }, Input with { OriginalUrl = "file:///x" },
-                     Input with { Title = " " },
-                     new { Input.Title, Input.Design, Input.Status, OwnerId = Guid.NewGuid() }
-                 })
-            Assert.AreEqual(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync(Url, request)).StatusCode);
-        Assert.IsEmpty((await client.GetFromJsonAsync<ProjectResponse[]>(Url))!);
     }
 
     [TestMethod]
     public async Task ForeignProjectsAndAttachmentNamesArePrivate()
     {
+        // Arrange
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<PrintMindDbContext>();
         var other = new Project(Guid.NewGuid(), Input.ToDomain());
@@ -90,9 +58,71 @@ public sealed class ProjectApiTests
         await db.SaveChangesAsync();
         client.DefaultRequestHeaders.Add("X-Owner-Id", other.OwnerId.ToString());
         var uri = $"{Url}/{other.Id}";
-        Assert.IsEmpty((await client.GetFromJsonAsync<ProjectResponse[]>(Url))!);
+
+        // Act
+        var list = await client.GetFromJsonAsync<ProjectResponse[]>(Url);
+
+        // Assert
+        Assert.IsEmpty(list!);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.GetAsync(uri)).StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.PutAsJsonAsync(uri, Input)).StatusCode);
         Assert.AreEqual(HttpStatusCode.NotFound, (await client.PostAsync(uri + "/archive", null)).StatusCode);
+    }
+
+    [TestMethod]
+    public async Task InvalidRequestsDoNotPersist()
+    {
+        // Arrange
+        var requests = new object[]
+        {
+            Input with { Status = "0" }, Input with { OriginalUrl = "file:///x" },
+            Input with { Title = " " },
+            new { Input.Title, Input.Design, Input.Status, OwnerId = Guid.NewGuid() }
+        };
+        foreach (var request in requests)
+        {
+            // Act
+            using var response = await client.PostAsJsonAsync(Url, request);
+
+            // Assert
+            Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+        Assert.IsEmpty((await client.GetFromJsonAsync<ProjectResponse[]>(Url))!);
+    }
+
+    [TestMethod]
+    public async Task RemixRoundTripAndArchive()
+    {
+        // Arrange
+        var input = Input;
+
+        // Act
+        using var created = await client.PostAsJsonAsync(Url, input);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.Created, created.StatusCode);
+        var uri = created.Headers.Location!;
+        var result = await client.GetFromJsonAsync<ProjectResponse>(uri);
+        Assert.AreEqual("MakerWorld", result!.Details.Source);
+        Assert.AreEqual(Input.OriginalUrl, result.Details.OriginalUrl);
+        CollectionAssert.AreEqual(Input.AttachmentNames, result.Details.AttachmentNames);
+
+        // Act
+        using var edit = await client.PutAsJsonAsync(uri, Input with { Title = "Clip II", Status = "Completed" });
+
+        // Assert
+        edit.EnsureSuccessStatusCode();
+        Assert.AreEqual("Clip II", (await client.GetFromJsonAsync<ProjectResponse[]>(Url))!.Single().Details.Title);
+
+        // Act
+        using var archive = await client.PostAsync(uri + "/archive", null);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.NoContent, archive.StatusCode);
+        Assert.IsEmpty((await client.GetFromJsonAsync<ProjectResponse[]>(Url))!);
+        var archived = (await client.GetFromJsonAsync<ProjectResponse[]>(Url + "?archived=true"))!.Single();
+        Assert.AreEqual("Archived", archived.Details.Status);
+        Assert.IsNotNull(archived.ArchivedAtUtc);
+        Assert.AreEqual(HttpStatusCode.Conflict, (await client.PutAsJsonAsync(uri, Input)).StatusCode);
     }
 }

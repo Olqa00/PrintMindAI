@@ -9,7 +9,8 @@ public sealed class Printer
     public Printer(Guid ownerId, string name, string manufacturer, string model,
         BuildVolume volume, decimal? power)
     {
-        if (ownerId == Guid.Empty) throw new ArgumentException("Owner is required.", nameof(ownerId));
+        if (ownerId == Guid.Empty)
+            throw new ArgumentException("Owner is required.", nameof(ownerId));
         Id = Guid.NewGuid();
         OwnerId = ownerId;
         Update(name, manufacturer, model, volume, power);
@@ -28,26 +29,29 @@ public sealed class Printer
     public Guid OwnerId { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
 
+    public void Archive()
+    {
+        if (IsArchived)
+            return;
+        UpdatedAtUtc = DateTimeOffset.UtcNow;
+        ArchivedAtUtc = UpdatedAtUtc;
+    }
+
     public void Update(string name, string manufacturer, string model, BuildVolume volume, decimal? power)
     {
-        if (IsArchived) throw new InvalidOperationException("Archived printers are read-only.");
+        if (IsArchived)
+            throw new InvalidOperationException("Archived printers are read-only.");
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(manufacturer);
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         ArgumentNullException.ThrowIfNull(volume);
-        if (power is <= 0) throw new ArgumentOutOfRangeException(nameof(power));
+        if (power is <= 0)
+            throw new ArgumentOutOfRangeException(nameof(power));
         Name = name.Trim();
         Manufacturer = manufacturer.Trim();
         Model = model.Trim();
         BuildVolume = volume;
         DefaultPowerWatts = power;
         UpdatedAtUtc = DateTimeOffset.UtcNow;
-    }
-
-    public void Archive()
-    {
-        if (IsArchived) return;
-        UpdatedAtUtc = DateTimeOffset.UtcNow;
-        ArchivedAtUtc = UpdatedAtUtc;
     }
 }
