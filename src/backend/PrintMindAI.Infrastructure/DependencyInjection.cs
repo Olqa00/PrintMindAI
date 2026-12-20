@@ -5,12 +5,14 @@ using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Queries;
 using PrintMindAI.Application.Jobs;
+using PrintMindAI.Application.Media;
 using PrintMindAI.Application.Pricing;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Queries;
 using PrintMindAI.Application.Projects;
 using PrintMindAI.Application.Projects.Queries;
 using PrintMindAI.Infrastructure.Identity;
+using PrintMindAI.Infrastructure.Media;
 using PrintMindAI.Infrastructure.Persistence;
 using PrintMindAI.Infrastructure.Persistence.Queries;
 using PrintMindAI.Infrastructure.Persistence.Repositories;
@@ -19,6 +21,15 @@ namespace PrintMindAI.Infrastructure;
 
 public static class DependencyInjection
 {
+    public static IServiceCollection AddImageStorage(this IServiceCollection services, string root, ImageLimits limits)
+    {
+        services.AddSingleton(limits);
+        services.AddSingleton<IImageStorage>(_ => new LocalImageStorage(root));
+        services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
+        services.AddScoped<IImageRepository, ImageRepository>();
+        return services;
+    }
+
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string? connection)
     {
         services.AddScoped<ICurrentUser, LocalCurrentUser>();

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using PrintMindAI.Api.Diagnostics;
 using PrintMindAI.Application;
+using PrintMindAI.Application.Media;
 using PrintMindAI.Infrastructure;
 using PrintMindAI.Infrastructure.Persistence;
 
@@ -12,6 +13,17 @@ builder.Services.AddApplication();
 builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks();
+var media = builder.Configuration.GetSection("Media");
+var limits = new ImageLimits(media.GetValue("MaxBytes", 25 * 1024 * 1024),
+    media.GetValue("MaxPixels", 50000000), media.GetValue("MaxFiles", 10));
+if (limits.MaxBytes is <= 0 or > 26214400 || limits.MaxPixels is <= 0 or > 50000000 || limits.MaxFiles is <= 0 or > 10)
+{
+    throw new InvalidOperationException("Invalid media limits.");
+}
+
+builder.Services.AddImageStorage(media["Root"] ?? (OperatingSystem.IsWindows()
+    ? @"C:\PrintMindAIData\Storage"
+    : "/media-store"), limits);
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("PrintMind"));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails(options =>
