@@ -89,6 +89,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Normalized the ProblemDetails trace ID after a test showed an activity ID mismatch. Verified one sanitized error event for a simulated unhandled exception.
 - Linux SDK Release build succeeded with no warnings or errors. IDE0011 and whitespace checks passed. All 29 unit and 16 integration tests passed with PostgreSQL Testcontainers. No paid calls, remote CI runs or independent review claimed.
 
+## Filaments CQRS pilot
+
+- Replaced FilamentService with three command handlers and two query handlers, scoped registrations, a dedicated no-tracking read port, and spool snapshots. Kept the shared database, routes, module ownership and HTTP contracts. No new packages or schema migrations.
+- Fixed nullable registration test types. Linux SDK Release rebuild with warnings treated as errors passed. The two formatting checks, 35 MSTest unit cases, 18 integration cases with PostgreSQL Testcontainers and 5 targeted Vitest cases passed.
+- Compared active and archived inventory JSON before and after the local API update using in-memory digests. Both matched. Database readiness, all three catalog routes and Aspire responded with HTTP 200.
+- No paid calls, remote CI runs or independent review claimed. Other modules await explicit approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
