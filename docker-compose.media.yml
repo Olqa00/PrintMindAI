@@ -1,0 +1,20 @@
+# Optional override for an API service running the published Linux build.
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    working_dir: /app
+    command: ["dotnet", "PrintMindAI.Api.dll"]
+    ports:
+      - "127.0.0.1:5080:8081"
+    environment:
+      Kestrel__Endpoints__Container__Url: http://0.0.0.0:8081
+      ConnectionStrings__PrintMind: Host=postgres;Database=printmindai;Username=printmindai;Password=${POSTGRES_PASSWORD:?Set a local password}
+      Media__Root: /media-store
+    volumes:
+      - type: bind
+        source: ${PRINTMIND_PUBLISH_DIR:?Set path to published API}
+        target: /app
+        read_only: true
+      - type: bind
+        source: ${PRINTMIND_MEDIA_DIR:-C:/PrintMindAIData/Storage}
+        target: /media-store
