@@ -92,7 +92,7 @@ Each owned record carries OwnerId from the first persistence migration; derive i
 | MetricSnapshot (V2) | Id, publicationId, observedAt, optional metrics, source/manual-review status |
 | KnowledgeDocument/Chunk (V2) | Source metadata, authorized document reference, chunk text + embedding, scope |
 
-Persist cost input snapshots so historic prices remain explainable. Inventory movements are auditable; enforce nonnegative stock and idempotent finalization in a transaction. Archive instead of deleting referenced printers/spools. See [ADR 010](decisions/010-job-accounting.md). The Jobs module stores plan and result snapshots as jsonb and movements as relational rows.
+See [ADR 011](decisions/011-pricing.md) for calculation rules. CostSnapshots stores immutable input and result JSON. PricingRates uses the empty printer UUID for global rates. Inventory movements are auditable; enforce nonnegative stock and idempotent finalization in a transaction. Archive instead of deleting referenced printers/spools. See [ADR 010](decisions/010-job-accounting.md). The Jobs module stores plan and result snapshots as jsonb and movements as relational rows.
 
 ## API proposal
 
@@ -116,7 +116,9 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET/PUT | /api/v1/jobs/{id} | Read or edit |
 | POST | /api/v1/jobs/{id}/plan or /start | Advance job |
 | POST | /api/v1/jobs/{id}/finalize | Idempotent finalization |
-| POST | /api/v1/cost-estimates | Calculate/save estimate |
+| GET/POST | /api/v1/cost-estimates | List snapshots or calculate and save a new one |
+| POST | /api/v1/cost-estimates/preview | Calculate without saving |
+| GET/PUT | /api/v1/cost-estimates/settings | Read or update currency and printer defaults |
 | POST | /api/v1/projects/{id}/assets | Validated upload |
 | GET | /api/v1/assets/{id} | Authorized metadata/content access |
 | POST | /api/v1/projects/{id}/image-edits | Perform/queue edit |

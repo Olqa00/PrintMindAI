@@ -110,6 +110,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - npm run lint, npm test (23 passed) and npm run build passed. Vite reported dependency use client warnings. Local API returned 200 for readiness and jobs. Six active/archived catalog JSON digests matched before and after the API update. Browser smoke covered the empty job list and editor without submitting local data. Browser end-to-end writes and remote CI were not verified.
 - No paid calls or independent review claimed. PM-009 awaits approval.
 
+## PM-009 — Cost calculator
+
+- Added manual and job-based calculations, per-currency settings, per-printer wear, explicit snapshots and history. No currency conversion. Current spool and printer defaults can differ from historical inputs. Reviewed rounding against FR-05 and corrected early component rounding before release.
+- Applied 20261220192519_AddPricing locally, repeated the update and verified migration history. Release build with warnings as errors passed in the Linux SDK container. dotnet format verified imports, whitespace and IDE0011 after correcting import order.
+- MSTest passed 65 unit tests. PostgreSQL Testcontainers passed 27 integration tests before the rounding correction. All five integration cases matching Pricing passed again after the correction. Local preview confirmed two 0.004 USD costs sum to 0.01 USD displayed. Catalog, job and pricing reads matched across the last API update.
+- npm run lint, npm test (25 passed) and npm run build succeeded with dependency use client warnings. Browser previews returned 26.00 PLN for 30% markup and 28.57 PLN for 30% margin on a 20 PLN example without persisting user data. Saves verified via integration tests. No paid calls, remote CI run or independent human review claimed. PM-010 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
