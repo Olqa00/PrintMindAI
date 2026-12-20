@@ -14,6 +14,11 @@ using PrintMindAI.Application.Jobs.Commands.PlanJob;
 using PrintMindAI.Application.Jobs.Commands.StartJob;
 using PrintMindAI.Application.Jobs.Queries.GetJobs;
 using PrintMindAI.Application.Jobs.Queries.GetMovements;
+using PrintMindAI.Application.Pricing.Queries.CalculateCost;
+using PrintMindAI.Application.Pricing.Queries.GetCostHistory;
+using PrintMindAI.Application.Pricing.Queries.GetPricingSettings;
+using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
+using PrintMindAI.Application.Pricing.Commands.SavePricingSettings;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Commands.ArchivePrinter;
 using PrintMindAI.Application.Printers.Commands.CreatePrinter;
@@ -28,6 +33,7 @@ using PrintMindAI.Application.Projects.Queries.GetProjectById;
 using PrintMindAI.Application.Projects.Queries.GetProjects;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
+using PrintMindAI.Domain.Pricing;
 
 namespace PrintMindAI.Application;
 
@@ -58,6 +64,11 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<StartJobCommand, PrintJob>, StartJobCommandHandler>();
         services.AddScoped<IQueryHandler<GetJobsQuery, PrintJob[]>, GetJobsQueryHandler>();
         services.AddScoped<IQueryHandler<GetMovementsQuery, StockMovement[]>, GetMovementsQueryHandler>();
+        services.AddScoped<IQueryHandler<CalculateCostQuery, CostResult>, CalculateCostQueryHandler>();
+        services.AddScoped<IQueryHandler<GetCostHistoryQuery, CostSnapshot[]>, GetCostHistoryQueryHandler>();
+        services.AddScoped<IQueryHandler<GetPricingSettingsQuery, PricingRate[]>, GetPricingSettingsQueryHandler>();
+        services.AddScoped<ICommandHandler<SaveCostCalculationCommand, CostSnapshot>, SaveCostCalculationCommandHandler>();
+        services.AddScoped<ICommandHandler<SavePricingSettingsCommand, bool>, SavePricingSettingsCommandHandler>();
         return services;
     }
 }

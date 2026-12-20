@@ -15,6 +15,11 @@ using PrintMindAI.Application.Jobs.Commands.PlanJob;
 using PrintMindAI.Application.Jobs.Commands.StartJob;
 using PrintMindAI.Application.Jobs.Queries.GetJobs;
 using PrintMindAI.Application.Jobs.Queries.GetMovements;
+using PrintMindAI.Application.Pricing.Queries.CalculateCost;
+using PrintMindAI.Application.Pricing.Queries.GetCostHistory;
+using PrintMindAI.Application.Pricing.Queries.GetPricingSettings;
+using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
+using PrintMindAI.Application.Pricing.Commands.SavePricingSettings;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Commands.ArchivePrinter;
 using PrintMindAI.Application.Printers.Commands.CreatePrinter;
@@ -29,6 +34,7 @@ using PrintMindAI.Application.Projects.Queries.GetProjectById;
 using PrintMindAI.Application.Projects.Queries.GetProjects;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
+using PrintMindAI.Domain.Pricing;
 
 namespace PrintMindAI.UnitTests;
 
@@ -59,6 +65,11 @@ public sealed class ApplicationRegistrationTests
     [DataRow(typeof(ICommandHandler<StartJobCommand, PrintJob>), typeof(StartJobCommandHandler))]
     [DataRow(typeof(IQueryHandler<GetJobsQuery, PrintJob[]>), typeof(GetJobsQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetMovementsQuery, StockMovement[]>), typeof(GetMovementsQueryHandler))]
+    [DataRow(typeof(IQueryHandler<CalculateCostQuery, CostResult>), typeof(CalculateCostQueryHandler))]
+    [DataRow(typeof(IQueryHandler<GetCostHistoryQuery, CostSnapshot[]>), typeof(GetCostHistoryQueryHandler))]
+    [DataRow(typeof(IQueryHandler<GetPricingSettingsQuery, PricingRate[]>), typeof(GetPricingSettingsQueryHandler))]
+    [DataRow(typeof(ICommandHandler<SaveCostCalculationCommand, CostSnapshot>), typeof(SaveCostCalculationCommandHandler))]
+    [DataRow(typeof(ICommandHandler<SavePricingSettingsCommand, bool>), typeof(SavePricingSettingsCommandHandler))]
     public void RegistersScopedUseCases(Type contract, Type implementation)
     {
         // Arrange
