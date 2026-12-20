@@ -8,7 +8,8 @@ public sealed class ProjectService(IProjectRepository repository, ICurrentUser u
     public async Task<bool> ArchiveAsync(Guid id, CancellationToken token)
     {
         var project = await GetAsync(id, token);
-        if (project is null) return false;
+        if (project is null)
+            return false;
         project.Archive();
         await repository.SaveAsync(token);
         return true;
@@ -36,8 +37,10 @@ public sealed class ProjectService(IProjectRepository repository, ICurrentUser u
     public async Task<Project?> UpdateAsync(Guid id, ProjectDetails details, CancellationToken token)
     {
         var project = await GetAsync(id, token);
-        if (project is null) return null;
-        if (project.ArchivedAtUtc.HasValue) throw new ProjectArchivedException();
+        if (project is null)
+            return null;
+        if (project.ArchivedAtUtc.HasValue)
+            throw new ProjectArchivedException();
         project.Update(details);
         await repository.SaveAsync(token);
         return project;
