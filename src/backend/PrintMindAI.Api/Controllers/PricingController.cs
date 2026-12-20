@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using PrintMindAI.Api.Contracts.Pricing;
 using PrintMindAI.Application.Abstractions.Messaging;
+using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
+using PrintMindAI.Application.Pricing.Commands.SavePricingSettings;
 using PrintMindAI.Application.Pricing.Queries.CalculateCost;
 using PrintMindAI.Application.Pricing.Queries.GetCostHistory;
 using PrintMindAI.Application.Pricing.Queries.GetPricingSettings;
-using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
-using PrintMindAI.Application.Pricing.Commands.SavePricingSettings;
 using PrintMindAI.Domain.Pricing;
 
 namespace PrintMindAI.Api.Controllers;

@@ -9,6 +9,6 @@ internal static class MaterialPricing
             throw new ArgumentException("Check material weights, prices and currency.");
         }
 
-        return item.Grams == 0 ? 0 : Money.Round(item.Price * item.Grams / item.WeightGrams);
+        return item.Grams == 0 ? 0 : item.Price * item.Grams / item.WeightGrams;
     }
 }

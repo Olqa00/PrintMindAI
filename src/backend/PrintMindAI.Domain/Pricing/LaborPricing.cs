@@ -10,6 +10,6 @@ internal static class LaborPricing
             throw new ArgumentException("Check labor and optional charges.");
         }
 
-        return input.LaborMinutes == 0 ? 0 : Money.Round(input.LaborRate * input.LaborMinutes / 60m);
+        return input.LaborMinutes == 0 ? 0 : input.LaborRate * input.LaborMinutes / 60m;
     }
 }

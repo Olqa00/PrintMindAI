@@ -7,6 +7,7 @@ using PrintMindAI.Api.Contracts.Filaments;
 using PrintMindAI.Api.Contracts.Jobs;
 using PrintMindAI.Api.Contracts.Printers;
 using PrintMindAI.Api.Contracts.Projects;
+using PrintMindAI.Domain.Pricing;
 using PrintMindAI.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 
@@ -99,6 +100,31 @@ public sealed class JobApiTests
         Assert.IsEmpty(await History(ids[0]));
         Assert.AreEqual(50m, (await History(ids[1])).Single().BalanceGrams);
         Assert.AreEqual("Printing", (await client.GetFromJsonAsync<JobResponse>(job))!.Status);
+    }
+
+    [TestMethod]
+    public async Task PricingMatchesRecordedJobQuantities()
+    {
+        // Arrange
+        var spool = await Spool();
+        var path = await Start(spool);
+        (await Finish(path, spool)).EnsureSuccessStatusCode();
+        var job = (await client.GetFromJsonAsync<JobResponse>(path))!;
+        var actual = new CostInput("PLN", 2, 12, [new(60, 750, 75, "PLN")], 0, null, 0,
+            0, null, 0, 0, "Markup", 0, job.Id, true, job.Plan.PrinterId);
+        var planned = actual with { Actual = false, Minutes = 20, Materials = [new(150, 750, 75, "PLN", spool)] };
+        const string url = "/api/v1/cost-estimates/preview";
+
+        // Act
+        var missingLink = await client.PostAsJsonAsync(url, actual);
+        var usage = await client.PostAsJsonAsync(url, actual with { Materials = [new(60, 750, 75, "PLN", spool)] });
+        var estimate = await client.PostAsJsonAsync(url, planned);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.BadRequest, missingLink.StatusCode);
+        Assert.AreEqual(6m, (await usage.Content.ReadFromJsonAsync<CostResult>())!.KnownCost);
+        Assert.AreEqual(15m, (await estimate.Content.ReadFromJsonAsync<CostResult>())!.KnownCost);
+        Assert.HasCount(1, await History(spool));
     }
 
     private async Task<Guid> Create(string path, object input)

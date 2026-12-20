@@ -15,7 +15,7 @@ internal static class MachinePricing
         }
 
         var energy = input.Watts == 0 || input.Tariff == 0 ? 0 :
-            Money.Round(input.Watts * input.Minutes * input.Tariff / 60000m);
-        return (energy, Money.Round(input.Minutes * input.WearRate / 60m));
+            input.Watts * input.Minutes * input.Tariff / 60000m;
+        return (energy, input.Minutes * input.WearRate / 60m);
     }
 }

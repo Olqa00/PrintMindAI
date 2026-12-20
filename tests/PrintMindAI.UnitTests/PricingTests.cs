@@ -27,6 +27,22 @@ public sealed class PricingTests
     }
 
     [TestMethod]
+    public void FractionsAccumulateBeforeRounding()
+    {
+        // Arrange
+        var input = new CostInput("USD", 2, 0, [new(4, 1000, 1, "USD"), new(4, 1000, 1, "USD")],
+            null, null, null, 0, null, 0, 0, "Markup", 50);
+
+        // Act
+        var result = CostCalculator.Calculate(input);
+
+        // Assert
+        Assert.AreEqual(0.01m, result.KnownCost);
+        Assert.AreEqual(0.01m, result.Sale);
+        Assert.AreEqual(0m, result.UnitCost);
+    }
+
+    [TestMethod]
     public void MissingValuesBlockSale()
     {
         // Arrange

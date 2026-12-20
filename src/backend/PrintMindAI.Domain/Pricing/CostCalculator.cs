@@ -41,10 +41,11 @@ public static class CostCalculator
 
         var known = materials.Sum()!.Value + (energy ?? 0) + (wear ?? 0) + (labor ?? 0) + input.Packaging + input.Extras;
         decimal? total = missing.Count == 0 ? known : null;
-        var sale = Money.Round(input.Method == "Margin"
+        var sale = input.Method == "Margin"
             ? total * 100 / (100 - input.Percent)
-            : total * (100 + input.Percent) / 100);
-        return new CostResult(materials, energy, wear, labor, known, Money.Round(total / input.Copies),
-            sale, Money.Round(sale / input.Copies), missing.ToArray());
+            : total * (100 + input.Percent) / 100;
+        return new CostResult(materials.Select(Money.Round).ToArray(), Money.Round(energy), Money.Round(wear),
+            Money.Round(labor), Money.Round(known)!.Value, Money.Round(total / input.Copies),
+            Money.Round(sale), Money.Round(sale / input.Copies), missing.ToArray());
     }
 }
