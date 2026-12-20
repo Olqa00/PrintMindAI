@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Application.Abstractions.Identity;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Queries;
+using PrintMindAI.Application.Jobs;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Queries;
 using PrintMindAI.Application.Projects;
@@ -21,6 +22,9 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUser, LocalCurrentUser>();
         services.AddDbContext<PrintMindDbContext>(options => options.UseNpgsql(connection));
         services.AddScoped<IFilamentRepository, FilamentRepository>();
+        services.AddScoped<IJobReader, JobReader>();
+        services.AddScoped<IJobRepository, JobRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IPrinterReader, PrinterReader>();
         services.AddScoped<IPrinterRepository, PrinterRepository>();
         services.AddScoped<IProjectReader, ProjectReader>();
