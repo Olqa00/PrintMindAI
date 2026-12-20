@@ -1,28 +1,30 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { BrowserRouter } from 'react-router'
+import { WorkspaceRoutes } from './app/router'
+import { AppLayout } from './components/layout/AppLayout'
+import { ErrorState, LoadingState } from './components/shared/States'
+import { checkApi } from './api/healthApi'
 
-export type Status = 'Checking API…' | 'API connected' | 'API unavailable'
-
-export async function checkApi(): Promise<Status> {
-  try {
-    const response = await fetch('/health', { signal: AbortSignal.timeout(5000) })
-    if (response.ok && await response.text() === 'Healthy') return 'API connected'
-  } catch {
-    // Network failures and timeouts share the same recovery action.
-  }
-  return 'API unavailable'
-}
-
-export function Screen({ status }: { status: Status }) {
-  return <>
-    <p>LOCAL WORKSPACE</p>
-    <h1>PrintMind <span>AI</span></h1>
-    <div role="status">{status}</div>
-    {status === 'API unavailable' && <button onClick={() => location.reload()}>Retry</button>}
-  </>
+function ApiStatus() {
+  const [connected, setConnected] = useState<boolean>()
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let current = true
+    const refresh = () => checkApi().then(ok => { if (current) setConnected(ok) })
+    void refresh()
+    const timer = setInterval(refresh, 30000)
+    return () => { current = false; clearInterval(timer) }
+  }, [attempt])
+  if (connected === undefined) return <LoadingState />
+  if (!connected) return <ErrorState retry={() => {
+    setConnected(undefined)
+    setAttempt(a => a + 1)
+  }} />
+  return <span role="status" className="status" title="API connected">API connected</span>
 }
 
 export function App() {
-  const [status, setStatus] = useState<Status>('Checking API…')
-  useEffect(() => { void checkApi().then(setStatus) }, [])
-  return <Screen status={status} />
+  return <BrowserRouter>
+    <AppLayout status={<ApiStatus />}><WorkspaceRoutes /></AppLayout>
+  </BrowserRouter>
 }

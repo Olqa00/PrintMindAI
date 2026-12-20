@@ -2,7 +2,7 @@
 
 An AI-powered workspace for 3D-printing creators: manage projects and filaments, estimate printing costs, diagnose print failures, and prepare model listings with AI-assisted image and text tools.
 
-**Status:** PM-002 local skeleton. The status screen and health endpoint work. Product features below remain planned.
+**Status:** PM-007 project catalog, filament inventory, printer management, responsive workspace shell, local persistence and API health checks. Use the top bar to switch themes. Dark mode is the default. The dashboard has no business data yet. Open [Projects](http://127.0.0.1:5173/projects) to manage designs and remixes. Archiving is read-only and has no restore action. Attachment names are metadata only. Open [Printers](http://127.0.0.1:5173/printers) to add a device manually or edit the A1 mini preset. Open [Filaments](http://127.0.0.1:5173/filaments) to register, search, edit or archive spools. Leave remaining grams blank for a full spool or enter zero for an empty one. Stock movements are planned for PM-008.
 
 ## Why this project?
 
@@ -27,7 +27,7 @@ ASP.NET Core Web API, C#, React, TypeScript, PostgreSQL, EF Core, labeled AI fak
 
 ## Getting started
 
-Use .NET SDK 10.0.405, Node 26.15.1 and npm 11.21.3. No database or API key is needed. On Windows PowerShell use npm.cmd if npm.ps1 is restricted.
+Use .NET SDK 10.0.405, Node 26.15.1 and npm 11.21.3. Follow [local PostgreSQL setup](docs/LOCAL_DATABASE.md) for migrations and database readiness. Full tests need Docker. No AI key is required. On Windows PowerShell use npm.cmd if npm.ps1 is restricted.
 
 From the repository root, start the API in one terminal.
 
@@ -49,7 +49,7 @@ npm run build
 npm run dev
 ```
 
-Open [the status screen](http://127.0.0.1:5173/). Vite proxies /health to [the loopback API](http://127.0.0.1:5080/health). Stop each process with Ctrl+C. OpenAPI is available at /openapi/v1.json in Development.
+Open [the dashboard](http://127.0.0.1:5173/). Vite proxies /health to [the loopback API](http://127.0.0.1:5080/health). Stop each process with Ctrl+C. OpenAPI is available at /openapi/v1.json in Development.
 
 The [CI workflow](.github/workflows/ci.yml) is manual only. It tests Release with `dotnet test -c Release --no-build` after building. Local Debug tests passed during PM-002. Windows Code Integrity blocked Release test assembly loading (0x800711C7) on the development machine. See [verification notes](docs/AI_DEVELOPMENT_LOG.md). Do not disable system protections.
 
@@ -68,3 +68,8 @@ The [CI workflow](.github/workflows/ci.yml) is manual only. It tests Release wit
 A reproducible local demo, meaningful tests and CI, a short demo recording, architectural decision records, examples of AI outputs including failures, evaluation results, and factual documentation of what AI suggested versus what the developer verified.
 
 No license, live hosting URL or production readiness is claimed yet; choose these explicitly before public release.
+
+
+## Local diagnostics
+
+See [local structured logs](docs/LOCAL_DATABASE.md#local-structured-logs) for optional Aspire setup and [backend conventions](docs/ARCHITECTURE.md#backend-conventions) for the shared formatting profile.

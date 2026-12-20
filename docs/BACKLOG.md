@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -48,7 +48,9 @@ Local builds, Debug MSTest, frontend tests and HTTP smoke checks passed. Windows
 - Initialize approved .NET solution and React project, repository rules, lint/build/test pipelines, example config and folder layout.
 - Acceptance: backend/frontend build commands and starter tests run or blockers documented; dependency direction preserved; no secrets committed. Do not push/create external repo without approval.
 
-### PM-003 — Persistence/access baseline
+### PM-003 — Persistence/access baseline (completed 2026-12-19)
+
+See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux Release passed. Native Windows integration tests remain blocked by Code Integrity.
 - EF Core PostgreSQL, approved local DB/container configuration, initial migration, DB tests, chosen owner/access model.
 - Acceptance: new DB can migrate; protected resources use server identity, or local-only app binds to localhost; access policy documented and tested. No public live mode without auth.
 
@@ -56,15 +58,15 @@ Local builds, Debug MSTest, frontend tests and HTTP smoke checks passed. Windows
 - Responsive sidebar, project screens skeleton, loading/empty/error UI, reusable form components and API client.
 - Acceptance: meaningful navigation, accessible labels/keyboard flow, English UI, explicit demo states; no decorative filler.
 
-### PM-005 — Printers
+### PM-005 — Printers (completed 2026-12-19)
 - Create/list/update/archive; domain constraints on dimensions/power, history preservation.
 - Acceptance: positive/negative CRUD tests, inaccessible resources denied under authenticated mode.
 
-### PM-006 — Filaments
+### PM-006 — Filaments (completed 2026-12-19)
 - Spool record, material/color, remaining vs purchased grams, price and low stock.
 - Acceptance: validated quantities/currency, low stock state, persisted round-trip; tests include negative input.
 
-### PM-007 — Projects
+### PM-007 — Projects (completed 2026-12-20)
 - Project CRUD, description, owned attachment metadata, external model URL (MakerWorld link).
 - Acceptance: valid typed project data, safe link handling, no external fetch, owner scope preserved.
 

@@ -2,6 +2,12 @@
 
 Accepted baseline in [ADR-001](decisions/001-solution-architecture.md). Detailed API, data model and execution choices remain proposals.
 
+## Backend conventions
+
+See [ADR-007](decisions/007-composition-and-logging.md). Keep one named top-level type per matching C# file, including records, enums and exceptions. Exclude generated migrations. Use file-scoped namespaces. Always use braces for C# conditionals and loops, including single statements and early returns. Alphabetize imports (System first), types, and members within each visibility and purpose group. Sort independent local declarations only when initialization, validation order, disposal and readability are preserved. Keep positional parameters and ordered operations stable. Use Arrange, Act and Assert comments in MSTest, repeating action and verification sections for multi-step scenarios.
+
+After restoring the solution, run `dotnet format style --diagnostics IDE0011 --no-restore` followed by `dotnet format whitespace --no-restore`. Add `--verify-no-changes` to each command for the same checks as CI. The repository EditorConfig defines shared C# style. Member order and test structure require review.
+
 ## Style
 
 Modular monolith with hexagonal boundaries, one ASP.NET Core deployment initially, React web client and PostgreSQL. Separate domain/application/infrastructure responsibilities logically and avoid a large number of projects until a clear need. A single DB instance is enough; modules own their tables and do not write each other's data directly.
@@ -91,11 +97,16 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | Method | Route | Purpose |
 |---|---|---|
 | GET/POST | /api/v1/printers | List/create |
-| GET/PATCH | /api/v1/printers/{id} | Detail/update/archive |
+| GET/PATCH | /api/v1/printers/{id} | Read details or update supplied fields. Explicit null clears power. |
+| POST | /api/v1/printers/{id}/archive | Archive while retaining read access. |
 | GET/POST | /api/v1/filaments | List/create spools |
-| POST | /api/v1/filaments/{id}/movements | Stock adjustment |
+| GET | /api/v1/filaments/{id} | Read spool |
+| PUT | /api/v1/filaments/{id}/details | Edit metadata without changing stock |
+| POST | /api/v1/filaments/{id}/archive | Archive spool |
+| POST | /api/v1/filaments/{id}/movements | Stock adjustment (planned) |
 | GET/POST | /api/v1/projects | List/create |
-| GET/PATCH | /api/v1/projects/{id} | Project detail/update |
+| GET/PUT | /api/v1/projects/{id} | Project detail/full update |
+| POST | /api/v1/projects/{id}/archive | Archive a project (read-only afterwards) |
 | GET/POST | /api/v1/projects/{id}/jobs | List/create print jobs |
 | POST | /api/v1/jobs/{id}/finalize | Idempotent finalization |
 | POST | /api/v1/cost-estimates | Calculate/save estimate |

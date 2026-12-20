@@ -1,8 +1,8 @@
 <Solution>
-  <Project Path="src/backend/PrintMindAI.Domain/PrintMindAI.Domain.csproj" />
-  <Project Path="src/backend/PrintMindAI.Application/PrintMindAI.Application.csproj" />
-  <Project Path="src/backend/PrintMindAI.Infrastructure/PrintMindAI.Infrastructure.csproj" />
-  <Project Path="src/backend/PrintMindAI.Api/PrintMindAI.Api.csproj" />
-  <Project Path="tests/PrintMindAI.UnitTests/PrintMindAI.UnitTests.csproj" />
-  <Project Path="tests/PrintMindAI.IntegrationTests/PrintMindAI.IntegrationTests.csproj" />
+  <Project Path="src/backend/PrintMindAI.Domain/PrintMindAI.Domain.csproj"/>
+  <Project Path="src/backend/PrintMindAI.Application/PrintMindAI.Application.csproj"/>
+  <Project Path="src/backend/PrintMindAI.Infrastructure/PrintMindAI.Infrastructure.csproj"/>
+  <Project Path="src/backend/PrintMindAI.Api/PrintMindAI.Api.csproj"/>
+  <Project Path="tests/PrintMindAI.UnitTests/PrintMindAI.UnitTests.csproj"/>
+  <Project Path="tests/PrintMindAI.IntegrationTests/PrintMindAI.IntegrationTests.csproj"/>
 </Solution>

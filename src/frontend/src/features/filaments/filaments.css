@@ -1,0 +1,39 @@
+.inventory { overflow-wrap: anywhere; }
+.inventory button { padding: 8px 14px; font-size: 14px; font-weight: 600; }
+.inventory button:disabled { opacity: .6; cursor: wait; }
+.inventory .save { background: var(--primary); color: var(--background); }
+.inventory .save:hover { filter: brightness(1.12); }
+.inventory [aria-pressed=true] { color: var(--primary); background: var(--accent); }
+.spool-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,290px),1fr)); gap: 18px; }
+.spool-card { display: flex; flex-direction: column; font-size: 14px; padding: 19px; }
+.reel { display: grid; place-items: center; position: relative; border-radius: 10px; padding: 18px 0; margin-bottom: 16px; background: radial-gradient(var(--muted),var(--background)); }
+.reel small { position: absolute; bottom: 8px; right: 10px; color: var(--secondary); font-family: monospace; }
+.stock { position: absolute; left: 10px; top: 8px; font-size: 12px; font-weight: 600; color: var(--primary); }
+.stock.low { color: var(--warning); }
+.stock.empty,.inventory [role=alert] { color: var(--error); }
+.spool-card i { width: 15px; height: 15px; border: 1px solid var(--secondary); border-radius: 50%; }
+.spool-card progress { width: 100%; height: 8px; margin: 8px 0 14px; accent-color: var(--primary); }
+.spool-card:has(.low) progress { accent-color: var(--warning); }
+.spool-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; padding-top: 20px; margin-top: auto; }
+.spool-actions button { border: 1px solid var(--border); }
+.spool-card .spool-actions button:first-child { margin-right: auto; color: var(--primary); }
+.spool-panel { width: min(94vw,560px); height: fit-content; margin: auto; border: 1px solid var(--border); border-radius: var(--radius); max-height: 94dvh; padding: clamp(16px,4vw,25px); }
+.spool-panel dl { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+.spool-panel dt { color: var(--secondary); }
+.spool-panel dd { text-align: right; }
+.spool-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; min-width: 0; }
+.spool-fields .wide { grid-column: 1/-1; }
+.spool-fields label { display: grid; gap: 6px; min-width: 0; font-size: 14px; flex: 1; }
+.spool-fields p { font-size: 13px; }
+.inventory :is(input, select) { min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--background); padding: 9px; font-size: 14px; }
+.spool-fields input[type=color] { width: 56px; height: 41px; padding: 3px; cursor: pointer; }
+@media(max-width: 520px) { .spool-fields { grid-template-columns: 1fr; } }
+.totals, .filters { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 18px 0; }
+.totals .card { padding: 16px 18px; }
+.totals strong { font-size: 23px; font-variant-numeric: tabular-nums; }
+.totals .card:nth-child(2) strong { color: var(--primary); }
+.totals .card:nth-child(3) strong { color: var(--warning); }
+.filters input { grid-column: span 2; }
+@media(max-width: 1050px) {
+  .totals, .filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+}

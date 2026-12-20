@@ -6,10 +6,10 @@ Status: MVP scope approved on 2026-12-19. FR-08 and FR-10 use labeled simulation
 
 | ID | Stage | Requirement | Acceptance criteria |
 |---|---|---|---|
-| FR-01 | MVP | Printer management | Create/edit/archive printer with model, build volume and optional default power; validate positive dimensions; historical jobs remain readable. |
-| FR-02 | MVP | Filament inventory | Add spool with material, color, price, initial and remaining mass; prevent negative stock; show low-stock threshold. Distinguish spool from material type. |
+| FR-01 | MVP | Printer management | Create, edit and archive a named printer with manufacturer, model, positive build dimensions in mm and optional positive average power in W. Allow manual entry and an editable A1 mini preset. Keep archived printers read-only and preserve history for future jobs. |
+| FR-02 | MVP | Filament inventory | Add spool with material, color, price, initial and remaining mass; prevent negative stock; show low-stock threshold. Each spool has its own identity. Allow custom manufacturers and materials, optional location and opening date. Price is optional (PLN default, EUR or USD, no conversion). Flag positive stock at or below the threshold in grams (default 20% of initial mass). Count empty spools separately. |
 | FR-03 | MVP | Material movements | Record a usage/adjustment event with timestamp and reason; update stock transactionally; repeating the same finalized job must not deduct twice; distinguish estimate vs actual. |
-| FR-04 | MVP | Projects and jobs | Manage model/project, status, files and external model URL; select printer and one or multiple spools per job; store planned vs actual duration/mass; failed/canceled jobs may consume material. |
+| FR-04 | MVP | Projects and jobs | Manage projects (Idea, In progress, Ready to print, Completed, Archived), own designs, third-party designs and remixes with optional original links, author, license and attachment filenames. Recognize MakerWorld, Printables, Thingiverse, Cults3D and other HTTPS sources without fetching; select printer and one or multiple spools per job; store planned vs actual duration/mass; failed/canceled jobs may consume material. |
 | FR-05 | MVP | Cost estimation | Calculate material per spool, energy, per-hour wear, optional labor and packaging; show separate components, currency and assumptions; distinguish cost from sales price and markup from margin. Missing costs are flagged, not silently zeroed. |
 | FR-06 | MVP | Creator Studio upload | Upload authorized JPG/PNG/WebP under configurable limits; validate actual format and dimensions; isolate storage by owner; keep immutable original; list versions and preview. |
 | FR-07 | MVP | Image enhancement | Crop and adjust brightness/contrast, resize/export; when background removal is available, retain foreground using mask; compare original/output and reject edited version. No change to printed structure. |
@@ -47,7 +47,7 @@ Status: MVP scope approved on 2026-12-19. FR-08 and FR-10 use labeled simulation
 | NFR-03 | AI quality | Schema validate, ground outputs, preserve image originals, provide review/approval; run documented evaluation dataset. |
 | NFR-04 | Cost control | Configurable upload limits, per-user request quota and estimated/actual provider token or image usage where available; record only non-sensitive metadata. Additional spending limit USD 0. Real calls disabled in all environments pending a separate owner decision. |
 | NFR-05 | Maintainability | Clear module interfaces and ports, testable domain, documented decisions, code reviewable by the owner. |
-| NFR-06 | UX/accessibility | English UI, meaningful labels, keyboard-accessible controls, visible loading/errors, responsive desktop/mobile layouts. |
+| NFR-06 | UX/accessibility | Dark default and optional light theme with browser-local preference when available. English UI, meaningful labels, keyboard-accessible controls, visible loading/errors, responsive desktop/mobile layouts. |
 | NFR-07 | Delivery | Reproducible local setup, example configuration without secrets, CI build/test, migrations documented; public demo has protected AI or clearly labeled fixtures. |
 | NFR-08 | Observability | Correlation ID, queryable operation status/usage, versioned prompts and non-sensitive errors; avoid logging raw uploads and secrets. |
 

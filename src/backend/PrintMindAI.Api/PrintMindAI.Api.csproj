@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>PrintMindAI-Local-c959a27b</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../PrintMindAI.Application/PrintMindAI.Application.csproj" />
-    <ProjectReference Include="../PrintMindAI.Infrastructure/PrintMindAI.Infrastructure.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all"/>
+    <ProjectReference Include="../PrintMindAI.Application/PrintMindAI.Application.csproj"/>
+    <ProjectReference Include="../PrintMindAI.Infrastructure/PrintMindAI.Infrastructure.csproj"/>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol"/>
   </ItemGroup>
 </Project>

@@ -27,6 +27,68 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - npm ci, npm run lint, npm test (3 passed) and npm run build succeeded. HTTP checks returned 200 for the Vite page and Healthy via direct and proxied /health.
 - No live provider calls, hosting or remote CI runs. PM-003 awaits approval.
 
+## 2026-12-19 — PM-003 persistence and access
+
+- The owner installed Docker Desktop and requested phased pushes on develop only. Codex configured Compose, EF Core, local secrets, scoped identity, readiness, the empty baseline migration and tests. No human code review is claimed.
+- wsl -l -v showed docker-desktop running on WSL 2. Docker Engine 29.10.2 and Compose 5.8.1 served PostgreSQL 18.7 on 127.0.0.1:5432.
+- Windows builds succeeded but native integration tests and database updates encountered Code Integrity 0x800711C7. No security settings changed. Used the official Linux SDK 10.0.405 image for verification.
+- Linux dotnet build -c Release produced zero warnings and errors. dotnet test --no-build -c Release excluding Docker passed 2 unit and 4 integration tests. A separate dotnet vstest Docker category run passed 1 Testcontainers test with a disposable database.
+- The first database update probed the absent history table before creating it. Applying Baseline succeeded. The second update reported no pending migrations. Recreating the Compose container with the same volume preserved one history row. The API listened on 127.0.0.1:5080 and GET /health/ready returned 200.
+- No domain tables yet. Verify row ownership with the first persisted feature. No remote CI or paid provider calls. PM-004 awaits approval.
+
+## 2026-12-19 — PM-004 responsive workspace
+
+- The owner approved both themes, dark by default, and free frontend dependencies. Codex implemented nine routes, responsive navigation, shared UI controls, theme storage, live health checks and a decorative SVG illustration. Business features remain planned.
+- The frontend uses React Router, Lucide, Tailwind and shadcn CSS with local components. npm run lint passed. npm test passed 9 tests in 2 files. npm run build passed with module directive warnings from React Router and Lucide.
+- Browser checks covered desktop and 390 x 844 layouts, theme persistence, mobile navigation, Escape focus return, offline API and live connectivity. Fixed initial focus scrolling the header offscreen and a wrapping mobile brand. Tests shim missing jsdom dialog methods. No physical device testing or independent human review claimed.
+- No AI service calls or remote CI runs. Next issue pending approval is PM-005.
+
+## 2026-12-19 — PM-005 printer management
+
+- The owner approved manual entry, an editable A1 mini preset, local migration and phased develop pushes. Codex implemented domain validation, scoped use cases, EF mapping and migration, API contracts, React forms, tests and documentation.
+- The [Bambu Lab A1 mini Quick Start Guide, page 22](https://cdn1.bambulab.com/documentation/Quick%20Start%20Guide%20for%20A1%20mini%20Combo.pdf#page=22) confirms 180 × 180 × 180 mm. Average power remains unspecified. No automatic seeding.
+- Applied AddPrinters locally. A repeat update reported no pending migrations. Checked the migration history and an empty printer list. ArchivedAtUtc determines archive status. Archives remain readable. Testing historical job links awaits PM-008.
+- Linux Release build passed with zero warnings and errors. dotnet test passed 7 unit tests. dotnet vstest passed 8 integration tests including Testcontainers, invalid requests and foreign-owner access. npm run lint, npm test (12 passed) and npm run build succeeded with existing use client warnings.
+- Windows compiled the API but Code Integrity blocked native Debug and Release startup. Used the Linux build via a Docker port bound to host loopback. Browser checks used disposable PostgreSQL for preset creation, reload, editing, mobile light-mode details and archive confirmation. Removed test containers. Verified the development proxy returned HTTP 200 and an empty list against the local database.
+- No paid AI calls, remote CI runs or independent human review claimed. PM-006 awaits approval.
+
+## PM-006 — Filament inventory (2026-12-19)
+
+- Implemented spool validation, owner-scoped persistence, HTTP contracts, searchable inventory, filters, stock summaries and metadata editing. Stock movements remain planned for PM-008.
+- Applied 20261219185300_AddFilamentSpools locally with dotnet ef database update. A repeat run had no pending migrations.
+- Linux SDK container (Windows Code Integrity limitation): Release build with no warnings or errors, dotnet test 14/14 unit tests, dotnet vstest 11/11 integration tests including PostgreSQL Testcontainers.
+- npm run lint, npm test (17/17) and npm run build succeeded. Vite reported use client directive warnings in dependencies.
+- Verified creation, reload, price per kg, low stock and metadata editing in the browser against a disposable database. Local preview returned HTTP 200 for printers and empty filament inventory after switching to the development database.
+- No paid AI calls or new dependencies. Remote CI and independent review remain unverified.
+
+## PM-007 — Project catalog (2026-12-20)
+
+- Added project validation, owner-scoped operations, persistence, HTTP API, React catalog, filters, remix attribution and filename metadata. Links are never fetched automatically.
+- Applied 20261219193329_AddProjects locally via dotnet ef database update. A second run found no pending migrations.
+- Linux SDK Release build passed with zero warnings and errors. dotnet test passed 26 unit cases. dotnet vstest passed 14 integration cases with PostgreSQL Testcontainers including archive and owner isolation.
+- Browser on disposable storage verified remix creation, reload, attribution, filenames and the archive prompt. Archive completion was verified via API tests.
+- Removed emitted JS copies and configured noEmit. After providing missing jsdom dialog methods in the test, npm test passed 21 cases. ESLint and npm run build passed.
+- No new dependencies or paid calls. Remote CI and independent review unverified.
+
+## Backend conventions and diagnostics after PM-007
+
+- Preserved the existing owner changes in a separate commit. Split C# types, introduced application interfaces and registration, updated EditorConfig, and marked Arrange, Act and Assert phases in MSTest and Vitest.
+- The initial PostgreSQL tests detected a model mismatch. The local filament endpoint returned 500 because two mass properties had lost private setters during the earlier cleanup. Restored setters, explicitly configured both properties and asserted persisted weights. No new database migration was needed.
+- Linux SDK Release build passed with zero warnings and errors. The whitespace check, 29 unit cases and 14 PostgreSQL/API integration cases passed. Frontend lint, 21 tests and production build passed.
+- A temporary Aspire instance received the request event and elapsed time without the query marker. The local dashboard, database readiness and three catalog endpoints responded with HTTP 200 after the fix. No paid calls, remote CI result or human review claimed.
+
+## Required C# braces
+
+- Applied IDE0011 to 41 single-statement branches and loops in 15 C# files, excluding generated migrations. Confirmed that the remaining non-whitespace source text was unchanged.
+- Added the style check to manual CI and documented the convention. The local IDE0011 and whitespace checks passed in the Linux SDK container. Release build passed with zero warnings and errors, along with 29 unit and 14 integration tests.
+
+## Structured logging across layers
+
+- Added the approved Logging.Abstractions dependency, injected typed loggers in three services and repositories, configured logging levels and centralized unhandled exceptions. Domain is unchanged.
+- The initial check found missing trace correlation and repository events. After adjusting logging levels and rebuilding, a temporary Aspire dashboard received three events under a single trace ID for each successful create across all three modules. Repeated archive produced only the request event for printers and filaments. The test marker in input and query strings was absent.
+- Normalized the ProblemDetails trace ID after a test showed an activity ID mismatch. Verified one sanitized error event for a simulated unhandled exception.
+- Linux SDK Release build succeeded with no warnings or errors. IDE0011 and whitespace checks passed. All 29 unit and 16 integration tests passed with PostgreSQL Testcontainers. No paid calls, remote CI runs or independent review claimed.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
