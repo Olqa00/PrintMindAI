@@ -2,6 +2,12 @@
 
 Accepted baseline in [ADR-001](decisions/001-solution-architecture.md). Detailed API, data model and execution choices remain proposals.
 
+## Backend conventions
+
+See [ADR-007](decisions/007-composition-and-logging.md). Keep one named top-level type per matching C# file, including records, enums and exceptions. Exclude generated migrations. Use file-scoped namespaces. Alphabetize imports (System first), types, and members within each visibility and purpose group. Sort independent local declarations only when initialization, validation order, disposal and readability are preserved. Keep positional parameters and ordered operations stable. Use Arrange, Act and Assert comments in MSTest, repeating action and verification sections for multi-step scenarios.
+
+Run `dotnet format whitespace --no-restore` after restoring the solution. Check with `dotnet format whitespace --no-restore --verify-no-changes`. The repository EditorConfig defines shared C# style. Member order and test structure require review.
+
 ## Style
 
 Modular monolith with hexagonal boundaries, one ASP.NET Core deployment initially, React web client and PostgreSQL. Separate domain/application/infrastructure responsibilities logically and avoid a large number of projects until a clear need. A single DB instance is enough; modules own their tables and do not write each other's data directly.

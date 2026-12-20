@@ -68,3 +68,8 @@ The [CI workflow](.github/workflows/ci.yml) is manual only. It tests Release wit
 A reproducible local demo, meaningful tests and CI, a short demo recording, architectural decision records, examples of AI outputs including failures, evaluation results, and factual documentation of what AI suggested versus what the developer verified.
 
 No license, live hosting URL or production readiness is claimed yet; choose these explicitly before public release.
+
+
+## Local diagnostics
+
+See [local structured logs](docs/LOCAL_DATABASE.md#local-structured-logs) for optional Aspire setup and [backend conventions](docs/ARCHITECTURE.md#backend-conventions) for the shared formatting profile.

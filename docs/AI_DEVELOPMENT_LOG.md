@@ -70,6 +70,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Removed emitted JS copies and configured noEmit. After providing missing jsdom dialog methods in the test, npm test passed 21 cases. ESLint and npm run build passed.
 - No new dependencies or paid calls. Remote CI and independent review unverified.
 
+## Backend conventions and diagnostics after PM-007
+
+- Preserved the existing owner changes in a separate commit. Split C# types, introduced application interfaces and registration, updated EditorConfig, and marked Arrange, Act and Assert phases in MSTest and Vitest.
+- The initial PostgreSQL tests detected a model mismatch. The local filament endpoint returned 500 because two mass properties had lost private setters during the earlier cleanup. Restored setters, explicitly configured both properties and asserted persisted weights. No new database migration was needed.
+- Linux SDK Release build passed with zero warnings and errors. The whitespace check, 29 unit cases and 14 PostgreSQL/API integration cases passed. Frontend lint, 21 tests and production build passed.
+- A temporary Aspire instance received the request event and elapsed time without the query marker. The local dashboard, database readiness and three catalog endpoints responded with HTTP 200 after the fix. No paid calls, remote CI result or human review claimed.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
