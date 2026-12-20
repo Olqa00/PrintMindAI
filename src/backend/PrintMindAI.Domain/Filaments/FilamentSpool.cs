@@ -47,6 +47,24 @@ public sealed class FilamentSpool
     public bool IsLowStock => RemainingWeightGrams <= LowStockThresholdGrams;
     public decimal RemainingPercentage => RemainingWeightGrams / InitialWeightGrams * 100m;
 
+    public StockMovement ApplyMovement(Guid id, decimal delta, string reason, Guid? jobId = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        if (id == Guid.Empty || delta == 0 || reason.Length > 500 || (jobId.HasValue && delta > 0))
+        {
+            throw new ArgumentException("Invalid stock movement.");
+        }
+
+        if (ArchivedAtUtc.HasValue || delta < -RemainingWeightGrams || delta > InitialWeightGrams - RemainingWeightGrams)
+        {
+            throw new InvalidOperationException("Spool archived or stock outside allowed range.");
+        }
+
+        RemainingWeightGrams += delta;
+        UpdatedAtUtc = DateTimeOffset.UtcNow;
+        return new StockMovement(id, OwnerId, Id, jobId, delta, RemainingWeightGrams, reason.Trim(), UpdatedAtUtc);
+    }
+
     public void Archive()
     {
         if (ArchivedAtUtc.HasValue)
