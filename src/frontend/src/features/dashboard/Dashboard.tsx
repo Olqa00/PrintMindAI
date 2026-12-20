@@ -1,46 +1,71 @@
-import { ArrowRight, ArrowUpRight, Layers3 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CircleCheck, Clock3, Coins, Disc3, FolderOpen, Target } from 'lucide-react'
 import { Link } from 'react-router'
-import { pages } from '../../app/pages'
-import { Card, Badge } from '../../components/ui'
-import { EmptyState, PageHeader } from '../../components/shared/States'
-import { Model } from './Model'
+import { Button, Card } from '../../components/ui'
+import { PageHeader } from '../../components/shared/States'
+import { getDashboard, type Overview } from './dashboardApi'
+import './dashboard.css'
+
+function Metrics({ data, currency }: { data: Overview, currency: string }) {
+  const { catalog, summary } = data
+  const metrics = [
+    { icon: FolderOpen, name: 'Active projects', value: catalog.activeProjects, hint: 'Current · unarchived', path: '/projects' },
+    { icon: Disc3, name: 'Filament remaining', value: (catalog.remainingGrams / 1000).toLocaleString('en', { maximumFractionDigits: 5 }) + ' kg',
+      hint: catalog.alerts.length + ' low or empty now', path: '/filaments' },
+    { icon: CircleCheck, name: 'Completed', value: summary.completed, hint: summary.failed + ' failed · ' + summary.cancelled + ' cancelled', path: '/print-jobs' },
+    { icon: Clock3, name: 'Print time', value: Math.floor(summary.minutes / 60) + 'h ' + summary.minutes % 60 + 'm',
+      hint: summary.grams.toLocaleString('en') + ' g consumed', path: '/print-jobs' },
+    { icon: Target, name: 'Success rate', value: summary.successRate == null ? '—' : summary.successRate + '%',
+      hint: 'Excludes cancellations', path: '/print-jobs' },
+    { icon: Coins, name: 'Known production costs', value: summary.cost == null ? '—' : summary.cost.toFixed(2) + ' ' + currency,
+      hint: summary.unpriced + ' without a complete ' + currency + ' cost', path: '/cost-calculator' },
+  ]
+  return <section className="overview-metrics" aria-label="Workspace metrics">
+    {metrics.map(({ icon: Icon, name, value, hint, path }) => <Link key={name} to={path} className="card">
+      <span className="flex gap-2 items-center"><Icon size={17} />{name}</span><strong>{value}</strong><small>{hint}</small>
+    </Link>)}
+  </section>
+}
 
 export function Dashboard() {
-  return <div className="dashboard">
-    <PageHeader title="Dashboard" subtitle="Your 3D printing workspace at a glance." />
-    <section className="hero">
-      <div>
-        <div className="eyebrow"><Layers3 size={16} /> Getting started</div>
-        <h2>Welcome to PrintMind <span>AI</span></h2>
-        <p>Explore your workspace, from printer setup and filament inventory to the final print.</p>
-        <Link to="/printers">Explore printers <ArrowRight size={17} /></Link>
+  const [currency, setCurrency] = useState('PLN')
+  const [data, setData] = useState<Overview>()
+  const [failed, setFailed] = useState(false)
+  const [period, setPeriod] = useState('30d')
+  const [version, setVersion] = useState(0)
+
+  function reload() {
+    setFailed(false)
+    setData(undefined)
+    setVersion(v => v + 1)
+  }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getDashboard(period, currency, controller.signal)
+      .then(value => { if (!controller.signal.aborted) setData(value) })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
+    return () => controller.abort()
+  }, [currency, period, version])
+
+  return <div className="dashboard overview">
+    <div className="flex flex-wrap gap-4 justify-between items-center">
+      <PageHeader title="Dashboard" subtitle="Current inventory and print activity by UTC date." />
+      <div className="flex flex-wrap gap-3 items-end">
+        <label>Activity period<select value={period} onChange={e => { setPeriod(e.target.value); reload() }}>
+          <option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
+          <option value="90d">Last 90 days</option><option value="month">This month</option><option value="all">All time</option>
+        </select></label>
+        <label>Currency<select value={currency} onChange={e => { setCurrency(e.target.value); reload() }}>
+          <option>PLN</option><option>EUR</option><option>USD</option>
+        </select></label>
+        <Button onClick={reload}>Refresh</Button>
       </div>
-      <Model />
-    </section>
-    <div className="metrics">
-      {pages.slice(1,5).map(({ path, title, icon: Icon }) =>
-        <Link key={path} to={path} className="card metric">
-          <div className="flex items-center gap-3"><Icon size={20} />{title}<ArrowUpRight size={16} className="ml-auto" /></div>
-          <div className="flex items-center gap-3">{['/printers', '/filaments'].includes(path) ? <small>Manage {title.toLowerCase()}</small> :
-              <><b aria-hidden="true">—</b> <small>No data yet</small></>}</div>
-        </Link>)}
     </div>
-    <div className="panels">
-      <Card>
-        <div className="flex items-center justify-between gap-2">
-          <h2>Recent projects</h2><Link to="/projects">View all <ArrowRight size={15} /></Link>
-        </div>
-        <EmptyState title="No projects to show" message="Your latest models will appear here." />
-      </Card>
-      <Card>
-        <div className="flex items-center justify-between"><h2>AI tools</h2><Badge>Planned</Badge></div>
-        {pages.slice(6,8).map(({ path, title, icon: Icon }, index) =>
-          <Link className="tool" key={path} to={path}>
-            <Icon size={23} /><div><h3>{title}</h3>
-            <p>{index ? 'Investigate print defects' : 'Prepare photos and listings'}</p></div>
-            <ArrowUpRight size={17} className="ml-auto" />
-          </Link>)}
-      </Card>
-    </div>
+    {failed ? <Card className="placeholder"><p role="alert">Could not load dashboard.</p>
+      <Button onClick={reload}>Retry</Button></Card>
+      : !data ? <p role="status">Loading dashboard…</p> : <>
+        <Metrics data={data} currency={currency} />
+      </>}
   </div>
 }

@@ -1,0 +1,13 @@
+.overview, .overview > *, .overview .card { min-width: 0; overflow-wrap: anywhere; }
+.overview label { display: grid; gap: 5px; font-size: 13px; color: var(--secondary); }
+.overview select, .overview button { background: var(--card); padding: 8px 12px; color: var(--foreground); border: 1px solid var(--border); border-radius: 9px; min-height: 40px; }
+.overview button:hover, .overview a.card:hover { border-color: var(--primary); }
+.overview-metrics, .overview-grid { display: grid; gap: 16px; }
+.overview-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.overview .card { padding: clamp(14px,2vw,22px); }
+.overview-metrics .card { display: flex; flex-direction: column; font-size: 14px; gap: 7px; }
+.overview-metrics strong { margin-top: auto; font-size: clamp(21px,2vw,30px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.overview small, .overview .card p { font-size: 13px; color: var(--secondary); }
+.overview-metrics svg, .overview .card a { color: var(--primary); }
+@media (max-width: 850px) { .overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 420px) { .overview-metrics { gap: 8px; } }
