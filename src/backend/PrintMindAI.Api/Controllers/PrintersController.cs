@@ -6,19 +6,19 @@ namespace PrintMindAI.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/printers")]
-public sealed class PrintersController(PrinterService service) : ControllerBase
+public sealed class PrintersController(IPrinterService service) : ControllerBase
 {
-    [HttpGet]
-    public async Task<IEnumerable<PrinterResponse>> List([FromQuery] bool archived, CancellationToken token)
+    [HttpPost("{id:guid}/archive")]
+    public async Task<IActionResult> Archive(Guid id, CancellationToken token)
     {
-        return (await service.ListAsync(archived, token)).Select(PrinterResponse.From);
-    }
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<PrinterResponse>> Get(Guid id, CancellationToken token)
-    {
-        var p = await service.GetAsync(id, token);
-        return p is null ? NotFound() : PrinterResponse.From(p);
+        try
+        {
+            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
+        }
+        catch (PrinterArchivedException)
+        {
+            return NoContent();
+        }
     }
 
     [HttpPost]
@@ -34,6 +34,19 @@ public sealed class PrintersController(PrinterService service) : ControllerBase
         {
             return InvalidPrinter(ex);
         }
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<PrinterResponse>> Get(Guid id, CancellationToken token)
+    {
+        var p = await service.GetAsync(id, token);
+        return p is null ? NotFound() : PrinterResponse.From(p);
+    }
+
+    [HttpGet]
+    public async Task<IEnumerable<PrinterResponse>> List([FromQuery] bool archived, CancellationToken token)
+    {
+        return (await service.ListAsync(archived, token)).Select(PrinterResponse.From);
     }
 
     [HttpPatch("{id:guid}")]
@@ -57,19 +70,6 @@ public sealed class PrintersController(PrinterService service) : ControllerBase
         catch (PrinterArchivedException)
         {
             return Problem(statusCode: 409, title: "Printer is archived.");
-        }
-    }
-
-    [HttpPost("{id:guid}/archive")]
-    public async Task<IActionResult> Archive(Guid id, CancellationToken token)
-    {
-        try
-        {
-            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
-        }
-        catch (PrinterArchivedException)
-        {
-            return NoContent();
         }
     }
 

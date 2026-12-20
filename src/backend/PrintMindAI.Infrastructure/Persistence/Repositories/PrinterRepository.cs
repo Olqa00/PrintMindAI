@@ -6,11 +6,9 @@ namespace PrintMindAI.Infrastructure.Persistence.Repositories;
 
 internal sealed class PrinterRepository(PrintMindDbContext db) : IPrinterRepository
 {
-    public async Task<IReadOnlyList<Printer>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
+    public void Add(Printer printer)
     {
-        return await Owned(ownerId).AsNoTracking()
-            .Where(p => p.ArchivedAtUtc.HasValue == archived)
-            .OrderBy(p => p.Name).ThenBy(p => p.Id).ToListAsync(token);
+        db.Printers.Add(printer);
     }
 
     public Task<Printer?> FindAsync(Guid ownerId, Guid id, CancellationToken token)
@@ -18,9 +16,11 @@ internal sealed class PrinterRepository(PrintMindDbContext db) : IPrinterReposit
         return Owned(ownerId).SingleOrDefaultAsync(p => p.Id == id, token);
     }
 
-    public void Add(Printer printer)
+    public async Task<IReadOnlyList<Printer>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
     {
-        db.Printers.Add(printer);
+        return await Owned(ownerId).AsNoTracking()
+            .Where(p => p.ArchivedAtUtc.HasValue == archived)
+            .OrderBy(p => p.Name).ThenBy(p => p.Id).ToListAsync(token);
     }
 
     public async Task SaveAsync(CancellationToken token)

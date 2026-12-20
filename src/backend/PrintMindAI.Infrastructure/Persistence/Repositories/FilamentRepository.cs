@@ -6,11 +6,9 @@ namespace PrintMindAI.Infrastructure.Persistence.Repositories;
 
 internal sealed class FilamentRepository(PrintMindDbContext db) : IFilamentRepository
 {
-    public async Task<IReadOnlyList<FilamentSpool>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
+    public void Add(FilamentSpool spool)
     {
-        return await Owned(ownerId).AsNoTracking()
-            .Where(p => p.ArchivedAtUtc.HasValue == archived)
-            .OrderBy(p => p.Manufacturer).ThenBy(p => p.Id).ToListAsync(token);
+        db.FilamentSpools.Add(spool);
     }
 
     public Task<FilamentSpool?> FindAsync(Guid ownerId, Guid id, CancellationToken token)
@@ -18,9 +16,11 @@ internal sealed class FilamentRepository(PrintMindDbContext db) : IFilamentRepos
         return Owned(ownerId).SingleOrDefaultAsync(p => p.Id == id, token);
     }
 
-    public void Add(FilamentSpool spool)
+    public async Task<IReadOnlyList<FilamentSpool>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
     {
-        db.FilamentSpools.Add(spool);
+        return await Owned(ownerId).AsNoTracking()
+            .Where(p => p.ArchivedAtUtc.HasValue == archived)
+            .OrderBy(p => p.Manufacturer).ThenBy(p => p.Id).ToListAsync(token);
     }
 
     public async Task SaveAsync(CancellationToken token)

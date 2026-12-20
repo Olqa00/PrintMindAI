@@ -1,17 +1,5 @@
 namespace PrintMindAI.Domain.Filaments;
 
-public sealed record SpoolDetails(
-    string Manufacturer,
-    string MaterialType,
-    string ColorName,
-    string Currency = "PLN",
-    decimal? PurchasePrice = null,
-    decimal? LowStockThresholdGrams = null,
-    string? ProductLine = null,
-    string? ColorHex = null,
-    string? StorageLocation = null,
-    DateOnly? OpenedAt = null);
-
 public sealed class FilamentSpool
 {
     private FilamentSpool()
@@ -32,28 +20,28 @@ public sealed class FilamentSpool
         CreatedAtUtc = UpdatedAtUtc;
     }
 
+    public DateTimeOffset? ArchivedAtUtc { get; private set; }
+    public string? ColorHex { get; private set; }
+    public string ColorName { get; private set; } = null!;
+    public DateTimeOffset CreatedAtUtc { get; private set; }
+    public string Currency { get; private set; } = null!;
     public Guid Id { get; private set; }
-    public Guid OwnerId { get; private set; }
+    public decimal InitialWeightGrams { get; }
+    public decimal LowStockThresholdGrams { get; private set; }
     public string Manufacturer { get; private set; } = null!;
     public string MaterialType { get; private set; } = null!;
-    public string ColorName { get; private set; } = null!;
-    public string? ProductLine { get; private set; }
-    public string? ColorHex { get; private set; }
-    public string? StorageLocation { get; private set; }
     public DateOnly? OpenedAt { get; private set; }
-    public string Currency { get; private set; } = null!;
+    public Guid OwnerId { get; private set; }
+    public string? ProductLine { get; private set; }
     public decimal? PurchasePrice { get; private set; }
-    public decimal InitialWeightGrams { get; }
     public decimal RemainingWeightGrams { get; }
-    public decimal LowStockThresholdGrams { get; private set; }
-    public DateTimeOffset CreatedAtUtc { get; private set; }
+    public string? StorageLocation { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
-    public DateTimeOffset? ArchivedAtUtc { get; private set; }
 
+    public decimal? CostPerKilogram => PurchasePrice * 1000m / InitialWeightGrams;
     public bool IsEmpty => RemainingWeightGrams == 0;
     public bool IsLowStock => RemainingWeightGrams <= LowStockThresholdGrams;
     public decimal RemainingPercentage => RemainingWeightGrams / InitialWeightGrams * 100m;
-    public decimal? CostPerKilogram => PurchasePrice * 1000m / InitialWeightGrams;
 
     private static string? Optional(string? value)
     {

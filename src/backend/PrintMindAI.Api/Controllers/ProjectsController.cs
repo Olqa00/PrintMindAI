@@ -6,19 +6,19 @@ namespace PrintMindAI.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/projects")]
-public sealed class ProjectsController(ProjectService service) : ControllerBase
+public sealed class ProjectsController(IProjectService service) : ControllerBase
 {
-    [HttpGet]
-    public async Task<ProjectResponse[]> List([FromQuery] bool archived, CancellationToken token)
+    [HttpPost("{id:guid}/archive")]
+    public async Task<IActionResult> Archive(Guid id, CancellationToken token)
     {
-        return (await service.ListAsync(archived, token)).Select(ProjectResponse.From).ToArray();
-    }
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<ProjectResponse>> Get(Guid id, CancellationToken token)
-    {
-        var project = await service.GetAsync(id, token);
-        return project is null ? NotFound() : ProjectResponse.From(project);
+        try
+        {
+            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
+        }
+        catch (ProjectArchivedException)
+        {
+            return NoContent();
+        }
     }
 
     [HttpPost]
@@ -33,6 +33,19 @@ public sealed class ProjectsController(ProjectService service) : ControllerBase
         {
             return InvalidProject(error);
         }
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ProjectResponse>> Get(Guid id, CancellationToken token)
+    {
+        var project = await service.GetAsync(id, token);
+        return project is null ? NotFound() : ProjectResponse.From(project);
+    }
+
+    [HttpGet]
+    public async Task<ProjectResponse[]> List([FromQuery] bool archived, CancellationToken token)
+    {
+        return (await service.ListAsync(archived, token)).Select(ProjectResponse.From).ToArray();
     }
 
     [HttpPut("{id:guid}")]
@@ -50,19 +63,6 @@ public sealed class ProjectsController(ProjectService service) : ControllerBase
         catch (ProjectArchivedException)
         {
             return Problem(statusCode: 409, title: "Project is archived.");
-        }
-    }
-
-    [HttpPost("{id:guid}/archive")]
-    public async Task<IActionResult> Archive(Guid id, CancellationToken token)
-    {
-        try
-        {
-            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
-        }
-        catch (ProjectArchivedException)
-        {
-            return NoContent();
         }
     }
 

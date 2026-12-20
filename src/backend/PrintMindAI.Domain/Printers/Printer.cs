@@ -16,17 +16,17 @@ public sealed class Printer
         CreatedAtUtc = UpdatedAtUtc;
     }
 
+    public DateTimeOffset? ArchivedAtUtc { get; private set; }
+    public BuildVolume BuildVolume { get; private set; } = null!;
+    public DateTimeOffset CreatedAtUtc { get; private set; }
+    public decimal? DefaultPowerWatts { get; private set; }
     public Guid Id { get; private set; }
-    public Guid OwnerId { get; private set; }
-    public string Name { get; private set; } = null!;
+    public bool IsArchived => ArchivedAtUtc.HasValue;
     public string Manufacturer { get; private set; } = null!;
     public string Model { get; private set; } = null!;
-    public BuildVolume BuildVolume { get; private set; } = null!;
-    public decimal? DefaultPowerWatts { get; private set; }
-    public DateTimeOffset CreatedAtUtc { get; private set; }
+    public string Name { get; private set; } = null!;
+    public Guid OwnerId { get; private set; }
     public DateTimeOffset UpdatedAtUtc { get; private set; }
-    public DateTimeOffset? ArchivedAtUtc { get; private set; }
-    public bool IsArchived => ArchivedAtUtc.HasValue;
 
     public void Update(string name, string manufacturer, string model, BuildVolume volume, decimal? power)
     {

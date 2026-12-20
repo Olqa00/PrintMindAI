@@ -1,43 +1,5 @@
 namespace PrintMindAI.Domain.Projects;
 
-public enum ProjectStatus
-{
-    Idea,
-    InProgress,
-    ReadyToPrint,
-    Completed,
-    Archived
-}
-
-public enum DesignKind
-{
-    MyDesign,
-    ThirdParty,
-    Remix
-}
-
-public enum ModelSource
-{
-    Own,
-    MakerWorld,
-    Printables,
-    Thingiverse,
-    Cults3D,
-    Other
-}
-
-public sealed record ProjectDetails(
-    string Title,
-    ProjectStatus Status,
-    DesignKind Design,
-    ModelSource? Source = null,
-    string? Description = null,
-    string? Author = null,
-    string? License = null,
-    string? ModelUrl = null,
-    string? OriginalUrl = null,
-    string[]? AttachmentNames = null);
-
 public sealed class Project
 {
     private Project()
@@ -51,21 +13,21 @@ public sealed class Project
         Update(details);
     }
 
-    public Guid Id { get; private set; } = Guid.NewGuid();
-    public Guid OwnerId { get; private set; }
-    public string Title { get; private set; } = "";
-    public string? Description { get; private set; }
-    public ProjectStatus Status { get; private set; }
-    public DesignKind Design { get; private set; }
-    public ModelSource? Source { get; private set; }
+    public DateTimeOffset? ArchivedAtUtc { get; private set; }
+    public string[] AttachmentNames { get; private set; } = [];
     public string? Author { get; private set; }
+    public DateTimeOffset CreatedAtUtc { get; private set; } = DateTimeOffset.UtcNow;
+    public string? Description { get; private set; }
+    public DesignKind Design { get; private set; }
+    public Guid Id { get; private set; } = Guid.NewGuid();
     public string? License { get; private set; }
     public string? ModelUrl { get; private set; }
     public string? OriginalUrl { get; private set; }
-    public string[] AttachmentNames { get; private set; } = [];
-    public DateTimeOffset CreatedAtUtc { get; private set; } = DateTimeOffset.UtcNow;
+    public Guid OwnerId { get; private set; }
+    public ModelSource? Source { get; private set; }
+    public ProjectStatus Status { get; private set; }
+    public string Title { get; private set; } = "";
     public DateTimeOffset UpdatedAtUtc { get; private set; }
-    public DateTimeOffset? ArchivedAtUtc { get; private set; }
 
     public void Update(ProjectDetails details)
     {

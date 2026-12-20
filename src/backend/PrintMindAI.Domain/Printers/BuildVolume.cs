@@ -10,7 +10,7 @@ public sealed record BuildVolume
         (WidthMm, DepthMm, HeightMm) = (widthMm, depthMm, heightMm);
     }
 
-    public decimal WidthMm { get; }
     public decimal DepthMm { get; }
     public decimal HeightMm { get; }
+    public decimal WidthMm { get; }
 }

@@ -3,31 +3,15 @@ using PrintMindAI.Domain.Printers;
 
 namespace PrintMindAI.Application.Printers;
 
-public sealed record PrinterInput(
-    string Name,
-    string Manufacturer,
-    string Model,
-    BuildVolume Volume,
-    decimal? Power);
-
-public sealed record PrinterChanges(
-    string? Name,
-    string? Manufacturer,
-    string? Model,
-    BuildVolume? Volume,
-    bool ChangePower,
-    decimal? Power);
-
-public sealed class PrinterService(IPrinterRepository repository, ICurrentUser user)
+public sealed class PrinterService(IPrinterRepository repository, ICurrentUser user) : IPrinterService
 {
-    public Task<IReadOnlyList<Printer>> ListAsync(bool archived, CancellationToken token)
+    public async Task<bool> ArchiveAsync(Guid id, CancellationToken token)
     {
-        return repository.ListAsync(user.UserId, archived, token);
-    }
-
-    public Task<Printer?> GetAsync(Guid id, CancellationToken token)
-    {
-        return repository.FindAsync(user.UserId, id, token);
+        var printer = await GetAsync(id, token);
+        if (printer is null) return false;
+        printer.Archive();
+        await repository.SaveAsync(token);
+        return true;
     }
 
     public async Task<Printer> CreateAsync(PrinterInput input, CancellationToken token)
@@ -37,6 +21,16 @@ public sealed class PrinterService(IPrinterRepository repository, ICurrentUser u
         repository.Add(printer);
         await repository.SaveAsync(token);
         return printer;
+    }
+
+    public Task<Printer?> GetAsync(Guid id, CancellationToken token)
+    {
+        return repository.FindAsync(user.UserId, id, token);
+    }
+
+    public Task<IReadOnlyList<Printer>> ListAsync(bool archived, CancellationToken token)
+    {
+        return repository.ListAsync(user.UserId, archived, token);
     }
 
     public async Task<Printer?> UpdateAsync(Guid id, PrinterChanges changes, CancellationToken token)
@@ -50,17 +44,4 @@ public sealed class PrinterService(IPrinterRepository repository, ICurrentUser u
         await repository.SaveAsync(token);
         return printer;
     }
-
-    public async Task<bool> ArchiveAsync(Guid id, CancellationToken token)
-    {
-        var printer = await GetAsync(id, token);
-        if (printer is null) return false;
-        printer.Archive();
-        await repository.SaveAsync(token);
-        return true;
-    }
-}
-
-public sealed class PrinterArchivedException : Exception
-{
 }

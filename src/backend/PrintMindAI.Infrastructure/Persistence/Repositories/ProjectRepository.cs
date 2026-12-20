@@ -6,11 +6,9 @@ namespace PrintMindAI.Infrastructure.Persistence.Repositories;
 
 internal sealed class ProjectRepository(PrintMindDbContext db) : IProjectRepository
 {
-    public async Task<IReadOnlyList<Project>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
+    public void Add(Project project)
     {
-        return await Owned(ownerId).AsNoTracking()
-            .Where(p => p.ArchivedAtUtc.HasValue == archived)
-            .OrderByDescending(p => p.UpdatedAtUtc).ThenBy(p => p.Id).ToListAsync(token);
+        db.Projects.Add(project);
     }
 
     public Task<Project?> FindAsync(Guid ownerId, Guid id, CancellationToken token)
@@ -18,9 +16,11 @@ internal sealed class ProjectRepository(PrintMindDbContext db) : IProjectReposit
         return Owned(ownerId).SingleOrDefaultAsync(p => p.Id == id, token);
     }
 
-    public void Add(Project project)
+    public async Task<IReadOnlyList<Project>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
     {
-        db.Projects.Add(project);
+        return await Owned(ownerId).AsNoTracking()
+            .Where(p => p.ArchivedAtUtc.HasValue == archived)
+            .OrderByDescending(p => p.UpdatedAtUtc).ThenBy(p => p.Id).ToListAsync(token);
     }
 
     public async Task SaveAsync(CancellationToken token)

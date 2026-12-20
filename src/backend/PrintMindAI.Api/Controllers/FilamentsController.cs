@@ -6,21 +6,19 @@ namespace PrintMindAI.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/filaments")]
-public sealed class FilamentsController(FilamentService service) : ControllerBase
+public sealed class FilamentsController(IFilamentService service) : ControllerBase
 {
-    [HttpGet]
-    public async Task<SpoolList> List([FromQuery] bool archived, CancellationToken token)
+    [HttpPost("{id:guid}/archive")]
+    public async Task<IActionResult> Archive(Guid id, CancellationToken token)
     {
-        var items = (await service.ListAsync(archived, token)).Select(SpoolResponse.From).ToArray();
-        return new SpoolList(items, items.Sum(s => s.RemainingWeightGrams),
-            items.Count(s => s.Stock == "low"), items.Count(s => s.Stock == "empty"));
-    }
-
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<SpoolResponse>> Get(Guid id, CancellationToken token)
-    {
-        var spool = await service.GetAsync(id, token);
-        return spool is null ? NotFound() : SpoolResponse.From(spool);
+        try
+        {
+            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
+        }
+        catch (SpoolArchivedException)
+        {
+            return NoContent();
+        }
     }
 
     [HttpPost]
@@ -38,6 +36,21 @@ public sealed class FilamentsController(FilamentService service) : ControllerBas
         }
     }
 
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<SpoolResponse>> Get(Guid id, CancellationToken token)
+    {
+        var spool = await service.GetAsync(id, token);
+        return spool is null ? NotFound() : SpoolResponse.From(spool);
+    }
+
+    [HttpGet]
+    public async Task<SpoolList> List([FromQuery] bool archived, CancellationToken token)
+    {
+        var items = (await service.ListAsync(archived, token)).Select(SpoolResponse.From).ToArray();
+        return new SpoolList(items, items.Sum(s => s.RemainingWeightGrams),
+            items.Count(s => s.Stock == "low"), items.Count(s => s.Stock == "empty"));
+    }
+
     [HttpPut("{id:guid}/details")]
     public async Task<ActionResult<SpoolResponse>> Update(Guid id, SpoolMetadata request, CancellationToken token)
     {
@@ -53,19 +66,6 @@ public sealed class FilamentsController(FilamentService service) : ControllerBas
         catch (SpoolArchivedException)
         {
             return Problem(statusCode: 409, title: "Spool is archived.");
-        }
-    }
-
-    [HttpPost("{id:guid}/archive")]
-    public async Task<IActionResult> Archive(Guid id, CancellationToken token)
-    {
-        try
-        {
-            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
-        }
-        catch (SpoolArchivedException)
-        {
-            return NoContent();
         }
     }
 
