@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using PrintMindAI.Application.Projects;
 using PrintMindAI.Domain.Projects;
 
 namespace PrintMindAI.Infrastructure.Persistence.Repositories;
 
-internal sealed class ProjectRepository(PrintMindDbContext db) : IProjectRepository
+internal sealed class ProjectRepository(PrintMindDbContext db, ILogger<ProjectRepository> logger)
+    : IProjectRepository
 {
     public void Add(Project project)
     {
@@ -27,10 +29,12 @@ internal sealed class ProjectRepository(PrintMindDbContext db) : IProjectReposit
     {
         try
         {
-            await db.SaveChangesAsync(token);
+            var count = await db.SaveChangesAsync(token);
+            logger.LogDebug("Saved {EntryCount} entries for project operation", count);
         }
         catch (DbUpdateConcurrencyException)
         {
+            logger.LogWarning("Concurrency conflict while saving project changes");
             throw new ProjectArchivedException();
         }
     }

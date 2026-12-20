@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Domain.Filaments;
 
 namespace PrintMindAI.Infrastructure.Persistence.Repositories;
 
-internal sealed class FilamentRepository(PrintMindDbContext db) : IFilamentRepository
+internal sealed class FilamentRepository(PrintMindDbContext db, ILogger<FilamentRepository> logger)
+    : IFilamentRepository
 {
     public void Add(FilamentSpool spool)
     {
@@ -27,10 +29,12 @@ internal sealed class FilamentRepository(PrintMindDbContext db) : IFilamentRepos
     {
         try
         {
-            await db.SaveChangesAsync(token);
+            var count = await db.SaveChangesAsync(token);
+            logger.LogDebug("Saved {EntryCount} entries for spool operation", count);
         }
         catch (DbUpdateConcurrencyException)
         {
+            logger.LogWarning("Concurrency conflict while saving spool changes");
             throw new SpoolArchivedException();
         }
     }

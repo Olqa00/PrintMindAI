@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Domain.Printers;
 
 namespace PrintMindAI.Infrastructure.Persistence.Repositories;
 
-internal sealed class PrinterRepository(PrintMindDbContext db) : IPrinterRepository
+internal sealed class PrinterRepository(PrintMindDbContext db, ILogger<PrinterRepository> logger)
+    : IPrinterRepository
 {
     public void Add(Printer printer)
     {
@@ -27,10 +29,12 @@ internal sealed class PrinterRepository(PrintMindDbContext db) : IPrinterReposit
     {
         try
         {
-            await db.SaveChangesAsync(token);
+            var count = await db.SaveChangesAsync(token);
+            logger.LogDebug("Saved {EntryCount} entries for printer operation", count);
         }
         catch (DbUpdateConcurrencyException)
         {
+            logger.LogWarning("Concurrency conflict while saving printer changes");
             throw new PrinterArchivedException();
         }
     }
