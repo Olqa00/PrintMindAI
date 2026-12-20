@@ -7,6 +7,14 @@ using PrintMindAI.Application.Filaments.Commands.CreateSpool;
 using PrintMindAI.Application.Filaments.Commands.UpdateSpool;
 using PrintMindAI.Application.Filaments.Queries.GetSpoolById;
 using PrintMindAI.Application.Filaments.Queries.GetSpools;
+using PrintMindAI.Application.Jobs.Commands.AdjustStock;
+using PrintMindAI.Application.Jobs.Commands.CreateJob;
+using PrintMindAI.Application.Jobs.Commands.EditJob;
+using PrintMindAI.Application.Jobs.Commands.FinalizeJob;
+using PrintMindAI.Application.Jobs.Commands.PlanJob;
+using PrintMindAI.Application.Jobs.Commands.StartJob;
+using PrintMindAI.Application.Jobs.Queries.GetJobs;
+using PrintMindAI.Application.Jobs.Queries.GetMovements;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Commands.ArchivePrinter;
 using PrintMindAI.Application.Printers.Commands.CreatePrinter;
@@ -19,6 +27,8 @@ using PrintMindAI.Application.Projects.Commands.CreateProject;
 using PrintMindAI.Application.Projects.Commands.UpdateProject;
 using PrintMindAI.Application.Projects.Queries.GetProjectById;
 using PrintMindAI.Application.Projects.Queries.GetProjects;
+using PrintMindAI.Domain.Filaments;
+using PrintMindAI.Domain.Jobs;
 
 namespace PrintMindAI.UnitTests;
 
@@ -41,6 +51,14 @@ public sealed class ApplicationRegistrationTests
     [DataRow(typeof(IQueryHandler<GetProjectsQuery, IReadOnlyList<ProjectView>>), typeof(GetProjectsQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetSpoolByIdQuery, SpoolView?>), typeof(GetSpoolByIdQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetSpoolsQuery, SpoolInventory>), typeof(GetSpoolsQueryHandler))]
+    [DataRow(typeof(ICommandHandler<AdjustStockCommand, StockMovement>), typeof(AdjustStockCommandHandler))]
+    [DataRow(typeof(ICommandHandler<CreateJobCommand, PrintJob>), typeof(CreateJobCommandHandler))]
+    [DataRow(typeof(ICommandHandler<EditJobCommand, PrintJob>), typeof(EditJobCommandHandler))]
+    [DataRow(typeof(ICommandHandler<FinalizeJobCommand, PrintJob>), typeof(FinalizeJobCommandHandler))]
+    [DataRow(typeof(ICommandHandler<PlanJobCommand, PrintJob>), typeof(PlanJobCommandHandler))]
+    [DataRow(typeof(ICommandHandler<StartJobCommand, PrintJob>), typeof(StartJobCommandHandler))]
+    [DataRow(typeof(IQueryHandler<GetJobsQuery, PrintJob[]>), typeof(GetJobsQueryHandler))]
+    [DataRow(typeof(IQueryHandler<GetMovementsQuery, StockMovement[]>), typeof(GetMovementsQueryHandler))]
     public void RegistersScopedUseCases(Type contract, Type implementation)
     {
         // Arrange

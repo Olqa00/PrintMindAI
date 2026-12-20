@@ -6,6 +6,14 @@ using PrintMindAI.Application.Filaments.Commands.CreateSpool;
 using PrintMindAI.Application.Filaments.Commands.UpdateSpool;
 using PrintMindAI.Application.Filaments.Queries.GetSpoolById;
 using PrintMindAI.Application.Filaments.Queries.GetSpools;
+using PrintMindAI.Application.Jobs.Commands.AdjustStock;
+using PrintMindAI.Application.Jobs.Commands.CreateJob;
+using PrintMindAI.Application.Jobs.Commands.EditJob;
+using PrintMindAI.Application.Jobs.Commands.FinalizeJob;
+using PrintMindAI.Application.Jobs.Commands.PlanJob;
+using PrintMindAI.Application.Jobs.Commands.StartJob;
+using PrintMindAI.Application.Jobs.Queries.GetJobs;
+using PrintMindAI.Application.Jobs.Queries.GetMovements;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Commands.ArchivePrinter;
 using PrintMindAI.Application.Printers.Commands.CreatePrinter;
@@ -18,6 +26,8 @@ using PrintMindAI.Application.Projects.Commands.CreateProject;
 using PrintMindAI.Application.Projects.Commands.UpdateProject;
 using PrintMindAI.Application.Projects.Queries.GetProjectById;
 using PrintMindAI.Application.Projects.Queries.GetProjects;
+using PrintMindAI.Domain.Filaments;
+using PrintMindAI.Domain.Jobs;
 
 namespace PrintMindAI.Application;
 
@@ -40,6 +50,14 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<GetProjectsQuery, IReadOnlyList<ProjectView>>, GetProjectsQueryHandler>();
         services.AddScoped<IQueryHandler<GetSpoolByIdQuery, SpoolView?>, GetSpoolByIdQueryHandler>();
         services.AddScoped<IQueryHandler<GetSpoolsQuery, SpoolInventory>, GetSpoolsQueryHandler>();
+        services.AddScoped<ICommandHandler<AdjustStockCommand, StockMovement>, AdjustStockCommandHandler>();
+        services.AddScoped<ICommandHandler<CreateJobCommand, PrintJob>, CreateJobCommandHandler>();
+        services.AddScoped<ICommandHandler<EditJobCommand, PrintJob>, EditJobCommandHandler>();
+        services.AddScoped<ICommandHandler<FinalizeJobCommand, PrintJob>, FinalizeJobCommandHandler>();
+        services.AddScoped<ICommandHandler<PlanJobCommand, PrintJob>, PlanJobCommandHandler>();
+        services.AddScoped<ICommandHandler<StartJobCommand, PrintJob>, StartJobCommandHandler>();
+        services.AddScoped<IQueryHandler<GetJobsQuery, PrintJob[]>, GetJobsQueryHandler>();
+        services.AddScoped<IQueryHandler<GetMovementsQuery, StockMovement[]>, GetMovementsQueryHandler>();
         return services;
     }
 }
