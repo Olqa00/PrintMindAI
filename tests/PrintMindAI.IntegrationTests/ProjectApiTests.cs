@@ -4,6 +4,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Api.Contracts.Projects;
+using PrintMindAI.Application.Abstractions.Messaging;
+using PrintMindAI.Application.Projects;
+using PrintMindAI.Application.Projects.Queries.GetProjectById;
+using PrintMindAI.Application.Projects.Queries.GetProjects;
 using PrintMindAI.Domain.Projects;
 using PrintMindAI.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
@@ -91,6 +95,44 @@ public sealed class ProjectApiTests
             Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
         }
         Assert.IsEmpty((await client.GetFromJsonAsync<ProjectResponse[]>(Url))!);
+    }
+
+    [TestMethod]
+    public async Task QueriesReturnUntrackedViewsAndArchiveRetryPreservesTimestamp()
+    {
+        // Arrange
+        using var created = await client.PostAsJsonAsync(Url, Input);
+        created.EnsureSuccessStatusCode();
+        var uri = created.Headers.Location!;
+        var item = await created.Content.ReadFromJsonAsync<ProjectResponse>();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var db = services.GetRequiredService<PrintMindDbContext>();
+        var get = services.GetRequiredService<IQueryHandler<GetProjectByIdQuery, ProjectView?>>();
+        var list = services.GetRequiredService<IQueryHandler<GetProjectsQuery, IReadOnlyList<ProjectView>>>();
+
+        // Act
+        var detail = await get.HandleAsync(new GetProjectByIdQuery(item!.Id), CancellationToken.None);
+        var items = await list.HandleAsync(new GetProjectsQuery(false), CancellationToken.None);
+
+        // Assert
+        Assert.AreEqual(item.Id, detail!.Id);
+        Assert.AreEqual(item.Id, items.Single().Id);
+        CollectionAssert.AreEqual(Input.AttachmentNames, items.Single().AttachmentNames.ToArray());
+        Assert.AreEqual(Input.OriginalUrl, detail.OriginalUrl);
+        Assert.IsEmpty(db.ChangeTracker.Entries().ToArray());
+
+        // Act
+        using var first = await client.PostAsync(uri + "/archive", null);
+        var archived = await client.GetFromJsonAsync<ProjectResponse>(uri);
+        using var retry = await client.PostAsync(uri + "/archive", null);
+        var current = await client.GetFromJsonAsync<ProjectResponse>(uri);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NoContent, retry.StatusCode);
+        Assert.IsNotNull(archived!.ArchivedAtUtc);
+        Assert.AreEqual(archived.ArchivedAtUtc, current!.ArchivedAtUtc);
     }
 
     [TestMethod]

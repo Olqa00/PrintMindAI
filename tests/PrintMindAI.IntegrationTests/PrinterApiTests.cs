@@ -4,6 +4,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Api.Contracts.Printers;
+using PrintMindAI.Application.Abstractions.Messaging;
+using PrintMindAI.Application.Printers;
+using PrintMindAI.Application.Printers.Queries.GetPrinterById;
+using PrintMindAI.Application.Printers.Queries.GetPrinters;
 using PrintMindAI.Domain.Printers;
 using PrintMindAI.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
@@ -117,6 +121,43 @@ public sealed class PrinterApiTests
         await db.Entry(other).ReloadAsync();
         Assert.AreEqual("Other", other.Name);
         Assert.IsFalse(other.IsArchived);
+    }
+
+    [TestMethod]
+    public async Task QueriesReturnUntrackedViewsAndArchiveRetryPreservesTimestamp()
+    {
+        // Arrange
+        using var created = await client.PostAsJsonAsync(Url, Input);
+        created.EnsureSuccessStatusCode();
+        var uri = created.Headers.Location!;
+        var item = await created.Content.ReadFromJsonAsync<PrinterResponse>();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var db = services.GetRequiredService<PrintMindDbContext>();
+        var get = services.GetRequiredService<IQueryHandler<GetPrinterByIdQuery, PrinterView?>>();
+        var list = services.GetRequiredService<IQueryHandler<GetPrintersQuery, IReadOnlyList<PrinterView>>>();
+
+        // Act
+        var detail = await get.HandleAsync(new GetPrinterByIdQuery(item!.Id), CancellationToken.None);
+        var items = await list.HandleAsync(new GetPrintersQuery(false), CancellationToken.None);
+
+        // Assert
+        Assert.AreEqual(item.Id, detail!.Id);
+        Assert.AreEqual(item.Id, items.Single().Id);
+        Assert.AreEqual(detail, items.Single());
+        Assert.IsEmpty(db.ChangeTracker.Entries().ToArray());
+
+        // Act
+        using var first = await client.PostAsync(uri + "/archive", null);
+        var archived = await client.GetFromJsonAsync<PrinterResponse>(uri);
+        using var retry = await client.PostAsync(uri + "/archive", null);
+        var current = await client.GetFromJsonAsync<PrinterResponse>(uri);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NoContent, retry.StatusCode);
+        Assert.IsNotNull(archived!.ArchivedAtUtc);
+        Assert.AreEqual(archived.ArchivedAtUtc, current!.ArchivedAtUtc);
     }
 
     [TestMethod]
