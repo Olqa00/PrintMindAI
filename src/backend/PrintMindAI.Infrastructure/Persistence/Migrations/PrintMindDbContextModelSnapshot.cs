@@ -180,6 +180,88 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.ToTable("PrintJobs", (string)null);
                 });
 
+            modelBuilder.Entity("PrintMindAI.Domain.Media.ImageAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("CoverSelectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Purging")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("TrashedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("OwnerId", "TrashedAtUtc", "ProjectId");
+
+                    b.ToTable("ImageAssets");
+                });
+
+            modelBuilder.Entity("PrintMindAI.Domain.Media.ImageVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Bytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MediaType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.ToTable("ImageVersions");
+                });
+
             modelBuilder.Entity("PrintMindAI.Domain.Pricing.CostSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -368,6 +450,28 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("PrintMindAI.Domain.Media.ImageAsset", b =>
+                {
+                    b.HasOne("PrintMindAI.Domain.Jobs.PrintJob", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("PrintMindAI.Domain.Projects.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("PrintMindAI.Domain.Media.ImageVersion", b =>
+                {
+                    b.HasOne("PrintMindAI.Domain.Media.ImageAsset", null)
+                        .WithMany("Versions")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("PrintMindAI.Domain.Printers.Printer", b =>
                 {
                     b.OwnsOne("PrintMindAI.Domain.Printers.BuildVolume", "BuildVolume", b1 =>
@@ -397,6 +501,11 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
 
                     b.Navigation("BuildVolume")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintMindAI.Domain.Media.ImageAsset", b =>
+                {
+                    b.Navigation("Versions");
                 });
 #pragma warning restore 612, 618
         }
