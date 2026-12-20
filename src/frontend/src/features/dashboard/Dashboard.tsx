@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { CircleCheck, Clock3, Coins, Disc3, FolderOpen, Target } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button, Card } from '../../components/ui'
 import { PageHeader } from '../../components/shared/States'
 import { getDashboard, type Overview } from './dashboardApi'
 import './dashboard.css'
+
+const Charts = lazy(() => import('./Charts'))
 
 function Metrics({ data, currency }: { data: Overview, currency: string }) {
   const { catalog, summary } = data
@@ -66,6 +68,9 @@ export function Dashboard() {
       <Button onClick={reload}>Retry</Button></Card>
       : !data ? <p role="status">Loading dashboard…</p> : <>
         <Metrics data={data} currency={currency} />
+        {data.activity.length ? <Suspense fallback={<p role="status">Loading charts…</p>}>
+          <Charts data={data} currency={currency} />
+        </Suspense> : <Card><h2>Print activity</h2><p>No finalized jobs in this period. Try a wider period or finalize a print.</p></Card>}
       </>}
   </div>
 }

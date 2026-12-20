@@ -11,3 +11,10 @@
 .overview-metrics svg, .overview .card a { color: var(--primary); }
 @media (max-width: 850px) { .overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 420px) { .overview-metrics { gap: 8px; } }
+
+.overview-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); align-items: start; }
+.overview-table { grid-column: 1 / -1; min-width: 0; }
+.overview-table summary { color: var(--primary); cursor: pointer; }
+.overview-table table { width: 100%; text-align: right; white-space: nowrap; }
+.overview-table :is(th,td) { padding: 10px; border-bottom: 1px solid var(--border); }
+.overview .card p { margin-top: 12px; }
