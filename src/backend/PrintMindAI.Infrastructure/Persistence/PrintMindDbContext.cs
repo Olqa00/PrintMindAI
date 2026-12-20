@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
+using PrintMindAI.Domain.Pricing;
 using PrintMindAI.Domain.Printers;
 using PrintMindAI.Domain.Projects;
 using PrintMindAI.Infrastructure.Persistence.Configurations;
@@ -10,6 +11,8 @@ namespace PrintMindAI.Infrastructure.Persistence;
 public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> options)
     : DbContext(options)
 {
+    public DbSet<CostSnapshot> CostSnapshots => Set<CostSnapshot>();
+    public DbSet<PricingRate> PricingRates => Set<PricingRate>();
     public DbSet<FilamentSpool> FilamentSpools => Set<FilamentSpool>();
     public DbSet<Printer> Printers => Set<Printer>();
     public DbSet<PrintJob> PrintJobs => Set<PrintJob>();
@@ -18,6 +21,8 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.ApplyConfiguration(new CostSnapshotConfiguration());
+        modelBuilder.Entity<PricingRate>().HasKey(r => new { r.OwnerId, r.Currency, r.PrinterId });
         modelBuilder.ApplyConfiguration(new FilamentSpoolConfiguration());
         modelBuilder.ApplyConfiguration(new PrinterConfiguration());
         modelBuilder.ApplyConfiguration(new PrintJobConfiguration());

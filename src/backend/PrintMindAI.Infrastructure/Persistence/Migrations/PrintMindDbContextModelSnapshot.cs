@@ -180,6 +180,57 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.ToTable("PrintJobs", (string)null);
                 });
 
+            modelBuilder.Entity("PrintMindAI.Domain.Pricing.CostSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Input")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId", "CreatedAtUtc");
+
+                    b.ToTable("CostSnapshots");
+                });
+
+            modelBuilder.Entity("PrintMindAI.Domain.Pricing.PricingRate", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Currency")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PrinterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("LaborRate")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("Tariff")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal?>("WearRate")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("OwnerId", "Currency", "PrinterId");
+
+                    b.ToTable("PricingRates");
+                });
+
             modelBuilder.Entity("PrintMindAI.Domain.Printers.Printer", b =>
                 {
                     b.Property<Guid>("Id")

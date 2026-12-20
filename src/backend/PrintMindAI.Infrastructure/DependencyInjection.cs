@@ -4,6 +4,7 @@ using PrintMindAI.Application.Abstractions.Identity;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Queries;
 using PrintMindAI.Application.Jobs;
+using PrintMindAI.Application.Pricing;
 using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Queries;
 using PrintMindAI.Application.Projects;
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IJobReader, JobReader>();
         services.AddScoped<IJobRepository, JobRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IPricingRepository, PricingRepository>();
         services.AddScoped<IPrinterReader, PrinterReader>();
         services.AddScoped<IPrinterRepository, PrinterRepository>();
         services.AddScoped<IProjectReader, ProjectReader>();
