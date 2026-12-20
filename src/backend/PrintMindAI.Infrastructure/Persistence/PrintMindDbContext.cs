@@ -20,6 +20,8 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
     {
         modelBuilder.ApplyConfiguration(new FilamentSpoolConfiguration());
         modelBuilder.ApplyConfiguration(new PrinterConfiguration());
+        modelBuilder.ApplyConfiguration(new PrintJobConfiguration());
         modelBuilder.ApplyConfiguration(new ProjectConfiguration());
+        modelBuilder.ApplyConfiguration(new StockMovementConfiguration());
     }
 }
