@@ -1,0 +1,11 @@
+.studio { display: grid; min-width: 0; gap: 20px; }
+.studio > * { min-width: 0; }
+.studio .drop-area { justify-items: center; padding: 22px 10px; text-align: center; gap: 12px; border: 1px dashed var(--primary); background: var(--accent); border-radius: var(--radius); cursor: pointer; }
+.studio .drop-area input[type=file] { max-width: 280px; }
+.studio input::file-selector-button { cursor: pointer; color: var(--primary); font-weight: 600; margin-right: 10px; }
+.studio small { font-size: 13px; color: var(--secondary); }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,225px),1fr)); gap: 16px; }
+.studio .photo-grid button { display: grid; align-content: start; justify-content: stretch; gap: 7px; padding: 10px 10px 16px; text-align: left; }
+.photo-grid button:hover { border-color: var(--primary); }
+.photo-grid img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: var(--background); border-radius: 9px; margin-bottom: 5px; }
+.photo-grid :is(strong,small) { padding-inline: 5px; }
