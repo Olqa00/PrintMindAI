@@ -103,6 +103,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Compared in-memory digests for the three active lists and three archives before and after the local API update. All six responses matched. Readiness and Aspire responded with HTTP 200.
 - No remote CI run, paid calls or independent review claimed. PM-008 awaits approval.
 
+## PM-008 — Print jobs and auditable stock
+
+- Implemented approved lifecycle, CQRS handlers, transactional row locks, job and movement API, React editor, finalization and corrections. Applied migration 20261220191141_AddPrintJobsAndMovements locally, repeated the update and verified the history.
+- Linux SDK container Release build passed with warnings as errors. dotnet format whitespace and IDE0011 checks passed. MSTest passed 54 unit and 23 integration tests including PostgreSQL concurrent retry, competing jobs and insufficient second spool.
+- npm run lint, npm test (23 passed) and npm run build passed. Vite reported dependency use client warnings. Local API returned 200 for readiness and jobs. Six active/archived catalog JSON digests matched before and after the API update. Browser smoke covered the empty job list and editor without submitting local data. Browser end-to-end writes and remote CI were not verified.
+- No paid calls or independent review claimed. PM-009 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

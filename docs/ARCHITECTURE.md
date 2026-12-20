@@ -92,7 +92,7 @@ Each owned record carries OwnerId from the first persistence migration; derive i
 | MetricSnapshot (V2) | Id, publicationId, observedAt, optional metrics, source/manual-review status |
 | KnowledgeDocument/Chunk (V2) | Source metadata, authorized document reference, chunk text + embedding, scope |
 
-Persist cost input snapshots so historic prices remain explainable. Inventory movements are auditable; enforce nonnegative stock and idempotent finalization in a transaction. Archive instead of deleting referenced printers/spools. Define exact statuses (draft/planned/printing/completed/failed/canceled) and legal transitions in a domain decision.
+Persist cost input snapshots so historic prices remain explainable. Inventory movements are auditable; enforce nonnegative stock and idempotent finalization in a transaction. Archive instead of deleting referenced printers/spools. See [ADR 010](decisions/010-job-accounting.md). The Jobs module stores plan and result snapshots as jsonb and movements as relational rows.
 
 ## API proposal
 
@@ -107,11 +107,14 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET | /api/v1/filaments/{id} | Read spool |
 | PUT | /api/v1/filaments/{id}/details | Edit metadata without changing stock |
 | POST | /api/v1/filaments/{id}/archive | Archive spool |
-| POST | /api/v1/filaments/{id}/movements | Stock adjustment (planned) |
+| GET/POST | /api/v1/filaments/{id}/movements | History and confirmed adjustment |
 | GET/POST | /api/v1/projects | List/create |
 | GET/PUT | /api/v1/projects/{id} | Project detail/full update |
 | POST | /api/v1/projects/{id}/archive | Archive a project (read-only afterwards) |
 | GET/POST | /api/v1/projects/{id}/jobs | List/create print jobs |
+| GET/POST | /api/v1/jobs | History and draft creation |
+| GET/PUT | /api/v1/jobs/{id} | Read or edit |
+| POST | /api/v1/jobs/{id}/plan or /start | Advance job |
 | POST | /api/v1/jobs/{id}/finalize | Idempotent finalization |
 | POST | /api/v1/cost-estimates | Calculate/save estimate |
 | POST | /api/v1/projects/{id}/assets | Validated upload |
