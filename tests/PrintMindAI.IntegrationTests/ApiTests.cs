@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using PrintMindAI.Application.Abstractions.Messaging;
 using PrintMindAI.Application.Projects;
+using PrintMindAI.Application.Projects.Queries.GetProjects;
 
 namespace PrintMindAI.IntegrationTests;
 
@@ -36,7 +38,8 @@ public sealed class ApiTests
         {
             builder.ConfigureLogging(logging => logging.AddProvider(logs));
             builder.ConfigureServices(services =>
-                services.AddScoped<IProjectService>(_ => throw new InvalidOperationException(marker)));
+                services.AddScoped<IQueryHandler<GetProjectsQuery, IReadOnlyList<ProjectView>>>(
+                    _ => throw new InvalidOperationException(marker)));
         });
         using var client = factory.CreateClient();
 

@@ -1,4 +1,4 @@
-using PrintMindAI.Domain.Projects;
+using PrintMindAI.Application.Projects;
 
 namespace PrintMindAI.Api.Contracts.Projects;
 
@@ -9,11 +9,11 @@ public sealed record ProjectResponse(
     DateTimeOffset UpdatedAtUtc,
     DateTimeOffset? ArchivedAtUtc)
 {
-    public static ProjectResponse From(Project p)
+    public static ProjectResponse From(ProjectView p)
     {
         return new ProjectResponse(p.Id,
             new ProjectRequest(p.Title, p.Status.ToString(), p.Design.ToString(), p.Source?.ToString(), p.Description,
-                p.Author, p.License, p.ModelUrl, p.OriginalUrl, p.AttachmentNames),
+                p.Author, p.License, p.ModelUrl, p.OriginalUrl, p.AttachmentNames.ToArray()),
             p.CreatedAtUtc, p.UpdatedAtUtc, p.ArchivedAtUtc);
     }
 }

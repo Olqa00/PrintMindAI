@@ -1,24 +1,29 @@
 using Microsoft.AspNetCore.Mvc;
 using PrintMindAI.Api.Contracts.Projects;
+using PrintMindAI.Application.Abstractions.Messaging;
 using PrintMindAI.Application.Projects;
+using PrintMindAI.Application.Projects.Commands.ArchiveProject;
+using PrintMindAI.Application.Projects.Commands.CreateProject;
+using PrintMindAI.Application.Projects.Commands.UpdateProject;
+using PrintMindAI.Application.Projects.Exceptions;
+using PrintMindAI.Application.Projects.Queries.GetProjectById;
+using PrintMindAI.Application.Projects.Queries.GetProjects;
 
 namespace PrintMindAI.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/projects")]
-public sealed class ProjectsController(IProjectService service) : ControllerBase
+public sealed class ProjectsController(
+    ICommandHandler<ArchiveProjectCommand, bool> archiveProject,
+    ICommandHandler<CreateProjectCommand, ProjectView> createProject,
+    ICommandHandler<UpdateProjectCommand, ProjectView?> updateProject,
+    IQueryHandler<GetProjectByIdQuery, ProjectView?> getProject,
+    IQueryHandler<GetProjectsQuery, IReadOnlyList<ProjectView>> listProjects) : ControllerBase
 {
     [HttpPost("{id:guid}/archive")]
     public async Task<IActionResult> Archive(Guid id, CancellationToken token)
     {
-        try
-        {
-            return await service.ArchiveAsync(id, token) ? NoContent() : NotFound();
-        }
-        catch (ProjectArchivedException)
-        {
-            return NoContent();
-        }
+        return await archiveProject.HandleAsync(new ArchiveProjectCommand(id), token) ? NoContent() : NotFound();
     }
 
     [HttpPost]
@@ -26,7 +31,8 @@ public sealed class ProjectsController(IProjectService service) : ControllerBase
     {
         try
         {
-            var project = await service.CreateAsync(request.ToDomain(), token);
+            var command = new CreateProjectCommand(request.ToDomain());
+            var project = await createProject.HandleAsync(command, token);
             return CreatedAtAction(nameof(Get), new { project.Id }, ProjectResponse.From(project));
         }
         catch (ArgumentException error)
@@ -38,14 +44,15 @@ public sealed class ProjectsController(IProjectService service) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProjectResponse>> Get(Guid id, CancellationToken token)
     {
-        var project = await service.GetAsync(id, token);
+        var project = await getProject.HandleAsync(new GetProjectByIdQuery(id), token);
         return project is null ? NotFound() : ProjectResponse.From(project);
     }
 
     [HttpGet]
     public async Task<ProjectResponse[]> List([FromQuery] bool archived, CancellationToken token)
     {
-        return (await service.ListAsync(archived, token)).Select(ProjectResponse.From).ToArray();
+        var items = await listProjects.HandleAsync(new GetProjectsQuery(archived), token);
+        return items.Select(ProjectResponse.From).ToArray();
     }
 
     [HttpPut("{id:guid}")]
@@ -53,7 +60,8 @@ public sealed class ProjectsController(IProjectService service) : ControllerBase
     {
         try
         {
-            var project = await service.UpdateAsync(id, request.ToDomain(), token);
+            var command = new UpdateProjectCommand(id, request.ToDomain());
+            var project = await updateProject.HandleAsync(command, token);
             return project is null ? NotFound() : ProjectResponse.From(project);
         }
         catch (ArgumentException error)

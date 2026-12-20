@@ -14,6 +14,11 @@ using PrintMindAI.Application.Printers.Commands.UpdatePrinter;
 using PrintMindAI.Application.Printers.Queries.GetPrinterById;
 using PrintMindAI.Application.Printers.Queries.GetPrinters;
 using PrintMindAI.Application.Projects;
+using PrintMindAI.Application.Projects.Commands.ArchiveProject;
+using PrintMindAI.Application.Projects.Commands.CreateProject;
+using PrintMindAI.Application.Projects.Commands.UpdateProject;
+using PrintMindAI.Application.Projects.Queries.GetProjectById;
+using PrintMindAI.Application.Projects.Queries.GetProjects;
 
 namespace PrintMindAI.UnitTests;
 
@@ -22,14 +27,18 @@ public sealed class ApplicationRegistrationTests
 {
     [TestMethod]
     [DataRow(typeof(ICommandHandler<ArchivePrinterCommand, bool>), typeof(ArchivePrinterCommandHandler))]
+    [DataRow(typeof(ICommandHandler<ArchiveProjectCommand, bool>), typeof(ArchiveProjectCommandHandler))]
     [DataRow(typeof(ICommandHandler<ArchiveSpoolCommand, bool>), typeof(ArchiveSpoolCommandHandler))]
     [DataRow(typeof(ICommandHandler<CreatePrinterCommand, PrinterView>), typeof(CreatePrinterCommandHandler))]
+    [DataRow(typeof(ICommandHandler<CreateProjectCommand, ProjectView>), typeof(CreateProjectCommandHandler))]
     [DataRow(typeof(ICommandHandler<CreateSpoolCommand, SpoolView>), typeof(CreateSpoolCommandHandler))]
     [DataRow(typeof(ICommandHandler<UpdatePrinterCommand, PrinterView?>), typeof(UpdatePrinterCommandHandler))]
+    [DataRow(typeof(ICommandHandler<UpdateProjectCommand, ProjectView?>), typeof(UpdateProjectCommandHandler))]
     [DataRow(typeof(ICommandHandler<UpdateSpoolCommand, SpoolView?>), typeof(UpdateSpoolCommandHandler))]
-    [DataRow(typeof(IProjectService), typeof(ProjectService))]
     [DataRow(typeof(IQueryHandler<GetPrinterByIdQuery, PrinterView?>), typeof(GetPrinterByIdQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetPrintersQuery, IReadOnlyList<PrinterView>>), typeof(GetPrintersQueryHandler))]
+    [DataRow(typeof(IQueryHandler<GetProjectByIdQuery, ProjectView?>), typeof(GetProjectByIdQueryHandler))]
+    [DataRow(typeof(IQueryHandler<GetProjectsQuery, IReadOnlyList<ProjectView>>), typeof(GetProjectsQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetSpoolByIdQuery, SpoolView?>), typeof(GetSpoolByIdQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetSpoolsQuery, SpoolInventory>), typeof(GetSpoolsQueryHandler))]
     public void RegistersScopedUseCases(Type contract, Type implementation)

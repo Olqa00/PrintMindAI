@@ -1,4 +1,4 @@
-namespace PrintMindAI.Application.Projects;
+namespace PrintMindAI.Application.Projects.Exceptions;
 
 public sealed class ProjectArchivedException : Exception
 {

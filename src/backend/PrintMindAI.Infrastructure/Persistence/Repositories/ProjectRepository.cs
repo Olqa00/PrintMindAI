@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using PrintMindAI.Application.Projects;
+using PrintMindAI.Application.Projects.Exceptions;
 using PrintMindAI.Domain.Projects;
 
 namespace PrintMindAI.Infrastructure.Persistence.Repositories;
@@ -16,13 +17,6 @@ internal sealed class ProjectRepository(PrintMindDbContext db, ILogger<ProjectRe
     public Task<Project?> FindAsync(Guid ownerId, Guid id, CancellationToken token)
     {
         return Owned(ownerId).SingleOrDefaultAsync(p => p.Id == id, token);
-    }
-
-    public async Task<IReadOnlyList<Project>> ListAsync(Guid ownerId, bool archived, CancellationToken token)
-    {
-        return await Owned(ownerId).AsNoTracking()
-            .Where(p => p.ArchivedAtUtc.HasValue == archived)
-            .OrderByDescending(p => p.UpdatedAtUtc).ThenBy(p => p.Id).ToListAsync(token);
     }
 
     public async Task SaveAsync(CancellationToken token)
