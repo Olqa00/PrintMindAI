@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 delivered local AI simulations with development diagnostics. PM-014 delivered bilingual simulated MakerWorld drafts. PM-015 delivered local publication review and downloads. PM-016 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 delivered local AI simulations with development diagnostics. PM-014 delivered bilingual simulated MakerWorld drafts. PM-015 delivered local publication review and downloads. PM-016 delivered local Print Doctor cases. PM-017 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux 
 - Approve draft, image selection and export to Markdown/ZIP with safe names, includes attribution where applicable.
 - Acceptance: unapproved items cannot be labeled publication-ready; export opens locally and contains intended assets; unsafe paths prevented. No publish API.
 
-### PM-016 — Print Doctor
+### PM-016 — Print Doctor (local rules and simulation)
 - Submit authorized failure photo plus printer/material/settings, receive structured hypotheses, evidence, uncertainty, missing facts, suggested tests.
 - Acceptance: unrelated/ambiguous photo does not lead to unsupported certainty, provider failures handled; history visible; tests with fakes and optional reviewed real evaluation.
 

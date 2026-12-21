@@ -17,7 +17,7 @@ export function CaseForm({ initial, data, images, refresh, saved }: {
   const job = data.jobs.find(j => j.id === jobId)
   const available = images.filter(p => eligible(p, job))
   const invalid = selected.some(id => !available.some(p => p.id === id))
-  const preset = input?.jobId === jobId
+  const preset = (input?.jobId ?? '') === jobId
   const supports = input?.settings.supports
 
   async function addPhoto(file: File) {

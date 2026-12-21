@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using PrintMindAI.Api.Contracts.Doctor;
 using PrintMindAI.Api.Contracts.Listings;
 using PrintMindAI.Api.Contracts.Media;
 using PrintMindAI.Api.Contracts.Projects;
@@ -52,6 +53,51 @@ public sealed class MediaApiTests
 
         await postgres.DisposeAsync();
         Directory.Delete(root, true);
+    }
+
+    [TestMethod]
+    public async Task DoctorChecksEvidenceAndPreservesRetests()
+    {
+        // Arrange
+        const string endpoint = "/api/v1/diagnoses";
+        (await Upload(Picture(SKEncodedImageFormat.Png), "test.png", "image/png")).EnsureSuccessStatusCode();
+        var photo = (await List()).Single();
+        client.DefaultRequestHeaders.Remove("X-PrintMind");
+        client.DefaultRequestHeaders.Add("X-PrintMind", "doctor");
+        var settings = new SettingsRequest("Fixture", "PLA", null, null, null, null, null, 0,
+            null, null, null, null, null, null, null);
+        var input = new AnalysisRequest(0, null, [photo.Id], "pl", "Rules", "Stringing", "Relevant",
+            "Thin threads", settings);
+
+        // Act
+        var unavailable = await client.PostAsJsonAsync(endpoint, input with { PhotoIds = [Guid.NewGuid()] });
+        var missingJob = await client.PostAsJsonAsync(endpoint, input with { JobId = Guid.NewGuid() });
+        var created = await client.PostAsJsonAsync(endpoint, input);
+        created.EnsureSuccessStatusCode();
+        var row = (await created.Content.ReadFromJsonAsync<DiagnosisResponse>())!;
+        var path = endpoint + "/" + row.CaseId;
+        var trial = new AttemptRequest(1, "Retesting", "Compared profiles", null, null);
+        (await client.PostAsJsonAsync(path + "/attempts", trial)).EnsureSuccessStatusCode();
+        var stale = await client.PostAsJsonAsync(path + "/attempts", trial);
+        (await client.PostAsJsonAsync(path + "/analyze", input with { ExpectedVersion = 2, Mode = "Simulation" }))
+            .EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync(path + "/attempts",
+            new AttemptRequest(3, "Resolved", null, "No threads", "Useful"))).EnsureSuccessStatusCode();
+        var rows = (await client.GetFromJsonAsync<DiagnosisResponse[]>(path))!;
+        var latest = (await client.GetFromJsonAsync<DiagnosisResponse[]>(endpoint))!.Single();
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.NotFound, unavailable.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, missingJob.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.AreEqual(4, rows.Length);
+        Assert.AreEqual("Resolved", latest.Status);
+        Assert.AreEqual("Useful", latest.Feedback);
+        Assert.AreEqual("Simulated v1", rows[1].Report.Method);
+        Assert.IsEmpty(rows[1].Report.Hypotheses);
+        Assert.AreEqual("Compared profiles", rows[2].Changes);
+        StringAssert.Contains(rows[3].Report.Source!, "stringing-or-oozing");
+        StringAssert.Contains(rows[3].Report.Checks.Last(), "retrakcję");
     }
 
     [TestMethod]

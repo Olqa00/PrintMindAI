@@ -164,6 +164,13 @@ Codex added local paste, drop and file selection with preview and a separate upl
 - ZIP assertions covered ordered PNG dimensions, safe paths, attribution, manifest and history. Frontend lint and production build passed with existing dependency warnings. Under parallel load one dashboard test timed out. A repeat with the unchanged timeout passed 45 Vitest tests.
 - Local API history and Creator Studio returned HTTP 200. No manual browser review of drag gestures or real publication assets. History records preparation only. Local approval does not establish licensing rights or platform compliance.
 
+## PM-016 — Local Print Doctor
+
+- Codex implemented reported evidence, optional print job context, local photo references, versioned attempts and bilingual reports. Applied 20261221175909_AddDiagnosisRevisions locally. No pending EF changes.
+- Reviewed the public Simplify3D print quality guide and Prusa elephant foot documentation linked from ADR 018 and individual rules. Rules v1 uses reported categories and selected settings. The owner assesses relevance. No pixel analysis, real model, paid service or change to device settings.
+- Linux Docker Release build with warnings as errors, whitespace and IDE0011 checks passed. MSTest passed 116 unit and 43 integration tests including a PostgreSQL case lifecycle. Frontend lint and production build succeeded with existing dependency directive warnings. After fixing independent reanalysis to retain manually entered printer and material, 50 Vitest tests passed.
+- Development API and Print Doctor page returned HTTP 200. Automated cases verify behavior on synthetic data. No manual browser review or real print diagnostic accuracy evaluation. PM-017 remains pending approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
