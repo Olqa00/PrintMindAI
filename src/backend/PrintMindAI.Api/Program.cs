@@ -50,6 +50,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapSimulations();
+    app.MapEvaluations();
 }
 
 app.MapControllers();

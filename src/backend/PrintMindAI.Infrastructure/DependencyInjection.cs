@@ -4,6 +4,7 @@ using PrintMindAI.Application.Abstractions.Identity;
 using PrintMindAI.Application.AI;
 using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Doctor;
+using PrintMindAI.Application.Evaluations;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Queries;
 using PrintMindAI.Application.Jobs;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddDbContext<PrintMindDbContext>(options => options.UseNpgsql(connection));
         services.AddScoped<IDashboardReader, DashboardReader>();
         services.AddScoped<IDiagnosisRepository, DiagnosisRepository>();
+        services.AddScoped<IEvaluationHistory, EvaluationHistory>();
         services.AddScoped<IFilamentRepository, FilamentRepository>();
         services.AddScoped<IJobReader, JobReader>();
         services.AddScoped<IJobRepository, JobRepository>();

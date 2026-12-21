@@ -4,6 +4,7 @@ using PrintMindAI.Application.AI;
 using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Dashboard.Queries.GetDashboard;
 using PrintMindAI.Application.Doctor;
+using PrintMindAI.Application.Evaluations;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Commands.ArchiveSpool;
 using PrintMindAI.Application.Filaments.Commands.CreateSpool;
@@ -62,6 +63,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<ICommandHandler<ImportEvaluation, bool>, EvaluationHandler>();
+        services.AddScoped<IQueryHandler<GetEvaluations, EvaluationResult[]>, EvaluationHandler>();
         services.AddScoped<SimulatedDiagnosis>();
         services.AddScoped<IDiagnosisAnalysis, DiagnosisAnalysis>();
         services.AddScoped<ICommandHandler<DiagnosisCommand, DiagnosisRevision>, DiagnosisCommandHandler>();

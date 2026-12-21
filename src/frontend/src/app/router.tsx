@@ -1,4 +1,5 @@
 import { Link, Route, Routes, useLocation } from 'react-router'
+import { Evaluations } from '../features/ai/Evaluations'
 import { Diagnostics } from '../features/ai/Diagnostics'
 import { CreatorStudio } from '../features/creator-studio/CreatorStudio'
 import { PrintDoctor } from '../features/doctor/PrintDoctor'
@@ -13,6 +14,7 @@ import { Dashboard } from '../features/dashboard/Dashboard'
 export function WorkspaceRoutes() {
   const create = useLocation().state?.create === true
   return <Routes>
+    {import.meta.env.DEV && <Route path="/ai-evaluation" element={<Evaluations />} />}
     {import.meta.env.DEV && <Route path="/ai-diagnostics" element={<Diagnostics />} />}
     <Route path="/" element={<Dashboard />} />
     <Route path="/printers" element={<PrintersPage create={create} />} />
@@ -29,6 +31,7 @@ export function WorkspaceRoutes() {
           <Icon size={38} />
           {path === '/settings' ? <>
             <h2>Appearance</h2>
+            {import.meta.env.DEV && <Link to="/ai-evaluation">AI Evaluation · Development</Link>}
             {import.meta.env.DEV && <Link to="/ai-diagnostics">AI diagnostics · Development</Link>}
             <p>Use the theme switch in the top bar. Your choice is saved in this browser when local storage is available.</p>
           </> : <>

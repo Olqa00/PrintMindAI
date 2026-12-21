@@ -608,6 +608,28 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.ToTable("PublicationExports");
                 });
 
+            modelBuilder.Entity("PrintMindAI.Infrastructure.Persistence.EvaluationRecord", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("OwnerId", "Id");
+
+                    b.HasIndex("OwnerId", "CreatedAtUtc");
+
+                    b.ToTable("EvaluationRecord");
+                });
+
             modelBuilder.Entity("PrintMindAI.Domain.Filaments.StockMovement", b =>
                 {
                     b.HasOne("PrintMindAI.Domain.Jobs.PrintJob", null)

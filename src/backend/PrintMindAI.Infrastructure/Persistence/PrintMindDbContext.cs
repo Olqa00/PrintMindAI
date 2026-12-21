@@ -45,6 +45,10 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
         diagnoses.Property(r => r.Report).HasColumnType("jsonb").HasConversion(
             value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
             json => JsonSerializer.Deserialize<DiagnosisReport>(json, JsonSerializerOptions.Default)!);
+        var runs = modelBuilder.Entity<EvaluationRecord>();
+        runs.HasKey(r => new { r.OwnerId, r.Id });
+        runs.HasIndex(r => new { r.OwnerId, r.CreatedAtUtc });
+        runs.Property(r => r.Json).HasColumnType("jsonb");
         var exports = modelBuilder.Entity<PublicationExport>();
         exports.HasIndex(e => new { e.OwnerId, e.DraftId, e.CreatedAtUtc });
         exports.Property(e => e.Settings).HasColumnType("jsonb").HasConversion(
