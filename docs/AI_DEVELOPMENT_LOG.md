@@ -150,6 +150,13 @@ Codex added local paste, drop and file selection with preview and a separate upl
 - Local Development API and Vite proxy returned 200 for history. An unsupported Live scenario returned 400. The dashboard links to simulation history in development. Structured log delivery to the Aspire UI was not visually verified.
 - No live provider, credentials, external image processing or paid calls. Model quality remains unevaluated. Diagnostics report terminal status only. The external quota is zero, local simulation runs are unmetered.
 
+## PM-014 — MakerWorld listing drafts
+
+- Codex added local English and Polish templates, project and photo selection, editable print job facts, Markdown preview, version comparison, restoration and review. Applied 20261221124340_AddListingDrafts locally. EF reported no pending model changes.
+- Linux Docker Release build with warnings as errors, whitespace and IDE0011 checks passed. The first integration binary lacked the new listing test. After a non-incremental build the targeted lifecycle passed and the full suites passed 90 unit and 40 integration tests.
+- ESLint, production build and 42 Vitest tests passed. Dependency directive warnings remain. Local listings API and Creator Studio returned HTTP 200. No manual publication review or browser verification on real projects.
+- No live provider, image analysis, translation or publication. Synthetic fixtures validate behavior only. Human judgment is required before accepting any text. Export remains in PM-015.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

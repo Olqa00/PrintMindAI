@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using PrintMindAI.Api.Contracts.Listings;
 using PrintMindAI.Api.Contracts.Media;
 using PrintMindAI.Api.Contracts.Projects;
 using PrintMindAI.Domain.Media;
@@ -50,6 +51,61 @@ public sealed class MediaApiTests
 
         await postgres.DisposeAsync();
         Directory.Delete(root, true);
+    }
+
+    [TestMethod]
+    public async Task ListingsPreserveSnapshotsAndRequireReview()
+    {
+        // Arrange
+        const string endpoint = "/api/v1/listings";
+        var created = await client.PostAsJsonAsync("/api/v1/projects", new ProjectRequest("Clip", "Idea", "MyDesign"));
+        var project = Guid.Parse(created.Headers.Location!.ToString().Split('/').Last());
+        (await Upload(Picture(SKEncodedImageFormat.Png), "clip.png", "image/png", project)).EnsureSuccessStatusCode();
+        var photo = (await List()).Single();
+        var request = new GenerateListingRequest(project, null, [photo.Id], "en", "", "", "", "", "", "");
+
+        // Act
+        var invalid = await client.PostAsJsonAsync(endpoint, request with { JobId = Guid.NewGuid() });
+        var missing = await client.PostAsJsonAsync(endpoint, request with { PhotoIds = [Guid.NewGuid()] });
+        var response = await client.PostAsJsonAsync(endpoint, request);
+        response.EnsureSuccessStatusCode();
+        var first = (await response.Content.ReadFromJsonAsync<ListingResponse>())!;
+        var path = endpoint + "/" + first.DraftId;
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.NotFound, invalid.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.AreEqual("", first.Content.Printing);
+        Assert.AreEqual("Clip", first.Content.Title);
+        Assert.AreEqual(HttpStatusCode.Conflict,
+            (await client.PostAsJsonAsync(path + "/Approve", new RevisionRequest(1))).StatusCode);
+
+        // Act
+        var edit = new UpdateListingRequest(1, first.Content with { Description = "Manual description" });
+        (await client.PutAsJsonAsync(path, edit)).EnsureSuccessStatusCode();
+        var stale = await client.PutAsJsonAsync(path, edit);
+        (await client.PostAsJsonAsync(path + "/Review", new RevisionRequest(2))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync(path + "/Approve", new RevisionRequest(3))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync(path + "/regenerate", request with
+        {
+            ExpectedVersion = 4,
+            Language = "pl",
+            Materials = "PLA",
+            Printing = "0.2 mm"
+        })).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync(path + "/Restore", new RevisionRequest(5, 4))).EnsureSuccessStatusCode();
+        var rows = (await client.GetFromJsonAsync<ListingResponse[]>(path))!;
+        var current = (await client.GetFromJsonAsync<ListingResponse[]>(endpoint))!.Single();
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.AreEqual(6, rows.Length);
+        Assert.AreEqual("Draft", current.Status);
+        Assert.AreEqual("Manual description", current.Content.Description);
+        Assert.AreEqual("PLA", rows[1].Content.Materials);
+        StringAssert.StartsWith(rows[1].Content.Summary, "Model do druku");
+        Assert.AreEqual("Approved", rows[2].Status);
+        Assert.AreEqual("", rows[5].Content.Description);
     }
 
     [TestMethod]
