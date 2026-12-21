@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 is approved. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 delivered local AI simulations with development diagnostics. PM-014 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux 
 - Crop, resize, lighting/contrast options; foreground masking/background removal only if approved library is ready, otherwise defer and label.
 - Acceptance: keep original unchanged, save output version, before/after compare/reject; synthetic fixture checks for correct dimensions/pixel operations.
 
-### PM-013 — AI adapter
+### PM-013 — AI adapter (completed locally)
 - Define capability-specific input/result ports, deterministic fake(s), no live adapter under the USD 0 policy; timeouts, schema checks, status, usage and quota.
 - Acceptance: real calls disabled, no credentials required. Simulated invalid JSON, refusal and timeout cases are handled and tested. Defer provider setup to a separately approved issue.
 

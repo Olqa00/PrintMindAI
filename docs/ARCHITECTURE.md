@@ -123,6 +123,8 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET/POST | /api/v1/images | Owner library or trash, one validated multipart upload per request |
 | GET | /api/v1/images/limits | Effective selection and file limits |
 | GET | /api/v1/images/{id}/versions/{versionId} | Owner-scoped stream, optional download |
+| GET | /api/v1/ai/diagnostics | Development only. Latest 20 owner-scoped simulation records |
+| POST | /api/v1/ai/diagnostics | Development only. Run a synthetic scenario with X-PrintMind set to simulation |
 | POST | /api/v1/images/{id}/assign or /cover | Link project and optional job, or select cover |
 | POST | /api/v1/images/{id}/trash or /restore | Reversible removal |
 | DELETE | /api/v1/images/{id}?confirmed=true | Purge a trashed image and its versions |
@@ -142,7 +144,7 @@ For long AI tasks use a queued/persisted job and 202 + status route; simple sync
 
 ## Ports and adapters
 
-Application defines small capability interfaces: IImageStorage, IImageEnhancer, IListingDraftGenerator, IPrintDiagnosisAnalyzer, IAiUsageRecorder, optional IBackgroundGenerator, IKnowledgeRetriever and IExternalModelImporter. Use typed inputs/results, cancellation, provider-agnostic errors, dependency injection; implement OpenAI adapter only after validating model/endpoint capabilities in official docs and agreeing budget. Provide deterministic fake per capability; not only one giant generic IAIService.
+Application defines small capability interfaces: IImageStorage, IImageEnhancer, IListingGenerator, IPrintDiagnostician, IAiHistory, optional IBackgroundGenerator, IKnowledgeRetriever and IExternalModelImporter. Use typed inputs/results, cancellation, provider-agnostic errors, dependency injection; implement OpenAI adapter only after validating model/endpoint capabilities in official docs and agreeing budget. Provide deterministic fake per capability; not only one giant generic IAIService.
 
 ### Creator Studio pipeline
 1. Upload, inspect file signature, decode safely, store original under generated key; remove unnecessary EXIF in export metadata.

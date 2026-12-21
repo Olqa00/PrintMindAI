@@ -142,6 +142,14 @@ Purpose: factual record of how AI assisted development, what the developer indep
 
 Codex added local paste, drop and file selection with preview and a separate upload after project save. Existing covers are preserved. No URL retrieval. ESLint, production build and seven project tests passed. Browser clipboard behavior on real photos still needs human review.
 
+## PM-013 — Local AI simulations
+
+- Codex implemented listing and diagnosis ports, strict local fixtures, development-only CQRS diagnostics, structured logs and owner-scoped metadata history. Applied 20261221122637_AddAiOperations locally. EF reported no pending model changes.
+- Linux Docker Release build with warnings as errors, whitespace and IDE0011 checks passed. MSTest passed 86 unit and 39 integration tests. Both capabilities exercised success, malformed JSON, invalid schema, refusal and timeout against disposable PostgreSQL. Production routes returned 404 and unsafe configuration failed startup.
+- ESLint and frontend build passed with existing dependency directive warnings. One dashboard test exceeded five seconds under concurrent load. All 37 Vitest tests passed with one worker and the unchanged timeout. Production JS contained neither diagnostic path.
+- Local Development API and Vite proxy returned 200 for history. An unsupported Live scenario returned 400. The dashboard links to simulation history in development. Structured log delivery to the Aspire UI was not visually verified.
+- No live provider, credentials, external image processing or paid calls. Model quality remains unevaluated. Diagnostics report terminal status only. The external quota is zero, local simulation runs are unmetered.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
