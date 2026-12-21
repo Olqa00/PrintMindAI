@@ -13,6 +13,7 @@ using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Queries;
 using PrintMindAI.Application.Projects;
 using PrintMindAI.Application.Projects.Queries;
+using PrintMindAI.Application.Publications;
 using PrintMindAI.Infrastructure.AI;
 using PrintMindAI.Infrastructure.Identity;
 using PrintMindAI.Infrastructure.Media;
@@ -53,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<IPrinterRepository, PrinterRepository>();
         services.AddScoped<IProjectReader, ProjectReader>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IPublicationHistory, PublicationHistory>();
         services.AddScoped<ISpoolReader, SpoolReader>();
         return services;
     }

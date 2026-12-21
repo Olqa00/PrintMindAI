@@ -8,6 +8,7 @@ using PrintMindAI.Domain.Media;
 using PrintMindAI.Domain.Pricing;
 using PrintMindAI.Domain.Printers;
 using PrintMindAI.Domain.Projects;
+using PrintMindAI.Domain.Publications;
 using PrintMindAI.Infrastructure.Persistence.Configurations;
 
 namespace PrintMindAI.Infrastructure.Persistence;
@@ -28,10 +29,19 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<Project> Projects => Set<Project>();
 
+    public DbSet<PublicationExport> PublicationExports => Set<PublicationExport>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AiOperation>().HasIndex(row => new { row.OwnerId, row.CreatedAtUtc });
         modelBuilder.ApplyConfiguration(new CostSnapshotConfiguration());
+        var exports = modelBuilder.Entity<PublicationExport>();
+        exports.HasIndex(e => new { e.OwnerId, e.DraftId, e.CreatedAtUtc });
+        exports.Property(e => e.Settings).HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+            json => JsonSerializer.Deserialize<PublicationSettings>(json, JsonSerializerOptions.Default)!);
+        exports.HasOne<ListingRevision>().WithMany().HasForeignKey(e => new { e.DraftId, e.Version })
+            .OnDelete(DeleteBehavior.Restrict);
         var drafts = modelBuilder.Entity<ListingDraft>();
         drafts.HasIndex(d => new { d.OwnerId, d.UpdatedAtUtc });
         drafts.Property(d => d.Version).IsConcurrencyToken();

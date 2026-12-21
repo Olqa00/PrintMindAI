@@ -525,6 +525,45 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.ToTable("Projects", (string)null);
                 });
 
+            modelBuilder.Entity("PrintMindAI.Domain.Publications.PublicationExport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DraftId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Settings")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DraftId", "Version");
+
+                    b.HasIndex("OwnerId", "DraftId", "CreatedAtUtc");
+
+                    b.ToTable("PublicationExports");
+                });
+
             modelBuilder.Entity("PrintMindAI.Domain.Filaments.StockMovement", b =>
                 {
                     b.HasOne("PrintMindAI.Domain.Jobs.PrintJob", null)
@@ -613,6 +652,15 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("BuildVolume")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PrintMindAI.Domain.Publications.PublicationExport", b =>
+                {
+                    b.HasOne("PrintMindAI.Domain.Listings.ListingRevision", null)
+                        .WithMany()
+                        .HasForeignKey("DraftId", "Version")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
