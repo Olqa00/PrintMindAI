@@ -188,10 +188,16 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("CoverSelectedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("CoverVersionId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LastEditId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Name")
@@ -251,6 +257,13 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.Property<string>("MediaType")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("Recipe")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("Status")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
 
                     b.Property<int>("Width")
                         .HasColumnType("integer");

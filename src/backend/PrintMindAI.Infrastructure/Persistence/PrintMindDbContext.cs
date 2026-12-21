@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
@@ -28,7 +29,12 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
         modelBuilder.Entity<PricingRate>().HasKey(r => new { r.OwnerId, r.Currency, r.PrinterId });
         modelBuilder.ApplyConfiguration(new FilamentSpoolConfiguration());
         modelBuilder.ApplyConfiguration(new ImageAssetConfiguration());
-        modelBuilder.Entity<ImageVersion>().Property(v => v.Id).ValueGeneratedNever();
+        var versions = modelBuilder.Entity<ImageVersion>();
+        versions.Property(v => v.Id).ValueGeneratedNever();
+        versions.Property(v => v.Status).IsConcurrencyToken();
+        versions.Property(v => v.Recipe).HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+            json => JsonSerializer.Deserialize<ImageEditRecipe>(json, JsonSerializerOptions.Default));
         modelBuilder.ApplyConfiguration(new PrinterConfiguration());
         modelBuilder.ApplyConfiguration(new PrintJobConfiguration());
         modelBuilder.ApplyConfiguration(new ProjectConfiguration());
