@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddSingleton<ISimulationFactory, SimulationFactory>();
         services.AddSingleton<IListingGenerator>(new Simulation());
         services.AddSingleton<IPrintDiagnostician>(new Simulation());
+        services.AddScoped<IAiHistory, AiHistory>();
         services.AddScoped<ICurrentUser, LocalCurrentUser>();
         services.AddDbContext<PrintMindDbContext>(options => options.UseNpgsql(connection));
         services.AddScoped<IDashboardReader, DashboardReader>();

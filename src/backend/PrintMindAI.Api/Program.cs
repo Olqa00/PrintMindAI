@@ -7,6 +7,13 @@ using PrintMindAI.Infrastructure;
 using PrintMindAI.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+var ai = builder.Configuration.GetSection("AI");
+if (ai["Mode"] is not (null or "Simulation") || ai.GetValue<bool>("AllowExternalCalls")
+    || ai.GetValue<decimal>("MonthlyBudgetUsd") != 0m)
+{
+    throw new InvalidOperationException("Only local AI simulation with a zero budget is supported.");
+}
+
 builder.Logging.AddDashboardLogging(builder.Configuration);
 builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, 5080));
 builder.Services.AddApplication();
