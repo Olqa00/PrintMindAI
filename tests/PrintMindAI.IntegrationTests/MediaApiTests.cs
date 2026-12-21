@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Api.Contracts.Listings;
 using PrintMindAI.Api.Contracts.Media;
 using PrintMindAI.Api.Contracts.Projects;
+using PrintMindAI.Api.Contracts.Publications;
 using PrintMindAI.Domain.Media;
 using PrintMindAI.Infrastructure.Persistence;
 using SkiaSharp;
@@ -51,6 +52,103 @@ public sealed class MediaApiTests
 
         await postgres.DisposeAsync();
         Directory.Delete(root, true);
+    }
+
+    [TestMethod]
+    public async Task DraftDocumentsAndImagesUseRequestedFormats()
+    {
+        // Arrange
+        var created = await client.PostAsJsonAsync("/api/v1/projects", new ProjectRequest("Cup", "Idea", "MyDesign"));
+        var project = Guid.Parse(created.Headers.Location!.ToString().Split('/').Last());
+        (await Upload(Picture(SKEncodedImageFormat.Png), "cup.png", "image/png", project)).EnsureSuccessStatusCode();
+        var photo = (await List()).Single();
+        var version = photo.Versions.Single(v => v.Kind == "Original");
+        var generated = await client.PostAsJsonAsync("/api/v1/listings",
+            new GenerateListingRequest(project, null, [photo.Id], "en", "", "", "", "", "", "cup"));
+        var draft = (await generated.Content.ReadFromJsonAsync<ListingResponse>())!;
+        var path = "/api/v1/listings/" + draft.DraftId + "/exports";
+        client.DefaultRequestHeaders.Remove("X-PrintMind");
+        client.DefaultRequestHeaders.Add("X-PrintMind", "publication");
+        var request = new PublicationRequest(1, true, [new(photo.Id, version.Id)], "jpeg", 85, 12, "zip");
+
+        // Act
+        foreach (var output in new[] { "txt", "json", "tags", "attribution", "md" })
+        {
+            using var document = await client.PostAsJsonAsync(path, request with { Output = output });
+
+            // Assert
+            document.EnsureSuccessStatusCode();
+            StringAssert.Contains(await document.Content.ReadAsStringAsync(), "DRAFT");
+            StringAssert.Contains(document.Content.Headers.ContentDisposition!.FileName!, "DRAFT");
+        }
+
+        foreach (var (format, extension) in new[] { ("jpeg", "jpg"), ("webp", "webp") })
+        {
+            // Act
+            using var package = await client.PostAsJsonAsync(path, request with { Format = format });
+            package.EnsureSuccessStatusCode();
+            using var archive = new ZipArchive(await package.Content.ReadAsStreamAsync());
+            using var image = SKBitmap.Decode(archive.GetEntry("images/01-cover." + extension)!.Open());
+
+            // Assert
+            Assert.AreEqual(12, image.Height);
+            StringAssert.Contains(package.Content.Headers.ContentDisposition!.FileName!, "DRAFT");
+        }
+    }
+
+    [TestMethod]
+    public async Task PublicationPackagesRespectApprovalOrderAndHistory()
+    {
+        // Arrange
+        var created = await client.PostAsJsonAsync("/api/v1/projects",
+            new ProjectRequest("../Clip", "Idea", "MyDesign", Description: "Model", Author: "Creator", License: "Example"));
+        var project = Guid.Parse(created.Headers.Location!.ToString().Split('/').Last());
+        (await Upload(Picture(SKEncodedImageFormat.Png, 32), "a.png", "image/png", project)).EnsureSuccessStatusCode();
+        (await Upload(Picture(SKEncodedImageFormat.Png, 16), "b.png", "image/png", project)).EnsureSuccessStatusCode();
+        var photos = await List();
+        var selection = photos.OrderBy(p => p.Name).Select(p => new PublicationPhotoRequest(p.Id,
+            p.Versions.Single(v => v.Kind == "Original").Id)).ToArray();
+        var generated = await client.PostAsJsonAsync("/api/v1/listings",
+            new GenerateListingRequest(project, null, selection.Select(p => p.Id).ToArray(),
+                "pl", "PLA", "", "", "", "Notes", "clip"));
+        var draft = (await generated.Content.ReadFromJsonAsync<ListingResponse>())!;
+        var listing = "/api/v1/listings/" + draft.DraftId;
+        var path = listing + "/exports";
+        var request = new PublicationRequest(1, false, selection, "png", 90, 24, "zip");
+
+        // Act
+        client.DefaultRequestHeaders.Remove("X-PrintMind");
+        client.DefaultRequestHeaders.Add("X-PrintMind", "publication");
+        var denied = await client.PostAsJsonAsync(path, request);
+        var working = await client.PostAsJsonAsync(path, request with { Draft = true, Photos = [], Output = "md" });
+        (await client.PostAsJsonAsync(listing + "/Review", new RevisionRequest(1))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync(listing + "/Approve", new RevisionRequest(2))).EnsureSuccessStatusCode();
+        var stale = await client.PostAsJsonAsync(path, request);
+        var result = await client.PostAsJsonAsync(path, request with { Version = 3 });
+        result.EnsureSuccessStatusCode();
+        using var zip = new ZipArchive(await result.Content.ReadAsStreamAsync());
+        var history = (await client.GetFromJsonAsync<PublicationResponse[]>(path))!;
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.Conflict, denied.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Conflict, stale.StatusCode);
+        StringAssert.Contains(await working.Content.ReadAsStringAsync(), "[DRAFT]");
+        Assert.AreEqual(7, zip.Entries.Count);
+        Assert.IsFalse(zip.Entries.Any(e => e.FullName.Contains("..") || e.FullName.StartsWith('/')));
+        using var cover = SKBitmap.Decode(zip.GetEntry("images/01-cover.png")!.Open());
+        using var second = SKBitmap.Decode(zip.GetEntry("images/02-photo.png")!.Open());
+        Assert.AreEqual(24, cover.Width);
+        Assert.AreEqual(16, second.Width);
+        using var reader = new StreamReader(zip.GetEntry("manifest.json")!.Open());
+        var json = await reader.ReadToEndAsync();
+        StringAssert.Contains(json, "APPROVED");
+        StringAssert.Contains(json, selection[0].VersionId.ToString());
+        Assert.IsFalse(json.Contains("ownerId"));
+        using var text = new StreamReader(zip.GetEntry("attribution.txt")!.Open());
+        StringAssert.Contains(await text.ReadToEndAsync(), "Autor: Creator");
+        Assert.AreEqual(2, history.Length);
+        Assert.AreEqual(3, history[0].Selection.Version);
+        Assert.IsTrue(history[1].Selection.Draft);
     }
 
     [TestMethod]

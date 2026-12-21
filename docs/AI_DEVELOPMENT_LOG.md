@@ -157,6 +157,13 @@ Codex added local paste, drop and file selection with preview and a separate upl
 - ESLint, production build and 42 Vitest tests passed. Dependency directive warnings remain. Local listings API and Creator Studio returned HTTP 200. No manual publication review or browser verification on real projects.
 - No live provider, image analysis, translation or publication. Synthetic fixtures validate behavior only. Human judgment is required before accepting any text. Export remains in PM-015.
 
+## PM-015 — Publication review and export
+
+- Codex added local draft and approved downloads, attribution and version checks, gallery ordering, image encoding, individual documents, ZIP and metadata history. Applied 20261221173923_AddPublicationExports locally. No pending EF changes. No external calls, AI generation, new libraries or publishing.
+- Linux Docker Release build with warnings as errors passed. 95 unit tests passed. The first integration run passed 40 tests and failed the new publication case. The test client sent both media and publication header values. After correcting that fixture, both publication tests passed in a targeted run, including the added standalone document and JPEG/WebP case. The other 40 were not rerun after this test-only change.
+- ZIP assertions covered ordered PNG dimensions, safe paths, attribution, manifest and history. Frontend lint and production build passed with existing dependency warnings. Under parallel load one dashboard test timed out. A repeat with the unchanged timeout passed 45 Vitest tests.
+- Local API history and Creator Studio returned HTTP 200. No manual browser review of drag gestures or real publication assets. History records preparation only. Local approval does not establish licensing rights or platform compliance.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

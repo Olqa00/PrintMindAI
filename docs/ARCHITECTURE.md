@@ -123,6 +123,8 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET/POST | /api/v1/images | Owner library or trash, one validated multipart upload per request |
 | GET | /api/v1/images/limits | Effective selection and file limits |
 | GET | /api/v1/images/{id}/versions/{versionId} | Owner-scoped stream, optional download |
+| GET | /api/v1/listings/{id}/exports | Owner-scoped history of prepared downloads |
+| POST | /api/v1/listings/{id}/exports | Prepare ZIP or individual document for current revision with X-PrintMind set to publication |
 | GET | /api/v1/listings or /api/v1/listings/{id} | Latest snapshots or full owner-scoped revision history |
 | POST | /api/v1/listings or /api/v1/listings/{id}/regenerate | Create a simulated MakerWorld snapshot from project facts, selected photo IDs and optional job corrections |
 | PUT | /api/v1/listings/{id} | Append an edited revision using expectedVersion |

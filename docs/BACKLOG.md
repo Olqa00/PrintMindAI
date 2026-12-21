@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 delivered local AI simulations with development diagnostics. PM-014 delivered bilingual simulated MakerWorld drafts. PM-015 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 delivered local AI simulations with development diagnostics. PM-014 delivered bilingual simulated MakerWorld drafts. PM-015 delivered local publication review and downloads. PM-016 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -99,7 +99,7 @@ See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux 
 - Generate an editable English or Polish MakerWorld draft from known project facts and authorized photo; mark unknown features/settings.
 - Acceptance: output validated, known attributes preserved, unknowns not invented; persistence/revision and user review work; test both evidence-rich and missing-context cases.
 
-### PM-015 — Publication export
+### PM-015 — Publication export (completed locally)
 - Approve draft, image selection and export to Markdown/ZIP with safe names, includes attribution where applicable.
 - Acceptance: unapproved items cannot be labeled publication-ready; export opens locally and contains intended assets; unsafe paths prevented. No publish API.
 
