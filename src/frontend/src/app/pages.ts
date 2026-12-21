@@ -8,6 +8,6 @@ export const pages = [
   { path: '/printers', title: 'Printers', icon: Printer, description: 'Save printer models, build volumes and power settings.' },
   { path: '/cost-calculator', title: 'Cost calculator', icon: Calculator, description: 'Estimate material, energy and production costs.' },
   { path: '/creator-studio', title: 'Creator Studio', icon: Sparkles, description: 'Prepare photos and review listing drafts before export.' },
-  { path: '/print-doctor', title: 'Print Doctor', icon: ScanLine, description: 'Explore possible causes of defects in a print photo.' },
+  { path: '/print-doctor', title: 'Print Doctor', icon: ScanLine, description: 'Check reported symptoms and track print trials locally.' },
   { path: '/settings', title: 'Settings', icon: Settings, description: '' },
 ]
