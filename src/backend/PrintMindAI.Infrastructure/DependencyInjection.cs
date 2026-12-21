@@ -35,6 +35,7 @@ public static class DependencyInjection
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string? connection)
     {
+        services.AddSingleton<ISimulationFactory, SimulationFactory>();
         services.AddSingleton<IListingGenerator>(new Simulation());
         services.AddSingleton<IPrintDiagnostician>(new Simulation());
         services.AddScoped<ICurrentUser, LocalCurrentUser>();
