@@ -126,7 +126,10 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | POST | /api/v1/images/{id}/assign or /cover | Link project and optional job, or select cover |
 | POST | /api/v1/images/{id}/trash or /restore | Reversible removal |
 | DELETE | /api/v1/images/{id}?confirmed=true | Purge a trashed image and its versions |
-| POST | /api/v1/projects/{id}/image-edits | Perform/queue edit |
+| POST | /api/v1/images/{id}/edits | Render a pending PNG and persist its recipe per [ADR 014](decisions/014-editor.md) |
+| POST | /api/v1/images/{id}/versions/{versionId}/approve or /reject | Review a pending edit once |
+| POST | /api/v1/images/{id}/cover?versionId={versionId} | Select approved render for project cover |
+| POST | /api/v1/images/export | Encode approved edits for single or ZIP download |
 | POST | /api/v1/projects/{id}/listing-drafts | Generate/queue draft |
 | PATCH | /api/v1/listing-drafts/{id} | Edit / review |
 | POST | /api/v1/projects/{id}/exports | Export approved package |

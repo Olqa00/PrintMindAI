@@ -131,6 +131,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - npm run lint and npm run build passed with existing use client warnings. A Dashboard test exceeded five seconds during restart. All 29 tests passed with two workers and again with default npm test. Verified the loopback Vite route, readiness, library and limits via HTTP, writable host bind mount and matching API assembly checksum. No manual browser upload to the owner's library. No remote CI, independent review or paid AI calls claimed.
 - Storage is local and requires coordinated backups. Trash has no automatic expiry. PM-012 awaits approval.
 
+## PM-012 — Local image editor
+
+- Codex implemented versioned edits, Canvas previews, SkiaSharp rendering, review, cover selection and export. Applied AddImageEdits to local PostgreSQL. No external image processing, model calls or MakerWorld retrieval.
+- Linux Docker Release build with warnings as errors, whitespace and brace checks passed. MSTest passed 85 unit and 34 integration tests. Two logging tests initially failed because the disposable test environment omitted appsettings.json. Restoring that file and running the entire integration suite resolved both failures.
+- Frontend lint and production build succeeded with dependency build warnings. Vitest passed 32 tests. Local readiness and gallery endpoints responded successfully.
+- Synthetic images verify pixel operations and export. The local gallery was empty. Visual review on real prints remains pending. Each saved render consumes additional disk space. Background removal is deferred.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title
