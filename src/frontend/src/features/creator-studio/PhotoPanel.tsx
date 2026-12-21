@@ -6,13 +6,13 @@ import { Assignments } from './Assignments'
 import { Versions } from './Versions'
 import { change, url, type Library, type Links, type Photo, type Recipe } from './mediaApi'
 
-export function PhotoPanel({ photo, data, close, saved }: {
-  photo: Photo, data: Library, close: () => void, saved: (message: string) => void
+export function PhotoPanel({ editOriginal, photo, data, close, saved }: {
+  editOriginal?: boolean, photo: Photo, data: Library, close: () => void, saved: (message: string) => void
 }) {
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [editing, setEditing] = useState<Recipe | 'original'>()
+  const [editing, setEditing] = useState<Recipe | 'original' | undefined>(editOriginal ? 'original' : undefined)
   const [error, setError] = useState('')
   const [links, setLinks] = useState<Links>({ projectId: photo.projectId, jobId: photo.jobId })
   const [original, setOriginal] = useState(false)

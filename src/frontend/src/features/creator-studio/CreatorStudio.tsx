@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ImageIcon, Trash2 } from 'lucide-react'
+import { Listings } from '../listings/ListingWorkspace'
 import { PageHeader } from '../../components/shared/States'
 import { Button, Card } from '../../components/ui'
 import { library, url, type Library, type Photo } from './mediaApi'
@@ -17,6 +18,7 @@ export function CreatorStudio() {
   const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Photo>()
+  const [tab, setTab] = useState('Photo Library')
   const [trash, setTrash] = useState(false)
   const [version, setVersion] = useState(0)
 
@@ -40,17 +42,31 @@ export function CreatorStudio() {
     photo.name.toLowerCase().includes(query.trim().toLowerCase())) ?? []
   const approved = photos.flatMap(photo => photo.versions.filter(v => v.status === 'Approved').map(version => ({ photo, version })))
   return <fieldset disabled={busy} className="studio inventory">
-    <PageHeader title="Creator Studio" subtitle="Your local photo library · original files stay untouched." />
+    <PageHeader title="Creator Studio" subtitle="Local photos and publication drafts · originals stay untouched." />
     <div className="flex flex-wrap gap-2">
+      {['Photo Library', 'Photo Editor', 'Listing Generator', 'Drafts'].map(name =>
+        <Button key={name} aria-pressed={tab === name} onClick={() => {
+          if (tab !== name) {
+            setTab(name)
+            setTrash(false)
+            setFilter('')
+            setQuery('')
+            refresh()
+          }
+        }}>{name}</Button>)}
+    </div>
+    {tab === 'Photo Library' && <div className="flex flex-wrap gap-2">
       <Button aria-pressed={!trash} onClick={() => { setTrash(false); refresh() }}><ImageIcon size={17} />Library</Button>
       <Button aria-pressed={trash} onClick={() => { setTrash(true); refresh() }}><Trash2 size={17} />Trash</Button>
-    </div>
+    </div>}
     {notice && <p role="status">{notice}</p>}
     {failures.map((error, i) => <p role="alert" key={i}>{error}</p>)}
     {failed ? <Card className="placeholder"><p role="alert">Could not load photos.</p>
       <Button onClick={() => refresh()}>Retry</Button></Card>
-      : !data ? <p role="status">Loading photos…</p> : <>
-        {!trash && <Uploader data={data} busy={busy} setBusy={setBusy} done={(message, errors) => {
+      : !data ? <p role="status">Loading photos…</p> : tab === 'Listing Generator' || tab === 'Drafts'
+        ? <Listings key={tab} drafts={tab === 'Drafts'} data={data}/> : <>
+        {tab === 'Photo Editor' && <p>Select a photo to edit its original.</p>}
+        {tab === 'Photo Library' && !trash && <Uploader data={data} busy={busy} setBusy={setBusy} done={(message, errors) => {
           setFilter('')
           setQuery('')
           refresh(message, errors)
@@ -78,7 +94,7 @@ export function CreatorStudio() {
                 {photo.isCover && ' · ★ Cover'}{photo.purging && ' · Deletion pending'}</small>
             </button>)}
           </div>}
-        {selected && <PhotoPanel photo={selected} data={data} close={() => setSelected(undefined)} saved={refresh} />}
+        {selected && <PhotoPanel editOriginal={tab === 'Photo Editor' && !selected.purging} photo={selected} data={data} close={() => setSelected(undefined)} saved={refresh} />}
       </>}
   </fieldset>
 }
