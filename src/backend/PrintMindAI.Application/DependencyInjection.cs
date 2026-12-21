@@ -47,10 +47,12 @@ using PrintMindAI.Application.Projects.Commands.CreateProject;
 using PrintMindAI.Application.Projects.Commands.UpdateProject;
 using PrintMindAI.Application.Projects.Queries.GetProjectById;
 using PrintMindAI.Application.Projects.Queries.GetProjects;
+using PrintMindAI.Application.Publications;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
 using PrintMindAI.Domain.Listings;
 using PrintMindAI.Domain.Pricing;
+using PrintMindAI.Domain.Publications;
 
 namespace PrintMindAI.Application;
 
@@ -58,6 +60,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<ICommandHandler<ExportPublicationCommand, ImageContent>, ExportPublicationHandler>();
+        services.AddScoped<IQueryHandler<GetPublicationHistoryQuery, PublicationExport[]>, GetPublicationHistoryHandler>();
         services.AddScoped<ICommandHandler<ListingCommand, ListingRevision?>, ListingCommandHandler>();
         services.AddScoped<IQueryHandler<GetListingsQuery, IReadOnlyList<ListingRevision>>, GetListingsHandler>();
         services.AddScoped<SimulationRunner>();
