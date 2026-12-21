@@ -25,6 +25,7 @@ public static class DependencyInjection
     {
         services.AddSingleton(limits);
         services.AddSingleton<IImageStorage>(_ => new LocalImageStorage(root));
+        services.AddSingleton<IImageEditor, SkiaImageEditor>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
         services.AddScoped<IImageRepository, ImageRepository>();
         return services;
