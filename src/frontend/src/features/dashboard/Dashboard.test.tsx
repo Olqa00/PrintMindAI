@@ -29,7 +29,7 @@ it('recovers from errors and requests the selected currency and period', async (
   fireEvent.change(screen.getByLabelText('Currency'), { target: { value: 'EUR' } })
 
   // Assert
-  await screen.findByText(/No AI operations/)
+  await screen.findByText(/External AI calls are disabled/)
   expect(fetcher.mock.calls.at(-1)?.[0]).toBe('/api/v1/dashboard?period=all&currency=EUR')
   expect(screen.getAllByText('—')).toHaveLength(2)
 })

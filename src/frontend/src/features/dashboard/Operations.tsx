@@ -26,7 +26,8 @@ export function Operations({ data }: { data: Overview }) {
     <List title="Recent jobs" items={data.recent} path="/print-jobs" empty="No jobs in this period." dates />
     <List title="Recent projects" items={data.catalog.projects} path="/projects" empty="No active projects." dates />
     <List title="Active printers" items={data.catalog.printers} path="/printers" empty="Add a printer to get started." />
-    <Card><h2>Recent AI activity</h2><p>No AI operations yet. AI tools are planned.</p></Card>
+    <Card><h2>Recent AI activity</h2><p>External AI calls are disabled.</p>
+      {import.meta.env.DEV && <a className="underline" href="/ai-diagnostics">View simulated activity</a>}</Card>
   </section>
 }
 
