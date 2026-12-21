@@ -37,8 +37,6 @@ internal sealed class Simulation(AiScenario scenario = AiScenario.Success) : ILi
             AiScenario.InvalidSchema => "{}",
             _ => JsonSerializer.Serialize(fixture)
         };
-        return json == JsonSerializer.Serialize(fixture)
-            ? new(AiStatus.Succeeded, fixture)
-            : new(AiStatus.InvalidResponse, null);
+        return SimulationResponse.Read(json, fixture);
     }
 }
