@@ -6,12 +6,27 @@ export interface Version {
   createdAtUtc: string
   height: number
   id: string
-  kind: 'Original' | 'Thumbnail'
+  kind: 'Original' | 'Thumbnail' | 'Edited'
+  recipe?: Recipe | null
+  status?: 'Approved' | 'Pending' | 'Rejected' | null
   mediaType: string
   width: number
 }
 
+export type Adjustment = { brightness: number, contrast: number, saturation: number, temperature: number }
+export type Crop = { x: number, y: number, width: number, height: number }
+export type Recipe = {
+  adjustment: Adjustment
+  crop: Crop
+  flipX: boolean
+  flipY: boolean
+  rotation: number
+  width: number
+  height: number
+}
+
 export interface Photo {
+  coverVersionId?: string | null
   createdAtUtc: string
   id: string
   isCover: boolean
@@ -25,6 +40,10 @@ export interface Photo {
 
 export type Limits = { maxBytes: number, maxFiles: number, maxPixels: number }
 export type Links = { projectId: string | null, jobId: string | null }
+
+export function versionUrl(photo: Photo, versionId: string) {
+  return '/api/v1/images/' + photo.id + '/versions/' + versionId
+}
 
 export function url(photo: Photo, kind: Version['kind']) {
   return '/api/v1/images/' + photo.id + '/versions/' + photo.versions.find(v => v.kind === kind)!.id
