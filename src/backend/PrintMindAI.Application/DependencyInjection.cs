@@ -17,6 +17,7 @@ using PrintMindAI.Application.Jobs.Commands.PlanJob;
 using PrintMindAI.Application.Jobs.Commands.StartJob;
 using PrintMindAI.Application.Jobs.Queries.GetJobs;
 using PrintMindAI.Application.Jobs.Queries.GetMovements;
+using PrintMindAI.Application.Listings;
 using PrintMindAI.Application.Media;
 using PrintMindAI.Application.Media.Commands.AssignImage;
 using PrintMindAI.Application.Media.Commands.CreateEditedVersion;
@@ -48,6 +49,7 @@ using PrintMindAI.Application.Projects.Queries.GetProjectById;
 using PrintMindAI.Application.Projects.Queries.GetProjects;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
+using PrintMindAI.Domain.Listings;
 using PrintMindAI.Domain.Pricing;
 
 namespace PrintMindAI.Application;
@@ -56,6 +58,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<ICommandHandler<ListingCommand, ListingRevision?>, ListingCommandHandler>();
+        services.AddScoped<IQueryHandler<GetListingsQuery, IReadOnlyList<ListingRevision>>, GetListingsHandler>();
         services.AddScoped<SimulationRunner>();
         services.AddScoped<ICommandHandler<RunSimulation, AiOperation>, RunSimulationHandler>();
         services.AddScoped<IQueryHandler<RecentOperations, IReadOnlyList<AiOperation>>, RecentOperationsHandler>();
