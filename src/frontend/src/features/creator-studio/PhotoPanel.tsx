@@ -3,7 +3,8 @@ import { X } from 'lucide-react'
 import { Button } from '../../components/ui'
 import { Editor } from './Editor'
 import { Assignments } from './Assignments'
-import { change, url, type Library, type Links, type Photo } from './mediaApi'
+import { Versions } from './Versions'
+import { change, url, type Library, type Links, type Photo, type Recipe } from './mediaApi'
 
 export function PhotoPanel({ photo, data, close, saved }: {
   photo: Photo, data: Library, close: () => void, saved: (message: string) => void
@@ -11,7 +12,7 @@ export function PhotoPanel({ photo, data, close, saved }: {
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState<Recipe | 'original'>()
   const [error, setError] = useState('')
   const [links, setLinks] = useState<Links>({ projectId: photo.projectId, jobId: photo.jobId })
   const [original, setOriginal] = useState(false)
@@ -43,7 +44,7 @@ export function PhotoPanel({ photo, data, close, saved }: {
       <div className="flex items-center justify-between gap-3">
         <h2 id="photo-title">{photo.name}</h2><Button aria-label="Close preview" onClick={close}><X size={20} /></Button>
       </div>
-      {editing ? <Editor photo={photo} close={() => setEditing(false)} saved={saved} /> : <>
+      {editing ? <Editor photo={photo} start={editing === 'original' ? undefined : editing} close={() => setEditing(undefined)} saved={saved} /> : <>
       {!photo.purging && <>
         {unavailable ? <p role="alert">Preview unavailable. Check your local storage.</p> :
           <img alt={photo.name} src={url(photo, original ? 'Original' : 'Thumbnail')} onError={() => setUnavailable(true)} />}
@@ -55,16 +56,17 @@ export function PhotoPanel({ photo, data, close, saved }: {
         </div>
         <p>Originals may include private EXIF and location data.</p>
         <h3>Versions</h3>
-        {photo.versions.map(v => <p key={v.id}><strong>{v.kind}</strong> · {v.mediaType} · {v.width} × {v.height} px ·
+        {photo.versions.filter(v => v.kind !== 'Edited').map(v => <p key={v.id}><strong>{v.kind}</strong> · {v.mediaType} · {v.width} × {v.height} px ·
           {' '}{(v.bytes / 1024).toFixed(1)} KiB · {new Date(v.createdAtUtc).toLocaleString()}</p>)}
+        <Versions photo={photo} edit={setEditing} run={run} />
       </>}
       {!trash && <>
-        <Button className="save" onClick={() => setEditing(true)}>Edit original</Button>
+        <Button className="save" onClick={() => setEditing('original')}>Edit original</Button>
         <Assignments data={data} links={links} update={setLinks} />
         <div className="flex flex-wrap gap-2">
           <Button className="save" onClick={() => run('/assign', 'Assignment saved.', links)}>Save assignment</Button>
-          {photo.projectId && !photo.isCover && photo.projectId === links.projectId &&
-            <Button onClick={() => run('/cover', 'Project cover updated.')}>Set as cover</Button>}
+          {photo.projectId && (!photo.isCover || photo.coverVersionId) && photo.projectId === links.projectId &&
+            <Button onClick={() => run('/cover', 'Project cover updated.')}>Use original as cover</Button>}
           {photo.isCover && <strong>★ Project cover</strong>}
         </div>
       </>}

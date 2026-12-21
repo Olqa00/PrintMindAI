@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Box, FolderOpen, Plus } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
 import { PageHeader } from '../../components/shared/States'
-import { url, type Photo } from '../creator-studio/mediaApi'
+import { url, versionUrl, type Photo } from '../creator-studio/mediaApi'
 import { request } from '../jobs/jobsApi'
 import { options } from './ProjectForm'
 import { ProjectPanel, type Panel } from './ProjectPanel'
@@ -71,7 +71,7 @@ export function ProjectsPage({ create = false }: { create?: boolean }) {
           const cover = covers.find(p => p.projectId === project.id)
           return <Card key={project.id} className="project-card">
             <div className="model-preview">{cover
-              ? <img loading="lazy" className="project-cover" src={url(cover, 'Thumbnail')} alt={d.title} />
+              ? <img loading="lazy" className="project-cover" src={cover.coverVersionId ? versionUrl(cover, cover.coverVersionId) : url(cover, 'Thumbnail')} alt={d.title} />
               : <Box size={48} strokeWidth={1.3}/>}
               <span>{d.status === 'Archived' ? d.status : statuses[d.status]}</span></div>
             <small>{designs[d.design]}{d.source && ' · ' + sources[d.source]}</small>

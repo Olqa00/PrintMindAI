@@ -3,6 +3,7 @@ import { ImageIcon, Trash2 } from 'lucide-react'
 import { PageHeader } from '../../components/shared/States'
 import { Button, Card } from '../../components/ui'
 import { library, url, type Library, type Photo } from './mediaApi'
+import { ExportPanel } from './ExportPanel'
 import { PhotoPanel } from './PhotoPanel'
 import { Uploader } from './Uploader'
 import './studio.css'
@@ -37,6 +38,7 @@ export function CreatorStudio() {
 
   const photos = data?.images.filter(photo => (!filter || (photo.projectId ?? 'none') === filter) &&
     photo.name.toLowerCase().includes(query.trim().toLowerCase())) ?? []
+  const approved = photos.flatMap(photo => photo.versions.filter(v => v.status === 'Approved').map(version => ({ photo, version })))
   return <fieldset disabled={busy} className="studio inventory">
     <PageHeader title="Creator Studio" subtitle="Your local photo library · original files stay untouched." />
     <div className="flex flex-wrap gap-2">
@@ -62,6 +64,10 @@ export function CreatorStudio() {
             <label>Search photos<input type="search" placeholder="File name" value={query} onChange={e => setQuery(e.target.value)} /></label>
           </div>
         </div>
+        {!trash && approved.length > 0 && <details className="card p-5">
+          <summary>Export approved versions as ZIP · {approved.length}</summary>
+          <ExportPanel entries={approved} batch />
+        </details>}
         {!photos.length ? <Card className="placeholder"><ImageIcon size={36} />
           <h2>{data.images.length ? 'No matching photos' : trash ? 'Trash is empty' : 'No photos yet'}</h2></Card>
           : <div className="photo-grid">

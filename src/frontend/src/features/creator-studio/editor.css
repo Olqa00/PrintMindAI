@@ -25,3 +25,8 @@
 .compare-stage i { position: absolute; top: 0; bottom: 0; width: 2px; background: white; z-index: 2; }
 .comparison label { display: flex; align-items: center; gap: 10px; }
 .comparison input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); }
+
+.export-list { display: grid; gap: 8px; max-height: 280px; overflow: auto; margin: 14px 0; }
+.studio summary { color: var(--primary); cursor: pointer; }
+.studio .editor-preview { max-height: 84dvh; overflow-y: auto; }
+@media (max-width:780px) { .studio .editor-preview { max-height: none; } }
