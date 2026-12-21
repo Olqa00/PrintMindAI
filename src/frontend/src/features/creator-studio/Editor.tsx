@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui'
 import { centered, draw, initial, neutral } from './canvas'
 import { url, type Adjustment, type Crop, type Photo, type Recipe } from './mediaApi'
+import { Compare } from './Compare'
 import { Presets } from './Presets'
 import './editor.css'
 
@@ -28,7 +29,8 @@ function Workspace({ image, photo, start, close, saved }: {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [recipe, setRecipe] = useState(start)
+  const [history, setHistory] = useState({ items: [start], index: 0 })
+  const recipe = history.items[history.index]
   const { adjustment, crop, height, rotation, width } = recipe
   const w = image.naturalWidth
   const h = image.naturalHeight
@@ -45,7 +47,8 @@ function Workspace({ image, photo, start, close, saved }: {
   }, [image, recipe, valid])
 
   function update(patch: Partial<Recipe>) {
-    setRecipe({ ...recipe, ...patch })
+    const items = [...history.items.slice(0, history.index + 1), { ...recipe, ...patch }].slice(-150)
+    setHistory({ items, index: items.length - 1 })
   }
 
   function applyCrop(next: Crop) {
@@ -73,9 +76,12 @@ function Workspace({ image, photo, start, close, saved }: {
     <div className="editor-preview">
       <div className="flex flex-wrap gap-2">
         <Button onClick={close}>Back</Button>
+        <Button disabled={!history.index} onClick={() => setHistory({ ...history, index: history.index - 1 })}>Undo</Button>
+        <Button disabled={history.index === history.items.length - 1}
+          onClick={() => setHistory({ ...history, index: history.index + 1 })}>Redo</Button>
         <Button onClick={() => update(initial(w, h))}>Reset all</Button>
       </div>
-      <canvas ref={canvas} hidden={!valid} aria-label="Local edit preview" />
+      <Compare before={image.src}><canvas ref={canvas} hidden={!valid} aria-label="Local edit preview" /></Compare>
       {!valid && <p role="alert">Keep the crop inside the original and the output within its pixel count.</p>}
       <p>Original {w} × {h} · Output {width} × {height} px</p>
       <p>Canvas preview · Review the saved PNG before approval.</p>

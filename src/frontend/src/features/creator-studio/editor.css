@@ -11,3 +11,17 @@
   .studio .photo-panel .editor { grid-template-columns: minmax(0,1fr); }
   .editor-preview { position: static; }
 }
+
+.comparison { min-width: 0; display: grid; gap: 8px; }
+.compare-scroll { overflow: auto; max-height: 51vh; min-width: 0; background: var(--background); }
+.compare-stage { display: grid; position: relative; }
+.compare-stage.side { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; }
+.compare-stage > div { position: relative; display: grid; place-items: center; min-width: 0; }
+.compare-stage:not(.side) .compare-before { position: absolute; inset: 0; z-index: 1; background: var(--background); }
+.photo-panel .compare-stage :is(canvas,img) { width: 100%; height: auto; max-height: none; object-fit: contain; }
+.photo-panel .compare-stage:not(.side) .compare-before img { position: absolute; inset: 0; height: 100%; }
+.compare-stage span { position: absolute; top: 6px; right: 6px; background: #101623cf; color: white; font-size: 12px; padding: 3px 6px; border-radius: 6px; }
+.compare-stage .compare-before span { left: 6px; right: auto; }
+.compare-stage i { position: absolute; top: 0; bottom: 0; width: 2px; background: white; z-index: 2; }
+.comparison label { display: flex; align-items: center; gap: 10px; }
+.comparison input[type=range] { flex: 1; min-width: 0; accent-color: var(--primary); }
