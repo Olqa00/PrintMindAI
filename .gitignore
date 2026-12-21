@@ -22,3 +22,5 @@ uploads/
 data/
 *.db
 *.tsbuildinfo
+evaluation-results/
+evaluation-private/
