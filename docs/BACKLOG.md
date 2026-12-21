@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux 
 - Aggregate actual data: recent projects/jobs, low stock, cost summaries, recent AI operations.
 - Acceptance: dashboard values checked against seed inputs, empty/error states, mock fixtures labeled.
 
-### PM-011 — File pipeline
+### PM-011 — File pipeline (completed locally)
 - Validate file signatures, content, size/dimensions; immutable original, authorized reads, version records, delete policy.
 - Acceptance: reject unsafe/corrupt formats, oversized files; verify ownership, preview original, no raw path exposure.
 

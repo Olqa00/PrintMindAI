@@ -124,6 +124,13 @@ Purpose: factual record of how AI assisted development, what the developer indep
 - Corrected optional editor state after TypeScript diagnostics. npm run lint, npm run build and npm test (27 passed) succeeded. Vite reported dependency use client warnings. Browser checks covered local empty activity, all time, EUR, light and dark themes, 375px layout and opening a new job without saving. Populated activity tested with test fixtures, no visual check of populated charts on the owner's empty job history.
 - No paid calls, fabricated AI events, remote CI run or independent human review claimed. PM-011 awaits approval.
 
+## PM-011 — Local Creator Studio
+
+- Implemented local image storage, project and job assignment, automatic and manual covers, trash, restore, purge and immutable originals with separate PNG thumbnails. Installed SkiaSharp 4.159.0 and Linux native assets. Applied 20261220201218_AddMediaLibrary and verified PostgreSQL migration history after restart.
+- Linux SDK Release build with warnings as errors and dotnet format checks passed. MSTest passed 81 unit and 31 integration tests after restarting Docker. Media tests used isolated temporary directories and PostgreSQL. Tested JPEG, PNG, WebP, byte preservation, corrupt input, limits, cover replacement, owner restrictions and purge confirmation.
+- npm run lint and npm run build passed with existing use client warnings. A Dashboard test exceeded five seconds during restart. All 29 tests passed with two workers and again with default npm test. Verified the loopback Vite route, readiness, library and limits via HTTP, writable host bind mount and matching API assembly checksum. No manual browser upload to the owner's library. No remote CI, independent review or paid AI calls claimed.
+- Storage is local and requires coordinated backups. Trash has no automatic expiry. PM-012 awaits approval.
+
 ## Entry template (copy for each meaningful task)
 
 ### YYYY-MM-DD — PM-XXX: task title

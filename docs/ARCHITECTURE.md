@@ -120,8 +120,12 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET/POST | /api/v1/cost-estimates | List snapshots or calculate and save a new one |
 | POST | /api/v1/cost-estimates/preview | Calculate without saving |
 | GET/PUT | /api/v1/cost-estimates/settings | Read or update currency and printer defaults |
-| POST | /api/v1/projects/{id}/assets | Validated upload |
-| GET | /api/v1/assets/{id} | Authorized metadata/content access |
+| GET/POST | /api/v1/images | Owner library or trash, one validated multipart upload per request |
+| GET | /api/v1/images/limits | Effective selection and file limits |
+| GET | /api/v1/images/{id}/versions/{versionId} | Owner-scoped stream, optional download |
+| POST | /api/v1/images/{id}/assign or /cover | Link project and optional job, or select cover |
+| POST | /api/v1/images/{id}/trash or /restore | Reversible removal |
+| DELETE | /api/v1/images/{id}?confirmed=true | Purge a trashed image and its versions |
 | POST | /api/v1/projects/{id}/image-edits | Perform/queue edit |
 | POST | /api/v1/projects/{id}/listing-drafts | Generate/queue draft |
 | PATCH | /api/v1/listing-drafts/{id} | Edit / review |
