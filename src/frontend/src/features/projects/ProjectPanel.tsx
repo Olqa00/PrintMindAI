@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, X } from 'lucide-react'
 import { Button } from '../../components/ui'
+import { upload } from '../creator-studio/mediaApi'
 import { ProjectForm } from './ProjectForm'
 import { request, designs, sources, statuses, type Project, type Details } from './projectsApi'
 
@@ -38,29 +39,46 @@ export function ProjectPanel({ panel, close, saved }: { panel: Panel, close: () 
     return () => dialog.close()
   }, [])
   const { action, project } = panel
-  async function submit(data?: Details) {
+  const [savedId, setSavedId] = useState<string>()
+  async function submit(data?: Details, photo?: File) {
     setBusy(true)
     setError('')
     try {
       if (action === 'archive') await request('/' + project.id + '/archive', 'POST')
-      else if (project) await request('/' + project.id, 'PUT', data)
-      else await request('', 'POST', data)
+      else {
+        let id = project?.id ?? savedId
+        if (id) await request('/' + id, 'PUT', data)
+        else {
+          const created: Project = await (await request('', 'POST', data)).json()
+          id = created.id
+          setSavedId(id)
+        }
+        if (photo) {
+          try {
+            await upload(photo, { projectId: id, jobId: null })
+          } catch {
+            setSavedId(id)
+            throw new Error('Project saved. Photo upload unconfirmed. Check Creator Studio before retrying.')
+          }
+        }
+      }
       saved()
     } catch (e) {
       setError(e instanceof Error && e.name === 'Error' ? e.message : 'Check the catalog before retrying.')
       setBusy(false)
     }
   }
+  const dismiss = savedId ? saved : close
   const titles = { add: 'Add project', edit: 'Edit project', details: project?.details.title, archive: 'Archive project?' }
-  return <dialog ref={ref} aria-labelledby="project-title" onCancel={e => { e.preventDefault(); if (!busy) close() }}>
+  return <dialog ref={ref} aria-labelledby="project-title" onCancel={e => { e.preventDefault(); if (!busy) dismiss() }}>
     <div className="flex items-center justify-between mb-4">
-      <h2 id="project-title">{titles[action]}</h2><Button disabled={busy} onClick={close} aria-label="Close"><X size={18}/></Button>
+      <h2 id="project-title">{titles[action]}</h2><Button disabled={busy} onClick={dismiss} aria-label="Close"><X size={18}/></Button>
     </div>
     {action === 'details' ? <Facts details={project.details}/> : action === 'archive' ? <>
       <p>Move “{project.details.title}” to the archive? Archived projects are read-only.</p>
       <div className="project-actions"><Button disabled={busy} onClick={close}>Cancel</Button>
         <Button className="save" disabled={busy} onClick={() => submit()}>Archive project</Button></div>
-    </> : <ProjectForm initial={project?.details} save={submit} close={close} busy={busy}/>}
+    </> : <ProjectForm initial={project?.details} save={submit} close={dismiss} busy={busy}/>}
     {error && <p role="alert">{error}</p>}
   </dialog>
 }

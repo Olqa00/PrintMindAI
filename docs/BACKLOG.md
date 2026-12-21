@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-013 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 is approved. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ PM-001 and PM-002 are complete with the PM-002 verification limitation recorded 
 | PM-010 | MVP | Dashboard | 005–009 | FR-11 |
 | PM-011 | MVP | Secure photo upload and asset versions | 003/007 | FR-06 |
 | PM-012 | MVP | Original-preserving image enhancement | 011 | FR-07 |
+| PM-012A | MVP | Paste or drop a project photo | 011 | FR-06 |
 | PM-013 | MVP | AI capability ports and deterministic fakes | 003 | NFR-02/03/04 |
 | PM-014 | MVP | Listing drafts | 011/013 | FR-08 |
 | PM-015 | MVP | Review and publication export | 012/014 | FR-09 |

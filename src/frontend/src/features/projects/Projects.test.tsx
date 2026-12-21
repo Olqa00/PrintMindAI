@@ -99,3 +99,34 @@ it('shows only safe external links and isolates the new tab', async () => {
   expect(screen.getByRole('link').getAttribute('rel')).toBe('noopener noreferrer')
   expect(screen.getByText('clip.stl')).toBeTruthy()
 })
+
+it.each(['paste', 'drop'])('stages a local photo via %s until save', action => {
+  // Arrange
+  const save = vi.fn()
+  const file = new File(['photo'], 'print.png', { type: 'image/png' })
+  vi.stubGlobal('URL', { createObjectURL: () => 'blob:preview', revokeObjectURL: vi.fn() })
+  render(<ProjectForm busy={false} close={vi.fn()} save={save}/>)
+  fill('Title', 'Clip')
+  const field = screen.getByLabelText('Title')
+
+  // Act
+  if (action === 'paste') fireEvent.paste(field, { clipboardData: { files: [file] } })
+  else fireEvent.drop(field, { dataTransfer: { files: [file] } })
+
+  // Assert
+  expect(save).not.toHaveBeenCalled()
+  expect(screen.getByAltText('Selected project photo')).toBeTruthy()
+  fireEvent.click(screen.getByText('Save project'))
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({ title: 'Clip' }), file)
+})
+
+it('rejects dropped documents', () => {
+  // Arrange
+  render(<ProjectForm busy={false} close={vi.fn()} save={vi.fn()}/>)
+
+  // Act
+  fireEvent.drop(screen.getByLabelText('Title'), { dataTransfer: { files: [new File(['x'], 'x.html')] } })
+
+  // Assert
+  expect(screen.getByRole('alert').textContent).toContain('Choose one')
+})
