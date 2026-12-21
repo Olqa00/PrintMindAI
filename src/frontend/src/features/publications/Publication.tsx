@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Button, Card } from '../../components/ui'
 import { versionUrl, type Library } from '../creator-studio/mediaApi'
 import { fields, labels, listings, type Revision } from '../listings/listings'
+import { PhotoOrder } from './PhotoOrder'
+import { PackagePanel } from './PackagePanel'
 import { checks, type Choice } from './publicationApi'
 
 export function Publication({ data }: { data: Library }) {
@@ -39,10 +41,10 @@ export function Publication({ data }: { data: Library }) {
 function Review({ row, data }: { row: Revision, data: Library }) {
   const available = row.photoIds.flatMap(id => data.images.filter(p =>
     p.id === id && p.projectId === row.projectId && !p.purging && !p.trashedAtUtc))
-  const photos: Choice[] = available.flatMap(photo => {
+  const [photos, setPhotos] = useState<Choice[]>(() => available.flatMap(photo => {
     const original = photo.versions.find(v => v.kind === 'Original')
     return original ? [{ id: photo.id, versionId: original.id }] : []
-  })
+  }))
   const { blocks, warnings } = checks(row, data, photos)
   const language = row.language === 'pl' ? 1 : 0
   return <div className="grid gap-5 lg:grid-cols-2 items-start">
@@ -74,6 +76,8 @@ function Review({ row, data }: { row: Revision, data: Library }) {
         {row.photoIds.length !== available.length && <p>Unavailable photos have been excluded.</p>}
         <small>Verify rights and platform requirements yourself. Downloads stay local.</small>
       </Card>
+      <PhotoOrder available={available} photos={photos} change={setPhotos}/>
+      <PackagePanel row={row} photos={photos} ready={!blocks.length} active={data.projects.some(p => p.id === row.projectId)}/>
     </div>
   </div>
 }
