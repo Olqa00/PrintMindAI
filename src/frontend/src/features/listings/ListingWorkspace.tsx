@@ -5,7 +5,9 @@ import { DraftEditor } from './DraftEditor'
 import { Generator } from './Generator'
 import { listings, type Revision } from './listings'
 
-export function Listings({ data, drafts }: { data: Library, drafts: boolean }) {
+export function Listings({ data, drafts, dirty, onDirty }: {
+  data: Library, drafts: boolean, dirty: boolean, onDirty: (value: boolean) => void
+}) {
   const [selected, setSelected] = useState<Revision>()
   const [rows, setRows] = useState<Revision[]>()
   const [failed, setFailed] = useState(false)
@@ -45,9 +47,11 @@ export function Listings({ data, drafts }: { data: Library, drafts: boolean }) {
         return photo ? <img key={id} src={url(photo, 'Thumbnail')} alt={photo.name} className="w-full max-h-60 object-contain"/>
           : <p key={id}>Unavailable photo. Regenerate with active project photos.</p>
       })}
-      <Button onClick={() => setSelected(undefined)}>{drafts ? 'Back to drafts' : 'Start another listing'}</Button>
+      <Button onClick={() => {
+        if (!dirty || window.confirm('Discard unsaved listing changes?')) setSelected(undefined)
+      }}>{drafts ? 'Back to drafts' : 'Start another listing'}</Button>
     </aside> : <Generator data={data} initial={selected} done={done}/>}
-    {selected && !regenerate ? <DraftEditor key={selected.draftId + ':' + selected.version} row={selected}
+    {selected && !regenerate ? <DraftEditor onDirty={onDirty} key={selected.draftId + ':' + selected.version} row={selected}
       done={done} regenerate={() => setRegenerate(true)}/> :
       <aside className="card p-5 grid gap-3">
         <h2>{regenerate ? 'Create a new revision' : 'Your draft will appear here'}</h2>

@@ -65,8 +65,11 @@ internal sealed class ListingCommandHandler(ICurrentUser user, IListingRepositor
                 var facts = source.Facts with { Title = project.Title, Description = project.Description ?? "" };
                 source = source with
                 {
-                    Facts = facts, Author = project.Author, License = project.License,
-                    OriginalUrl = project.OriginalUrl, ModelUrl = project.ModelUrl
+                    Author = project.Author,
+                    Facts = facts,
+                    License = project.License,
+                    ModelUrl = project.ModelUrl,
+                    OriginalUrl = project.OriginalUrl
                 };
                 source.Validate();
                 var start = Stopwatch.GetTimestamp();

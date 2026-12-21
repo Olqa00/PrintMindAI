@@ -46,7 +46,10 @@ export function jobFacts(job: Job, printers: Printer[], spools: Spool[], pl: boo
   const actual = job.result
   const estimate = pl ? 'Szacunek' : 'Estimated'
   const measured = pl ? 'Wynik' : 'Actual'
+  const states = { Draft: 'Szkic', Planned: 'Zaplanowany', Printing: 'W trakcie', Completed: 'Ukończony',
+    Failed: 'Nieudany', Cancelled: 'Anulowany' }
   const lines = [
+    pl ? 'Status wydruku: ' + states[job.status] : 'Print status: ' + job.status,
     printer && [printer.manufacturer, printer.model].join(' '),
     (pl ? 'Liczba sztuk' : 'Copies') + ': ' + job.plan.copies,
     estimate + ': ' + job.plan.estimatedMinutes + ' min',

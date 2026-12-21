@@ -7,9 +7,11 @@ export function markdown(content: Content, language: string) {
     '## ' + labels[key][language === 'pl' ? 1 : 0] + '\n\n' + content[key]).join('\n\n')
 }
 
-export function DraftEditor({ row, done, regenerate }: {
+export function DraftEditor({ row, done, regenerate, onDirty }: {
+  onDirty?: (value: boolean) => void
   row: Revision, done: (row: Revision) => void, regenerate: () => void
 }) {
+  const [confirmed, setConfirmed] = useState(false)
   const [content, setContent] = useState(row.content)
   const [history, setHistory] = useState<Revision[]>()
   const [compare, setCompare] = useState(0)
@@ -18,8 +20,19 @@ export function DraftEditor({ row, done, regenerate }: {
   const [notice, setNotice] = useState('')
   const [reload, setReload] = useState(0)
   const dirty = fields.some(key => content[key] !== row.content[key])
+  const missing = fields.filter(key => ['description', 'features', 'materials', 'printing'].includes(key) && !content[key].trim())
   const prior = history?.find(r => r.version === compare)
   const language = row.language === 'pl' ? 1 : 0
+  useEffect(() => {
+    if (!dirty) return
+    onDirty?.(true)
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => {
+      onDirty?.(false)
+      window.removeEventListener('beforeunload', warn)
+    }
+  }, [dirty, onDirty])
   const path = '/' + row.draftId
 
   useEffect(() => {
@@ -45,7 +58,7 @@ export function DraftEditor({ row, done, regenerate }: {
     }
   }
 
-  return <fieldset disabled={busy} className="grid gap-4 min-w-0">
+  return <fieldset disabled={busy} className="grid gap-4 min-w-0 job-fields">
     <div className="card p-5 grid gap-3">
       <small>{row.platform} · {row.template} · {row.language.toUpperCase()}</small>
       <h2>{row.content.title} · v{row.version} · {row.status}</h2>
@@ -66,6 +79,8 @@ export function DraftEditor({ row, done, regenerate }: {
       </label>
       {prior && <>
         <p>v{prior.version} · {prior.language} · {prior.photoIds.length} photos · {prior.jobId || 'Manual'}</p>
+        <p>{prior.photoIds.join() === row.photoIds.join() ? 'Same photo selection' : 'Photo selection changed'}</p>
+        <p>{prior.author || 'Author unspecified'} · {prior.license || 'License unspecified'}</p>
         <Button disabled={dirty} onClick={() => void apply('Restore')}>Restore v{prior.version} as new draft</Button>
       </>}
       <Button disabled={dirty} onClick={regenerate}>Change inputs & regenerate</Button>
@@ -90,6 +105,22 @@ export function DraftEditor({ row, done, regenerate }: {
       <p role="status">{notice}</p>
       <Button disabled={!dirty || !content.title.trim()} className="save" onClick={() => void apply('Edit')}>Save as new revision</Button>
     </div>
+    <section className="card p-5 grid gap-3">
+      <h2>Review · v{row.version}</h2>
+      {missing.length > 0 && <p>Unspecified · {missing.map(key => labels[key][language]).join(', ')}</p>}
+      <p>Check the description, photos and attribution. Layer height, temperatures and supports are never inferred from print time. Approval stays local.</p>
+      {row.status === 'Draft' && <>
+        {!content.description.trim() && <p>Add a full description and save before review.</p>}
+        <Button disabled={dirty || !content.description.trim()} onClick={() => void apply('Review')}>Send to review</Button>
+      </>}
+      {row.status === 'InReview' && <>
+        <label><input type="checkbox" checked={confirmed} disabled={dirty}
+          onChange={event => setConfirmed(event.target.checked)}/> I reviewed this version and any missing information.</label>
+        <Button disabled={dirty || !confirmed} className="save" onClick={() => void apply('Approve')}>Approve locally</Button>
+      </>}
+      {row.status === 'Approved' && <p>Approved locally. Saving changes creates a separate draft revision.</p>}
+      {busy && <p role="status">Saving…</p>}
+    </section>
     {error && <div role="alert">{error}
       {!history && <Button onClick={() => { setError(''); setReload(n => n + 1) }}>Retry history</Button>}
     </div>}

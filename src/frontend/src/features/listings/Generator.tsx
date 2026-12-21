@@ -72,7 +72,7 @@ export function Generator({ data, initial, done }: {
         {data.projects.map(p => <option key={p.id} value={p.id}>{p.details.title}</option>)}
       </select></label>
       {!data.projects.length && <p>Add an active project to get started.</p>}
-      {project && <>
+      {project && <div className="grid gap-4 min-w-0" key={projectId}>
         <p className="whitespace-pre-wrap break-words">{project.details.description || 'No project description. Add one in the draft.'}</p>
         <strong>Project photos · {photoIds.length}/10</strong>
         <div className="grid grid-cols-2 gap-3">
@@ -95,7 +95,8 @@ export function Generator({ data, initial, done }: {
         <label>Materials<textarea rows={3} maxLength={4000} value={materials} onChange={e => setMaterials(e.target.value)}/></label>
         {fields.filter(key => ['features', 'tags', 'assembly', 'notes'].includes(key)).map(key =>
           <label key={key}>{labels[key][0]}<textarea name={key} maxLength={limit(key)} defaultValue={initial?.facts[key]}/></label>)}
-      </>}
+      </div>}
+      {(printing.length > 4000 || materials.length > 4000) && <p role="alert">Shorten the technical fields to 4000 characters each.</p>}
       {error && <p role="alert">{error}</p>}
       <Button className="save" type="submit" disabled={!project || !photoIds.length || printing.length > 4000 || materials.length > 4000}>
         {busy ? 'Working…' : initial ? 'Regenerate as new revision' : 'Generate listing'}

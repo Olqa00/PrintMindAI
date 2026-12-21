@@ -12,6 +12,7 @@ import './studio.css'
 export function CreatorStudio() {
   const [busy, setBusy] = useState(false)
   const [data, setData] = useState<Library>()
+  const [dirty, setDirty] = useState(false)
   const [failed, setFailed] = useState(false)
   const [failures, setFailures] = useState<string[]>([])
   const [filter, setFilter] = useState('')
@@ -47,6 +48,7 @@ export function CreatorStudio() {
       {['Photo Library', 'Photo Editor', 'Listing Generator', 'Drafts'].map(name =>
         <Button key={name} aria-pressed={tab === name} onClick={() => {
           if (tab !== name) {
+            if (dirty && !window.confirm('Discard unsaved listing changes?')) return
             setTab(name)
             setTrash(false)
             setFilter('')
@@ -64,7 +66,7 @@ export function CreatorStudio() {
     {failed ? <Card className="placeholder"><p role="alert">Could not load photos.</p>
       <Button onClick={() => refresh()}>Retry</Button></Card>
       : !data ? <p role="status">Loading photos…</p> : tab === 'Listing Generator' || tab === 'Drafts'
-        ? <Listings key={tab} drafts={tab === 'Drafts'} data={data}/> : <>
+        ? <Listings dirty={dirty} onDirty={setDirty} key={tab} drafts={tab === 'Drafts'} data={data}/> : <>
         {tab === 'Photo Editor' && <p>Select a photo to edit its original.</p>}
         {tab === 'Photo Library' && !trash && <Uploader data={data} busy={busy} setBusy={setBusy} done={(message, errors) => {
           setFilter('')
