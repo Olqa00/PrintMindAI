@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Application.Abstractions.Messaging;
+using PrintMindAI.Application.AI;
 using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Dashboard.Queries.GetDashboard;
 using PrintMindAI.Application.Filaments;
@@ -55,6 +56,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<SimulationRunner>();
+        services.AddScoped<ICommandHandler<RunSimulation, AiOperation>, RunSimulationHandler>();
+        services.AddScoped<IQueryHandler<RecentOperations, IReadOnlyList<AiOperation>>, RecentOperationsHandler>();
         services.AddScoped<ICommandHandler<ArchivePrinterCommand, bool>, ArchivePrinterCommandHandler>();
         services.AddScoped<ICommandHandler<ArchiveProjectCommand, bool>, ArchiveProjectCommandHandler>();
         services.AddScoped<ICommandHandler<ArchiveSpoolCommand, bool>, ArchiveSpoolCommandHandler>();
