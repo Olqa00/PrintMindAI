@@ -20,6 +20,7 @@ using PrintMindAI.Infrastructure.Media;
 using PrintMindAI.Infrastructure.Persistence;
 using PrintMindAI.Infrastructure.Persistence.Queries;
 using PrintMindAI.Infrastructure.Persistence.Repositories;
+using PrintMindAI.Infrastructure.Publications;
 
 namespace PrintMindAI.Infrastructure;
 
@@ -55,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IProjectReader, ProjectReader>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IPublicationHistory, PublicationHistory>();
+        services.AddScoped<IPublicationWriter, PublicationWriter>();
         services.AddScoped<ISpoolReader, SpoolReader>();
         return services;
     }
