@@ -3,6 +3,7 @@ import { ImageIcon, Trash2 } from 'lucide-react'
 import { PageHeader } from '../../components/shared/States'
 import { Button, Card } from '../../components/ui'
 import { library, url, type Library, type Photo } from './mediaApi'
+import { PhotoPanel } from './PhotoPanel'
 import { Uploader } from './Uploader'
 import './studio.css'
 
@@ -71,9 +72,7 @@ export function CreatorStudio() {
                 {photo.isCover && ' · ★ Cover'}{photo.purging && ' · Deletion pending'}</small>
             </button>)}
           </div>}
-        {selected && <Card className="p-4"><h2>{selected.name}</h2>
-          <img alt={selected.name} src={url(selected, 'Original')} />
-          <Button onClick={() => setSelected(undefined)}>Close</Button></Card>}
+        {selected && <PhotoPanel photo={selected} data={data} close={() => setSelected(undefined)} saved={refresh} />}
       </>}
   </fieldset>
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Box, FolderOpen, Plus } from 'lucide-react'
 import { Button, Card } from '../../components/ui'
 import { PageHeader } from '../../components/shared/States'
+import { url, type Photo } from '../creator-studio/mediaApi'
+import { request } from '../jobs/jobsApi'
 import { options } from './ProjectForm'
 import { ProjectPanel, type Panel } from './ProjectPanel'
 import { designs, listProjects, sources, statuses, type Project } from './projectsApi'
@@ -9,6 +11,7 @@ import './projects.css'
 
 export function ProjectsPage({ create = false }: { create?: boolean }) {
   const [panel, setPanel] = useState<Panel | undefined>(create ? { action: 'add' } : undefined)
+  const [covers, setCovers] = useState<Photo[]>([])
   const [version, setVersion] = useState(0)
   const [data, setData] = useState<Project[]>()
   const [failed, setFailed] = useState(false)
@@ -30,6 +33,9 @@ export function ProjectsPage({ create = false }: { create?: boolean }) {
   }
   useEffect(() => {
     let current = true
+    request<Photo[]>('images').then(images => {
+      if (current && Array.isArray(images)) setCovers(images.filter(image => image.isCover))
+    }).catch(() => { if (current) setCovers([]) })
     listProjects(archived).then(items => { if (current) setData(items) })
       .catch(() => { if (current) setFailed(true) })
     return () => { current = false }
@@ -62,8 +68,11 @@ export function ProjectsPage({ create = false }: { create?: boolean }) {
         !matches.length ? <Card className="placeholder"><h2>No matches</h2><Button onClick={reset}>Clear filters</Button></Card> :
         <div className="project-grid">{matches.map(project => {
           const d = project.details
+          const cover = covers.find(p => p.projectId === project.id)
           return <Card key={project.id} className="project-card">
-            <div className="model-preview"><Box size={48} strokeWidth={1.3}/>
+            <div className="model-preview">{cover
+              ? <img loading="lazy" className="project-cover" src={url(cover, 'Thumbnail')} alt={d.title} />
+              : <Box size={48} strokeWidth={1.3}/>}
               <span>{d.status === 'Archived' ? d.status : statuses[d.status]}</span></div>
             <small>{designs[d.design]}{d.source && ' · ' + sources[d.source]}</small>
             <h2>{d.title}</h2>

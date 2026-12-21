@@ -66,7 +66,7 @@ it('recovers from a failed load and hides edits in the archive', async () => {
   // Arrange
   const fetch = vi.fn().mockResolvedValueOnce(new Response(null, { status: 500 }))
     .mockResolvedValueOnce(Response.json([])).mockResolvedValueOnce(Response.json([project]))
-  vi.stubGlobal('fetch', fetch)
+  vi.stubGlobal('fetch', (path: string) => path === '/api/v1/images' ? Promise.resolve(Response.json([])) : fetch(path))
   render(<ProjectsPage/>)
 
   // Act
