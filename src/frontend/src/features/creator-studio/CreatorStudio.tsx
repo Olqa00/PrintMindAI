@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ImageIcon, Trash2 } from 'lucide-react'
+import { Publication } from '../publications/Publication'
 import { Listings } from '../listings/ListingWorkspace'
 import { PageHeader } from '../../components/shared/States'
 import { Button, Card } from '../../components/ui'
@@ -45,7 +46,7 @@ export function CreatorStudio() {
   return <fieldset disabled={busy} className="studio inventory">
     <PageHeader title="Creator Studio" subtitle="Local photos and publication drafts · originals stay untouched." />
     <div className="flex flex-wrap gap-2">
-      {['Photo Library', 'Photo Editor', 'Listing Generator', 'Drafts'].map(name =>
+      {['Photo Library', 'Photo Editor', 'Listing Generator', 'Drafts', 'Publication'].map(name =>
         <Button key={name} aria-pressed={tab === name} onClick={() => {
           if (tab !== name) {
             if (dirty && !window.confirm('Discard unsaved listing changes?')) return
@@ -65,7 +66,8 @@ export function CreatorStudio() {
     {failures.map((error, i) => <p role="alert" key={i}>{error}</p>)}
     {failed ? <Card className="placeholder"><p role="alert">Could not load photos.</p>
       <Button onClick={() => refresh()}>Retry</Button></Card>
-      : !data ? <p role="status">Loading photos…</p> : tab === 'Listing Generator' || tab === 'Drafts'
+      : !data ? <p role="status">Loading photos…</p> : tab === 'Publication'
+        ? <Publication data={data}/> : tab === 'Listing Generator' || tab === 'Drafts'
         ? <Listings dirty={dirty} onDirty={setDirty} key={tab} drafts={tab === 'Drafts'} data={data}/> : <>
         {tab === 'Photo Editor' && <p>Select a photo to edit its original.</p>}
         {tab === 'Photo Library' && !trash && <Uploader data={data} busy={busy} setBusy={setBusy} done={(message, errors) => {
