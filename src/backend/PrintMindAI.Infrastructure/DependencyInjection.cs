@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PrintMindAI.Application.Abstractions.Identity;
+using PrintMindAI.Application.AI;
 using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Queries;
@@ -11,6 +12,7 @@ using PrintMindAI.Application.Printers;
 using PrintMindAI.Application.Printers.Queries;
 using PrintMindAI.Application.Projects;
 using PrintMindAI.Application.Projects.Queries;
+using PrintMindAI.Infrastructure.AI;
 using PrintMindAI.Infrastructure.Identity;
 using PrintMindAI.Infrastructure.Media;
 using PrintMindAI.Infrastructure.Persistence;
@@ -33,6 +35,8 @@ public static class DependencyInjection
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string? connection)
     {
+        services.AddSingleton<IListingGenerator>(new Simulation());
+        services.AddSingleton<IPrintDiagnostician>(new Simulation());
         services.AddScoped<ICurrentUser, LocalCurrentUser>();
         services.AddDbContext<PrintMindDbContext>(options => options.UseNpgsql(connection));
         services.AddScoped<IDashboardReader, DashboardReader>();
