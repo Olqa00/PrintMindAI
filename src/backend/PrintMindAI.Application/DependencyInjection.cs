@@ -3,6 +3,7 @@ using PrintMindAI.Application.Abstractions.Messaging;
 using PrintMindAI.Application.AI;
 using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Dashboard.Queries.GetDashboard;
+using PrintMindAI.Application.Doctor;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Commands.ArchiveSpool;
 using PrintMindAI.Application.Filaments.Commands.CreateSpool;
@@ -48,6 +49,7 @@ using PrintMindAI.Application.Projects.Commands.UpdateProject;
 using PrintMindAI.Application.Projects.Queries.GetProjectById;
 using PrintMindAI.Application.Projects.Queries.GetProjects;
 using PrintMindAI.Application.Publications;
+using PrintMindAI.Domain.Doctor;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
 using PrintMindAI.Domain.Listings;
@@ -60,6 +62,10 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<SimulatedDiagnosis>();
+        services.AddScoped<IDiagnosisAnalysis, DiagnosisAnalysis>();
+        services.AddScoped<ICommandHandler<DiagnosisCommand, DiagnosisRevision>, DiagnosisCommandHandler>();
+        services.AddScoped<IQueryHandler<DiagnosisQuery, DiagnosisRevision[]>, DiagnosisQueryHandler>();
         services.AddScoped<ICommandHandler<ExportPublicationCommand, ImageContent>, ExportPublicationHandler>();
         services.AddScoped<IQueryHandler<GetPublicationHistoryQuery, PublicationExport[]>, GetPublicationHistoryHandler>();
         services.AddScoped<ICommandHandler<ListingCommand, ListingRevision?>, ListingCommandHandler>();
