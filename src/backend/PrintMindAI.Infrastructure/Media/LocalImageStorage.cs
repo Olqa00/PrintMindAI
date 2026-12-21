@@ -27,6 +27,9 @@ internal sealed class LocalImageStorage(string root) : IImageStorage
         return Task.CompletedTask;
     }
 
+    public void DeleteVersion(Guid owner, Guid assetId, Guid versionId) =>
+        File.Delete(Path.Combine(Folder(owner, assetId), versionId.ToString("N")));
+
     public Stream Open(Guid owner, Guid assetId, Guid versionId) =>
         new FileStream(Path.Combine(Folder(owner, assetId), versionId.ToString("N")),
             FileMode.Open, FileAccess.Read, FileShare.Read, 65536, true);

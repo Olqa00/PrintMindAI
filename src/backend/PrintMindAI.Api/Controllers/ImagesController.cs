@@ -50,9 +50,9 @@ public sealed class ImagesController(ImageLimits limits) : ControllerBase
         (await handler.HandleAsync(new GetImagesQuery(trash), token)).Select(ImageResponse.From);
 
     [HttpPost("{id:guid}/cover")]
-    public async Task<IActionResult> Cover(Guid id, [FromServices] ICommandHandler<SetCoverImageCommand, bool> handler, CancellationToken token)
+    public async Task<IActionResult> Cover(Guid id, [FromQuery] Guid? versionId, [FromServices] ICommandHandler<SetCoverImageCommand, bool> handler, CancellationToken token)
     {
-        await handler.HandleAsync(new SetCoverImageCommand(id), token);
+        await handler.HandleAsync(new SetCoverImageCommand(id, versionId), token);
         return NoContent();
     }
 
@@ -91,7 +91,7 @@ public sealed class ImagesController(ImageLimits limits) : ControllerBase
     public async Task<IActionResult> Version(Guid id, Guid versionId, [FromQuery] bool download,
         [FromServices] IQueryHandler<GetImageVersionQuery, ImageContent> handler, CancellationToken token)
     {
-        var content = await handler.HandleAsync(new GetImageVersionQuery(id, versionId), token);
+        var content = await handler.HandleAsync(new GetImageVersionQuery(id, versionId, download), token);
         Response.Headers.XContentTypeOptions = "nosniff";
         Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
         Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";

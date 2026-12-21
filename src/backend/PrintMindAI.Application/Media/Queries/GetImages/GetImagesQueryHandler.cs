@@ -18,6 +18,6 @@ public sealed class GetImagesQueryHandler(
             .ToHashSet();
         logger.LogDebug("Listed {Count} images", assets.Length);
         return assets.Select(a => new ImageView(a.Id, a.Name, a.ProjectId, a.JobId, a.CreatedAtUtc, a.TrashedAtUtc,
-            covers.Contains(a.Id), a.Purging, a.Versions.OrderBy(v => v.Kind).ToArray())).ToArray();
+            covers.Contains(a.Id), a.Purging, a.Versions.OrderBy(v => v.Kind).ThenByDescending(v => v.CreatedAtUtc).ToArray(), a.CoverVersionId)).ToArray();
     }
 }

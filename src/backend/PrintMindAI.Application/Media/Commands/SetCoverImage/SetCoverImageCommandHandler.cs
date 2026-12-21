@@ -12,7 +12,7 @@ public sealed class SetCoverImageCommandHandler(
     public async Task<bool> HandleAsync(SetCoverImageCommand command, CancellationToken token)
     {
         var asset = await repository.GetAsync(user.UserId, command.Id, token);
-        asset.SelectCover();
+        asset.SelectCover(command.VersionId);
         await repository.SaveAsync(asset, token);
         logger.LogInformation("SetCoverImage completed for {AssetId}", asset.Id);
         return true;

@@ -18,11 +18,14 @@ using PrintMindAI.Application.Jobs.Queries.GetJobs;
 using PrintMindAI.Application.Jobs.Queries.GetMovements;
 using PrintMindAI.Application.Media;
 using PrintMindAI.Application.Media.Commands.AssignImage;
+using PrintMindAI.Application.Media.Commands.CreateEditedVersion;
 using PrintMindAI.Application.Media.Commands.DeleteImage;
 using PrintMindAI.Application.Media.Commands.RestoreImage;
+using PrintMindAI.Application.Media.Commands.ReviewImageVersion;
 using PrintMindAI.Application.Media.Commands.SetCoverImage;
 using PrintMindAI.Application.Media.Commands.TrashImage;
 using PrintMindAI.Application.Media.Commands.UploadImage;
+using PrintMindAI.Application.Media.Queries.ExportImageVersions;
 using PrintMindAI.Application.Media.Queries.GetImages;
 using PrintMindAI.Application.Media.Queries.GetImageVersion;
 using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
@@ -89,6 +92,9 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<UploadImageCommand, Guid>, UploadImageCommandHandler>();
         services.AddScoped<IQueryHandler<GetImagesQuery, ImageView[]>, GetImagesQueryHandler>();
         services.AddScoped<IQueryHandler<GetImageVersionQuery, ImageContent>, GetImageVersionQueryHandler>();
+        services.AddScoped<ICommandHandler<CreateEditedVersionCommand, Guid>, CreateEditedVersionCommandHandler>();
+        services.AddScoped<ICommandHandler<ReviewImageVersionCommand, bool>, ReviewImageVersionCommandHandler>();
+        services.AddScoped<IQueryHandler<ExportImageVersionsQuery, ImageContent>, ExportImageVersionsQueryHandler>();
         return services;
     }
 }

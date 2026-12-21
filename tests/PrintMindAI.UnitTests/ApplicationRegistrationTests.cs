@@ -19,11 +19,14 @@ using PrintMindAI.Application.Jobs.Queries.GetJobs;
 using PrintMindAI.Application.Jobs.Queries.GetMovements;
 using PrintMindAI.Application.Media;
 using PrintMindAI.Application.Media.Commands.AssignImage;
+using PrintMindAI.Application.Media.Commands.CreateEditedVersion;
 using PrintMindAI.Application.Media.Commands.DeleteImage;
 using PrintMindAI.Application.Media.Commands.RestoreImage;
+using PrintMindAI.Application.Media.Commands.ReviewImageVersion;
 using PrintMindAI.Application.Media.Commands.SetCoverImage;
 using PrintMindAI.Application.Media.Commands.TrashImage;
 using PrintMindAI.Application.Media.Commands.UploadImage;
+using PrintMindAI.Application.Media.Queries.ExportImageVersions;
 using PrintMindAI.Application.Media.Queries.GetImages;
 using PrintMindAI.Application.Media.Queries.GetImageVersion;
 using PrintMindAI.Application.Pricing.Commands.SaveCostCalculation;
@@ -90,6 +93,9 @@ public sealed class ApplicationRegistrationTests
     [DataRow(typeof(ICommandHandler<UploadImageCommand, Guid>), typeof(UploadImageCommandHandler))]
     [DataRow(typeof(IQueryHandler<GetImagesQuery, ImageView[]>), typeof(GetImagesQueryHandler))]
     [DataRow(typeof(IQueryHandler<GetImageVersionQuery, ImageContent>), typeof(GetImageVersionQueryHandler))]
+    [DataRow(typeof(ICommandHandler<CreateEditedVersionCommand, Guid>), typeof(CreateEditedVersionCommandHandler))]
+    [DataRow(typeof(ICommandHandler<ReviewImageVersionCommand, bool>), typeof(ReviewImageVersionCommandHandler))]
+    [DataRow(typeof(IQueryHandler<ExportImageVersionsQuery, ImageContent>), typeof(ExportImageVersionsQueryHandler))]
     public void RegistersScopedUseCases(Type contract, Type implementation)
     {
         // Arrange
