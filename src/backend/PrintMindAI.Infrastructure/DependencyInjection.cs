@@ -6,6 +6,7 @@ using PrintMindAI.Application.Dashboard;
 using PrintMindAI.Application.Filaments;
 using PrintMindAI.Application.Filaments.Queries;
 using PrintMindAI.Application.Jobs;
+using PrintMindAI.Application.Listings;
 using PrintMindAI.Application.Media;
 using PrintMindAI.Application.Pricing;
 using PrintMindAI.Application.Printers;
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IFilamentRepository, FilamentRepository>();
         services.AddScoped<IJobReader, JobReader>();
         services.AddScoped<IJobRepository, JobRepository>();
+        services.AddScoped<IListingRepository, ListingRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IPricingRepository, PricingRepository>();
         services.AddScoped<IPrinterReader, PrinterReader>();

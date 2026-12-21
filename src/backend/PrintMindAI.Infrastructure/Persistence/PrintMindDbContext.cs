@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PrintMindAI.Application.AI;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
+using PrintMindAI.Domain.Listings;
 using PrintMindAI.Domain.Media;
 using PrintMindAI.Domain.Pricing;
 using PrintMindAI.Domain.Printers;
@@ -18,6 +19,8 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
     public DbSet<CostSnapshot> CostSnapshots => Set<CostSnapshot>();
     public DbSet<ImageAsset> ImageAssets => Set<ImageAsset>();
     public DbSet<ImageVersion> ImageVersions => Set<ImageVersion>();
+    public DbSet<ListingDraft> ListingDrafts => Set<ListingDraft>();
+    public DbSet<ListingRevision> ListingRevisions => Set<ListingRevision>();
     public DbSet<PricingRate> PricingRates => Set<PricingRate>();
     public DbSet<FilamentSpool> FilamentSpools => Set<FilamentSpool>();
     public DbSet<Printer> Printers => Set<Printer>();
@@ -29,6 +32,18 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
     {
         modelBuilder.Entity<AiOperation>().HasIndex(row => new { row.OwnerId, row.CreatedAtUtc });
         modelBuilder.ApplyConfiguration(new CostSnapshotConfiguration());
+        var drafts = modelBuilder.Entity<ListingDraft>();
+        drafts.HasIndex(d => new { d.OwnerId, d.UpdatedAtUtc });
+        drafts.Property(d => d.Version).IsConcurrencyToken();
+        var revisions = modelBuilder.Entity<ListingRevision>();
+        revisions.HasKey(r => new { r.DraftId, r.Version });
+        revisions.HasOne<ListingDraft>().WithMany().HasForeignKey(r => r.DraftId).OnDelete(DeleteBehavior.Restrict);
+        revisions.Property(r => r.Content).HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+            json => JsonSerializer.Deserialize<ListingContent>(json, JsonSerializerOptions.Default)!);
+        revisions.Property(r => r.Source).HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+            json => JsonSerializer.Deserialize<ListingSource>(json, JsonSerializerOptions.Default)!);
         modelBuilder.Entity<PricingRate>().HasKey(r => new { r.OwnerId, r.Currency, r.PrinterId });
         modelBuilder.ApplyConfiguration(new FilamentSpoolConfiguration());
         modelBuilder.ApplyConfiguration(new ImageAssetConfiguration());
