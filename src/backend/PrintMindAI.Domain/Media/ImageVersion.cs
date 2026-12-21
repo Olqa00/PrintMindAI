@@ -8,7 +8,8 @@ public sealed record ImageVersion(Guid Id, Guid AssetId, ImageVersionKind Kind, 
 
     public static ImageVersion Edited(Guid assetId, ImageEditRecipe recipe, long bytes) =>
         new(Guid.NewGuid(), assetId, ImageVersionKind.Edited, "image/png", recipe.Width, recipe.Height,
-            bytes, DateTimeOffset.UtcNow) { Recipe = recipe, Status = EditStatus.Pending };
+            bytes, DateTimeOffset.UtcNow)
+        { Recipe = recipe, Status = EditStatus.Pending };
 
     public void Review(bool approve)
     {

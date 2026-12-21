@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -49,6 +50,50 @@ public sealed class MediaApiTests
 
         await postgres.DisposeAsync();
         Directory.Delete(root, true);
+    }
+
+    [TestMethod]
+    public async Task EditReviewProtectsOriginalAndGatesZipAndCover()
+    {
+        // Arrange
+        var created = await client.PostAsJsonAsync("/api/v1/projects", new ProjectRequest("Clip", "Idea", "MyDesign"));
+        var project = Guid.Parse(created.Headers.Location!.ToString().Split('/').Last());
+        var bytes = Picture(SKEncodedImageFormat.Png);
+        (await Upload(bytes, "plate.png", "image/png", project)).EnsureSuccessStatusCode();
+        var photo = (await List()).Single();
+        var path = Url + "/" + photo.Id;
+        var recipe = new ImageEditRecipe(new(0, 0, 16, 16), 8, 8, 90, false, false, new(5, 0, 0, 0));
+        var request = new EditRequest(recipe);
+        (await client.PostAsJsonAsync(path + "/edits", request)).EnsureSuccessStatusCode();
+        var edit = (await List()).Single().Versions.Single(v => v.Kind == "Edited");
+        var export = new ExportRequest([new(photo.Id, edit.Id)], new("jpeg", 85, 4), true);
+        var review = path + "/versions/" + edit.Id;
+        var cover = path + "/cover?versionId=" + edit.Id;
+
+        // Act
+        var pending = await client.PostAsJsonAsync(Url + "/export", export);
+        var blocked = await client.PostAsync(cover, null);
+        (await client.PostAsync(review + "/approve", null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(cover, null)).EnsureSuccessStatusCode();
+        var response = await client.PostAsJsonAsync(Url + "/export", export);
+        response.EnsureSuccessStatusCode();
+        using var archive = new ZipArchive(await response.Content.ReadAsStreamAsync());
+        using var entry = await archive.Entries.Single().OpenAsync();
+        using var picture = SKBitmap.Decode(entry);
+        (await client.PostAsJsonAsync(path + "/edits", request)).EnsureSuccessStatusCode();
+        var second = (await List()).Single().Versions.Single(v => v.Status == "Pending");
+        (await client.PostAsync(path + "/versions/" + second.Id + "/reject", null)).EnsureSuccessStatusCode();
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.Conflict, pending.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Conflict, blocked.StatusCode);
+        Assert.AreEqual(recipe, edit.Recipe);
+        Assert.AreEqual(4, picture.Width);
+        Assert.AreEqual(edit.Id, (await List()).Single().CoverVersionId);
+        Assert.AreEqual(HttpStatusCode.Conflict, (await client.PostAsync(review + "/reject", null)).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Conflict, (await client.PostAsJsonAsync(Url + "/export",
+            export with { Items = [new(photo.Id, second.Id)] })).StatusCode);
+        CollectionAssert.AreEqual(bytes, await client.GetByteArrayAsync(Version(photo, "Original")));
     }
 
     [TestMethod]

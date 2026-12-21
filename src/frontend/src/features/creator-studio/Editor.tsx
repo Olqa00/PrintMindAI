@@ -29,6 +29,7 @@ function Workspace({ image, photo, start, close, saved }: {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [locked, setLocked] = useState(true)
   const [history, setHistory] = useState({ items: [start], index: 0 })
   const recipe = history.items[history.index]
   const { adjustment, crop, height, rotation, width } = recipe
@@ -54,6 +55,14 @@ function Workspace({ image, photo, start, close, saved }: {
   function applyCrop(next: Crop) {
     const turn = rotation % 180 !== 0
     update({ crop: next, width: turn ? next.height : next.width, height: turn ? next.width : next.height })
+  }
+
+  function resize(key: 'width' | 'height', value: number) {
+    if (!locked) return update({ [key]: value })
+    const ratio = rotation % 180 ? crop.height / crop.width : crop.width / crop.height
+    if (!Number.isFinite(ratio) || ratio <= 0) return
+    update(key === 'width' ? { width: value, height: Math.max(1, Math.round(value / ratio)) } :
+      { width: Math.max(1, Math.round(value * ratio)), height: value })
   }
 
   async function save() {
@@ -109,8 +118,9 @@ function Workspace({ image, photo, start, close, saved }: {
       </div>
       <div className="edit-numbers">
         {(['width', 'height'] as const).map(key => <label key={key}>Output {key}
-          <input type="number" min="1" value={recipe[key]} onChange={e => update({ [key]: Number(e.target.value) })} /></label>)}
+          <input type="number" min="1" value={recipe[key]} onChange={e => resize(key, Number(e.target.value))} /></label>)}
       </div>
+      <label><input type="checkbox" checked={locked} onChange={e => setLocked(e.target.checked)} />Keep crop proportions</label>
       <h3>Adjustments</h3>
       {(Object.keys(neutral) as (keyof Adjustment)[]).map(key => <div key={key} className="edit-range">
         <label>{key} · {adjustment[key]}<input type="range" min="-100" max="100" value={adjustment[key]}
