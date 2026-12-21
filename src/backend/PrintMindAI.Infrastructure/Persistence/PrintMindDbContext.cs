@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PrintMindAI.Application.AI;
+using PrintMindAI.Domain.Doctor;
 using PrintMindAI.Domain.Filaments;
 using PrintMindAI.Domain.Jobs;
 using PrintMindAI.Domain.Listings;
@@ -18,6 +19,7 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
 {
     public DbSet<AiOperation> AiOperations => Set<AiOperation>();
     public DbSet<CostSnapshot> CostSnapshots => Set<CostSnapshot>();
+    public DbSet<DiagnosisRevision> DiagnosisRevisions => Set<DiagnosisRevision>();
     public DbSet<ImageAsset> ImageAssets => Set<ImageAsset>();
     public DbSet<ImageVersion> ImageVersions => Set<ImageVersion>();
     public DbSet<ListingDraft> ListingDrafts => Set<ListingDraft>();
@@ -35,6 +37,14 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
     {
         modelBuilder.Entity<AiOperation>().HasIndex(row => new { row.OwnerId, row.CreatedAtUtc });
         modelBuilder.ApplyConfiguration(new CostSnapshotConfiguration());
+        var diagnoses = modelBuilder.Entity<DiagnosisRevision>();
+        diagnoses.HasKey(r => new { r.OwnerId, r.CaseId, r.Version });
+        diagnoses.Property(r => r.Input).HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+            json => JsonSerializer.Deserialize<DiagnosisInputData>(json, JsonSerializerOptions.Default)!);
+        diagnoses.Property(r => r.Report).HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+            json => JsonSerializer.Deserialize<DiagnosisReport>(json, JsonSerializerOptions.Default)!);
         var exports = modelBuilder.Entity<PublicationExport>();
         exports.HasIndex(e => new { e.OwnerId, e.DraftId, e.CreatedAtUtc });
         exports.Property(e => e.Settings).HasColumnType("jsonb").HasConversion(

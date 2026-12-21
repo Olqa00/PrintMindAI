@@ -56,6 +56,50 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.ToTable("AiOperations");
                 });
 
+            modelBuilder.Entity("PrintMindAI.Domain.Doctor.DiagnosisRevision", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Changes")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Feedback")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Input")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Outcome")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Report")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("OwnerId", "CaseId", "Version");
+
+                    b.ToTable("DiagnosisRevisions");
+                });
+
             modelBuilder.Entity("PrintMindAI.Domain.Filaments.FilamentSpool", b =>
                 {
                     b.Property<Guid>("Id")
