@@ -13,7 +13,9 @@ internal sealed class Simulation(AiScenario scenario = AiScenario.Success) : ILi
 
     public Task<AiResult<ListingResult>> GenerateAsync(ListingInput input, CancellationToken token)
     {
-        var result = new ListingResult(input.Title, input.Description, ["Print settings"]);
+        var result = input.Source == null
+            ? new ListingResult(input.Title, input.Description, ["Print settings"])
+            : ListingTemplate.Create(input.Source);
         return RespondAsync(result, token);
     }
 

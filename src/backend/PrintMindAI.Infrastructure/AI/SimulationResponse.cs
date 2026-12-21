@@ -19,7 +19,7 @@ internal static class SimulationResponse
     {
         try
         {
-            if (json.Length <= 32768 && JsonSerializer.Deserialize<T>(json, Options) is { } output
+            if (json.Length <= 200000 && JsonSerializer.Deserialize<T>(json, Options) is { } output
                 && JsonSerializer.Serialize(output) == JsonSerializer.Serialize(fixture)
                 && IsValid(output))
             {
