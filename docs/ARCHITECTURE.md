@@ -123,6 +123,7 @@ REST JSON, consistent validation/error responses. Route and DTO casing to be con
 | GET/POST | /api/v1/images | Owner library or trash, one validated multipart upload per request |
 | GET | /api/v1/images/limits | Effective selection and file limits |
 | GET | /api/v1/images/{id}/versions/{versionId} | Owner-scoped stream, optional download |
+| GET, POST | /api/v1/evaluations | Development only. Read latest 100 imports or import a complete synthetic report up to 64 KiB with X-PrintMind set to evaluation |
 | GET | /api/v1/diagnoses or /api/v1/diagnoses/{id} | Latest owner cases or a single case history |
 | POST | /api/v1/diagnoses or /api/v1/diagnoses/{id}/analyze | Save a new local assessment with X-PrintMind set to doctor |
 | POST | /api/v1/diagnoses/{id}/attempts | Append a trial or outcome with expectedVersion and the same header |

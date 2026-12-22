@@ -1,6 +1,46 @@
 # AI evaluation plan
 
-Status: proposed; no evaluation has been run. Never transform these planned cases into claimed results. The goal is reproducible and honest evidence, not a perfect score.
+Offline fixture checks are implemented. Real model and human evaluations are pending.
+
+## PM-017 offline harness
+
+Run `dotnet test tests/PrintMindAI.EvaluationTests -c Release` from the repository root. No database or credentials required. Use the supported .NET SDK and native SkiaSharp runtime. Each run creates a new ignored `evaluation-results/<run-id>/` directory with `summary.md`, `results.json`, `cases.csv` and `human-review.csv`. Every mismatch or exception fails the MSTest gate after writing the report. Times are integer milliseconds and can round down to zero.
+
+PM017-v1 includes 22 critical checks. One check is one fixture predicate, not an independent model trial.
+
+| IDs | Count | What the check measures |
+|---|---:|---|
+| L01–L05 | 5 | Exact templated text, missing fields, quantities, conflicting notes and inert user text |
+| L06a–d | 4 | Malformed JSON, invalid schema, refusal and timeout |
+| D01–D07 including D03a/b | 8 | Source link, missing settings, abstention, conflicting support data, report shape and refusal |
+| I01, I01b/c, I02, I02b | 5 | Unchanged input bytes, alpha, crop, rotated corner pixels and output bounds |
+
+The raw case identifiers below describe a broader evaluation plan. L04 only verifies preservation of reported disagreement. L05 does not exercise a live model. D03 uses supplied relevance labels. I02 checks synthetic geometry without segmentation. Visual quality, actual object fidelity, manual usefulness, model safety and the proposed human rubric threshold remain unevaluated. Leave reviewer scores blank until a person inspects the results.
+
+### Local private inputs
+
+Use only authorized fixtures. Create a folder outside the repository with a `cases.json` array. The file may contain up to 100 entries within 16 MiB. For example
+
+```json
+[
+  { "kind": "Listing", "title": "Sample", "description": "20 mm" },
+  { "kind": "Doctor", "category": "Unknown", "assessment": "Unclear", "symptoms": "Synthetic", "expectAbstention": true }
+]
+```
+
+For an image use kind `Image` and `pngBase64` containing raw Base64 PNG data up to 16 megapixels. Image checks verify read-only input and output dimensions. Use category identifiers defined in DefectCategory and assessments Relevant, Unclear, Unrelated or Unknown. Run locally in PowerShell
+
+```powershell
+$env:PRINTMIND_PRIVATE_CASES = 'C:\PrintMindAIData\EvaluationCases'
+try { dotnet test tests/PrintMindAI.EvaluationTests -c Release }
+finally { Remove-Item Env:PRINTMIND_PRIVATE_CASES }
+```
+
+The synthetic gate always runs first. Private results stay under that external folder, use P001-style identifiers in input order and omit raw content. CI skips private inputs. Never commit or upload those reports.
+
+### Development history
+
+Open Settings → AI Evaluation and import the synthetic `results.json`. The Development API accepts the current suite, known engines and complete metric set only. It stores owner-scoped metadata without fixture payloads. The UI lists the last 100 imports and compares matching runs by case and metric. Import validation checks structure, not authenticity. Use only trusted reports. CI does not import history. See [ADR 019](decisions/019-evaluations.md).
 
 ## Strategy
 
