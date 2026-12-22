@@ -14,6 +14,28 @@ namespace PrintMindAI.IntegrationTests;
 public sealed class ApiTests
 {
     [TestMethod]
+    [DataRow("localhost", "https://example.invalid", 403)]
+    [DataRow("example.invalid", null, 403)]
+    [DataRow("127.0.0.1:5173", "http://127.0.0.1:5173", 200)]
+    public async Task BrowserRequestsRequireLocalHostAndMatchingOrigin(string host, string? origin, int expected)
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Host = host;
+        if (origin != null)
+        {
+            client.DefaultRequestHeaders.Add("Origin", origin);
+        }
+
+        // Act
+        using var response = await client.GetAsync("/health");
+
+        // Assert
+        Assert.AreEqual(expected, (int)response.StatusCode);
+    }
+
+    [TestMethod]
     public async Task HealthReportsSuccessfulStartup()
     {
         // Arrange
