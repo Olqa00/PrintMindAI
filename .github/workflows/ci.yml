@@ -1,13 +1,22 @@
 name: Build and test
 
 on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   backend:
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -19,9 +28,13 @@ jobs:
       - run: dotnet format style --diagnostics IDE0011 --no-restore --verify-no-changes
       - run: dotnet format whitespace --no-restore --verify-no-changes
       - run: dotnet build -c Release --no-restore
-      - run: dotnet test -c Release --no-build
+      - name: Gate offline synthetic evaluations
+        run: dotnet test tests/PrintMindAI.EvaluationTests -c Release --no-build
+      - run: dotnet test tests/PrintMindAI.UnitTests -c Release --no-build
+      - run: dotnet test tests/PrintMindAI.IntegrationTests -c Release --no-build
 
   frontend:
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -34,5 +47,5 @@ jobs:
           node-version: '26.15.1'
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      - run: npm test -- --maxWorkers=1
       - run: npm run build
