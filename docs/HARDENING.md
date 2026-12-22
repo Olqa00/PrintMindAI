@@ -9,3 +9,8 @@ Reviewed Program.cs and NFR-01/02/04/06/08 at a3c70f6. Local single owner only. 
 
 Checked owner predicates across nine persistence repositories and local identity. Reject unrelated hosts, mismatched browser origins and cross-site requests before handlers. Vite preserves the original Host. Added HTTP tests for allowed and denied requests. This does not authenticate local processes.
 
+
+## 3. Reject linked media versions
+
+ImagesController requires one nonempty upload within the size cap. Skia checks decoded dimensions. Downloads use nosniff, sandbox and no-store. Extended directory link checks to the file itself before opening. The configured root must remain private and trusted. Concurrent modification by a hostile filesystem user is outside the local trust boundary.
+

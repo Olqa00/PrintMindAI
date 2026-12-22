@@ -30,9 +30,16 @@ internal sealed class LocalImageStorage(string root) : IImageStorage
     public void DeleteVersion(Guid owner, Guid assetId, Guid versionId) =>
         File.Delete(Path.Combine(Folder(owner, assetId), versionId.ToString("N")));
 
-    public Stream Open(Guid owner, Guid assetId, Guid versionId) =>
-        new FileStream(Path.Combine(Folder(owner, assetId), versionId.ToString("N")),
-            FileMode.Open, FileAccess.Read, FileShare.Read, 65536, true);
+    public Stream Open(Guid owner, Guid assetId, Guid versionId)
+    {
+        var path = Path.Combine(Folder(owner, assetId), versionId.ToString("N"));
+        if (new FileInfo(path).LinkTarget != null)
+        {
+            throw new IOException("Unexpected link in media file.");
+        }
+
+        return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, true);
+    }
 
     public async Task WriteAsync(Guid owner, Guid assetId, Guid versionId, ReadOnlyMemory<byte> data, CancellationToken token)
     {
