@@ -1,6 +1,6 @@
 # Backlog
 
-PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 delivered local AI simulations with development diagnostics. PM-014 delivered bilingual simulated MakerWorld drafts. PM-015 delivered local publication review and downloads. PM-016 delivered local Print Doctor cases. PM-017 delivered the offline evaluation harness. PM-018 completed [local hardening](HARDENING.md). Public deployment remains blocked. PM-019 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
+PM-001 and PM-002 are complete with the PM-002 verification limitation recorded below. PM-003 is complete. PM-004 is complete. PM-005 is complete. PM-006 delivered filament inventory. PM-007 delivered the project catalog. PM-008 delivered print jobs and stock accounting. PM-009 delivered the cost calculator. PM-010 delivered the dashboard. PM-011 delivered the local media library. PM-012 delivered the local versioned photo editor. PM-012A delivered local paste and drop in project forms. PM-013 delivered local AI simulations with development diagnostics. PM-014 delivered bilingual simulated MakerWorld drafts. PM-015 delivered local publication review and downloads. PM-016 delivered local Print Doctor cases. PM-017 delivered the offline evaluation harness. PM-018 completed [local hardening](HARDENING.md). Public deployment remains blocked. PM-019 delivered [local background composition](decisions/020-backgrounds.md). PM-020 awaits approval. Later issues remain planned. Creating external issues requires owner approval. Labels: mvp, v2, v3; feature, setup, quality, research. Items can be split further after scope review.
 
 | ID | Stage | Title | Depends on | Req. |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ See [setup](LOCAL_DATABASE.md) and [verification](AI_DEVELOPMENT_LOG.md). Linux 
 - Acceptance: documented checklist with actual evidence; high-severity issues fixed or release blocked, no public unauthorized AI.
 
 ### PM-019 — Background generation
-- Generate separate background and composite approved foreground/mask; style selection, compare/reject, provenance.
+- Compose an approved mask over local procedural or library backgrounds. Compare, reject and retain provenance. Real generation is deferred.
 - Acceptance: foreground preserved, originals intact, disallowed distortion flagged by review, history and export use selected version. Real generation opt-in.
 
 ### PM-020 — Advanced content and instructions

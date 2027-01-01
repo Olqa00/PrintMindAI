@@ -1,5 +1,9 @@
 # AI-assisted development log
 
+## PM-019 — Background composition
+
+Codex implemented manual and color-assisted masking, local patterns, library photo compositing, version history and review. Applied 20270101163750_AddBackgroundSettings to local PostgreSQL. EF reported no pending model changes. Linux Release build, formatting, MSTest and frontend results are recorded in [ADR 020](decisions/020-backgrounds.md). Local readiness returned 200 and OpenAPI exposed both routes. The library was empty. UI tests used a simulated canvas. No real print photo review, user approval of an output, segmentation model or paid service was involved.
+
 ## PM-018 — Local hardening
 
 Codex added request checks, validated resource settings, restricted simulation input, adjusted mobile controls and added regression tests. Linux SDK and PostgreSQL tests, Vitest and browser measurements are recorded in [the checklist](HARDENING.md). The live proxy check caught a Host rewrite missed by the test server. Explicit Vite proxy options fixed it. No human review claimed. No remote AI calls or new dependencies.

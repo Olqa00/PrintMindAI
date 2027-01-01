@@ -1,5 +1,7 @@
 # AI evaluation plan
 
+PM-019 adds deterministic compositor coverage in EditorPixelTests and MediaApiTests, separate from the 22-case offline harness. For human review compare the approved region with the source at full size, especially openings, supports, thin tips, reflections and edges. Reject accidental background retention or lost geometry. Evaluate manual selection accuracy separately from renderer fidelity. No visual review on real photos is recorded.
+
 Offline fixture checks are implemented. Real model and human evaluations are pending.
 
 ## PM-017 offline harness
