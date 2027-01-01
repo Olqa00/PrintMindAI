@@ -11,3 +11,8 @@ Compose an approved binary mask with a procedural style or another active librar
 
 Each composition has a server-issued mask ID, approval time, style, variation and optional source ID. Require both foreground and background pixels. Reject incorrect dimensions, length or padding. Existing review states apply.
 
+
+## 3. Persist optional composition metadata
+
+Add nullable Background JSONB to ImageVersions. Existing images require no backfill. Use the existing owner-scoped repository and asset concurrency check.
+

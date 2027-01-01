@@ -377,6 +377,9 @@ namespace PrintMindAI.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AssetId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Background")
+                        .HasColumnType("jsonb");
+
                     b.Property<long>("Bytes")
                         .HasColumnType("bigint");
 

@@ -74,6 +74,9 @@ public sealed class PrintMindDbContext(DbContextOptions<PrintMindDbContext> opti
         var versions = modelBuilder.Entity<ImageVersion>();
         versions.Property(v => v.Id).ValueGeneratedNever();
         versions.Property(v => v.Status).IsConcurrencyToken();
+        versions.Property(v => v.Background).HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+            json => JsonSerializer.Deserialize<BackgroundSettings>(json, JsonSerializerOptions.Default));
         versions.Property(v => v.Recipe).HasColumnType("jsonb").HasConversion(
             value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
             json => JsonSerializer.Deserialize<ImageEditRecipe>(json, JsonSerializerOptions.Default));
