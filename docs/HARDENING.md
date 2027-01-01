@@ -24,3 +24,8 @@ Resources__MaxConcurrentWrites defaults to 4 (1–16) for this single-owner inst
 
 SimulationRunner passes synthetic strings to local adapters under a deadline. Added rejection of unknown diagnostic fields including arbitrary prompts. Reviewed enum allowlists and production route exclusion. External calls and nonzero budgets still prevent startup. No real model or tool execution was evaluated.
 
+
+## 6. Sanitize rejected requests and disable response caching
+
+Reviewed dashboard category filters and route template logging. Preserve HTTP 4xx binding failures with trace ID and generic title. Avoid exception text in application logs and disable caching across API responses. Keep Aspire private. Framework logs outside these filters and host configuration need separate review before public use.
+

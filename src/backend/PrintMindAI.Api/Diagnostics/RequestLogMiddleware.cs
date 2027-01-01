@@ -12,6 +12,8 @@ internal sealed class RequestLogMiddleware(RequestDelegate next, ILogger<Request
         context.Response.OnStarting(() =>
         {
             context.Response.Headers["X-Trace-Id"] = traceId;
+            context.Response.Headers.CacheControl = "no-store";
+            context.Response.Headers.XContentTypeOptions = "nosniff";
             return Task.CompletedTask;
         });
         await next(context);
