@@ -42,7 +42,7 @@ Status: MVP scope approved on 2026-12-19. FR-08 uses labeled simulations. FR-10 
 
 | ID | Requirement | Verification |
 |---|---|---|
-| NFR-01 | Security and privacy | Validate file content/size, reject archives with traversal/excess expansion, prevent SSRF and unauthorized file access; keep secrets server-side; validate DTOs; assess rate limits and data retention before production. |
+| NFR-01 | Security and privacy | Validate file content/size, reject archives with traversal/excess expansion, prevent SSRF and unauthorized file access. Keep secrets server-side. Validate DTOs. Restrict local hosts and browser origins, bound concurrent writes and JSON sizes, and review retention before production. See [local checks](HARDENING.md). |
 | NFR-02 | Reliability | For provider timeouts, refusal, invalid responses and upload failures, return a user-readable outcome and retry options. Do not retry permanently invalid requests. |
 | NFR-03 | AI quality | Schema validate, ground outputs, preserve image originals, provide review/approval; run documented evaluation dataset. Gate deterministic failures in CI. Keep private fixtures external and only accept synthetic history in Development. |
 | NFR-04 | Cost control | Configurable upload limits, per-user request quota and estimated/actual provider token or image usage where available; record only non-sensitive metadata. Additional spending limit USD 0. The external quota is zero per owner in all environments. Development diagnostics run local simulations and retain operation metadata without prompts, photos, model names or token estimates. See [ADR 015](decisions/015-ai-simulation.md). |

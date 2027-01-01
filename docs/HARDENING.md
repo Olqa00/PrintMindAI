@@ -7,7 +7,7 @@ Reviewed Program.cs and NFR-01/02/04/06/08 at a3c70f6. Local single owner only. 
 
 ## 2. Restrict local browser requests
 
-Checked owner predicates across nine persistence repositories and local identity. Reject unrelated hosts, mismatched browser origins and cross-site requests before handlers. Vite preserves the original Host. Added HTTP tests for allowed and denied requests. This does not authenticate local processes.
+Reviewed local identity and owner references across nine persistence repositories. Reject unrelated hosts, mismatched browser origins and cross-site requests before handlers. Added HTTP tests for allowed and denied requests. This does not authenticate local processes.
 
 
 ## 3. Reject linked media versions
@@ -43,4 +43,9 @@ At 360 × 800 before CSS changes all nine navigation destinations had zero docum
 ## 9. Exercise storage and request boundaries
 
 Linux Release passed 116 unit tests, 52 integration tests and 22 offline checks in one evaluation test. A subsequent filtered run passed the additional Linux file link test and three resource tests (53 distinct integration tests total). Windows link creation requires separate privileges. ESLint, 52 frontend tests and TypeScript production build passed. Vite reported existing use client warnings. After CSS changes all eleven routes checked at 320 and 360 px had zero document overflow. No screen reader or physical device review.
+
+
+## 10. Preserve proxy host and record readiness
+
+Live check caught HTTP 403 for the local Vite origin because shorthand proxies changed Host. Explicit changeOrigin false restored 200 for /health and /api/v1/images/limits. A same-origin POST to an unmapped route returned 404 and a foreign origin returned 403. Local use only. Public release remains blocked by shared identity and missing operational retention controls. No migrations or provider changes. Concurrency saturation and crash recovery were not load-tested.
 

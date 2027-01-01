@@ -1,5 +1,9 @@
 # AI-assisted development log
 
+## PM-018 — Local hardening
+
+Codex added request checks, validated resource settings, restricted simulation input, adjusted mobile controls and added regression tests. Linux SDK and PostgreSQL tests, Vitest and browser measurements are recorded in [the checklist](HARDENING.md). The live proxy check caught a Host rewrite missed by the test server. Explicit Vite proxy options fixed it. No human review claimed. No remote AI calls or new dependencies.
+
 Purpose: factual record of how AI assisted development, what the developer independently checked, and what changed. This is portfolio evidence; do not write imagined test results or reviews.
 
 ## Initial planning entry
