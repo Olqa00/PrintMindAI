@@ -41,3 +41,8 @@ A single compose command persists the explicitly approved mask and pending PNG t
 
 History labels the local source and mask dimensions. Refine the saved selection on the original and save a new pending version. Compare, reject, approve, cover and export use the existing version review flow.
 
+
+## 9. Check foreground integrity and approval gates
+
+Linux Release passed 116 unit and 59 integration tests. Five compositor cases check one-pixel details for each style. PostgreSQL coverage verifies original bytes, mask round trip, missing sources, pending export denial and the approved PNG. Vitest passed 56 tests including mask packing, brush boundaries, color tolerance and a mocked canvas reopen flow. The existing offline harness passed all 22 checks. No photographic quality claim.
+

@@ -10,6 +10,44 @@ namespace PrintMindAI.IntegrationTests;
 public sealed class EditorPixelTests
 {
     [TestMethod]
+    [DataRow("Minimalist")]
+    [DataRow("Seasonal")]
+    [DataRow("Lifestyle")]
+    [DataRow("Studio")]
+    [DataRow("Custom")]
+    public async Task CompositorPreservesOnePixelDetails(string style)
+    {
+        // Arrange
+        await using var services = new ServiceCollection().AddImageStorage(Path.GetTempPath(), new ImageLimits())
+            .BuildServiceProvider();
+        var compositor = services.GetRequiredService<IBackgroundCompositor>();
+        using var bitmap = new SKBitmap(3, 1);
+        bitmap.SetPixel(0, 0, SKColors.Blue);
+        bitmap.SetPixel(1, 0, SKColors.Red);
+        bitmap.SetPixel(2, 0, SKColors.Green);
+        using var image = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        bitmap.Erase(SKColors.Yellow);
+        using var backdrop = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+        var settings = new BackgroundSettings(Guid.NewGuid(), 3, 1, style, 0,
+            style == "Custom" ? Guid.NewGuid() : null, DateTimeOffset.UtcNow);
+
+        // Act
+        using var source = new MemoryStream(image.ToArray());
+        using var custom = style == "Custom" ? new MemoryStream(backdrop.ToArray()) : null;
+        var output = await compositor.ComposeAsync(source, custom, settings, [5], CancellationToken.None);
+        using var result = SKBitmap.Decode(output.Png);
+
+        // Assert
+        Assert.AreEqual(SKColors.Blue, result.GetPixel(0, 0));
+        Assert.AreEqual(SKColors.Green, result.GetPixel(2, 0));
+        Assert.AreNotEqual(SKColors.Red, result.GetPixel(1, 0));
+        if (style == "Custom")
+        {
+            Assert.AreEqual(SKColors.Yellow, result.GetPixel(1, 0));
+        }
+    }
+
+    [TestMethod]
     public async Task CropsFlipsAndRotatesPixels()
     {
         // Arrange

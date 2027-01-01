@@ -56,6 +56,53 @@ public sealed class MediaApiTests
     }
 
     [TestMethod]
+    public async Task BackgroundCompositionsPreserveSelectedPixelsAndRequireReview()
+    {
+        // Arrange
+        var bytes = Picture(SKEncodedImageFormat.Png);
+        (await Upload(bytes, "print.png", "image/png")).EnsureSuccessStatusCode();
+        var photo = (await List()).Single();
+        var path = Url + "/" + photo.Id;
+        var endpoint = path + "/backgrounds";
+        var mask = Enumerable.Repeat((byte)85, 128).ToArray();
+        var request = new CompositionRequest(mask, 32, 32, "Studio", 1, null, true);
+
+        // Act
+        using var unapproved = await client.PostAsJsonAsync(endpoint, request with { Approved = false });
+        using var empty = await client.PostAsJsonAsync(endpoint, request with { Mask = new byte[128] });
+        using var missing = await client.PostAsJsonAsync(endpoint, request with { Style = "Custom", SourceId = Guid.NewGuid() });
+        (await client.PostAsJsonAsync(endpoint, request)).EnsureSuccessStatusCode();
+        var version = (await List()).Single().Versions.Single(v => v.Background != null);
+        var review = path + "/versions/" + version.Id;
+        var export = new ExportRequest([new(photo.Id, version.Id)], new("png", 100, null), false);
+        using var blocked = await client.PostAsJsonAsync(Url + "/export", export);
+        (await client.PostAsync(review + "/approve", null)).EnsureSuccessStatusCode();
+        using var approved = await client.PostAsJsonAsync(Url + "/export", export);
+        approved.EnsureSuccessStatusCode();
+        using var png = SKBitmap.Decode(await approved.Content.ReadAsByteArrayAsync());
+        var savedMask = await client.GetByteArrayAsync(review + "/mask");
+        var original = await client.GetByteArrayAsync(path + "/versions/" + photo.Versions.Single(v => v.Kind == "Original").Id);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.BadRequest, unapproved.StatusCode);
+        Assert.AreEqual(HttpStatusCode.BadRequest, empty.StatusCode);
+        Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Conflict, blocked.StatusCode);
+        Assert.AreEqual("Studio", version.Background!.Style);
+        CollectionAssert.AreEqual(bytes, original);
+        CollectionAssert.AreEqual(mask, savedMask);
+        Assert.AreEqual(32, png.Width);
+        Assert.AreEqual(32, png.Height);
+        for (var y = 0; y < 32; y++)
+        {
+            for (var x = 0; x < 32; x++)
+            {
+                Assert.AreEqual(x % 2 == 0, png.GetPixel(x, y) == SKColors.Teal);
+            }
+        }
+    }
+
+    [TestMethod]
     public async Task DoctorChecksEvidenceAndPreservesRetests()
     {
         // Arrange
