@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '../../components/ui'
+import { BackgroundEditor } from './BackgroundEditor'
 import { Editor } from './Editor'
+import type { Version } from './mediaApi'
 import { Assignments } from './Assignments'
 import { Versions } from './Versions'
 import { change, url, type Library, type Links, type Photo, type Recipe } from './mediaApi'
@@ -9,6 +11,7 @@ import { change, url, type Library, type Links, type Photo, type Recipe } from '
 export function PhotoPanel({ editOriginal, photo, data, close, saved }: {
   editOriginal?: boolean, photo: Photo, data: Library, close: () => void, saved: (message: string) => void
 }) {
+  const [background, setBackground] = useState<Version | 'new'>()
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -44,7 +47,9 @@ export function PhotoPanel({ editOriginal, photo, data, close, saved }: {
       <div className="flex items-center justify-between gap-3">
         <h2 id="photo-title">{photo.name}</h2><Button aria-label="Close preview" onClick={close}><X size={20} /></Button>
       </div>
-      {editing ? <Editor photo={photo} start={editing === 'original' ? undefined : editing} close={() => setEditing(undefined)} saved={saved} /> : <>
+      {background ? <BackgroundEditor photo={photo} photos={data.images} start={background === 'new' ? undefined : background}
+        close={() => setBackground(undefined)} saved={saved} setBusy={setBusy} /> :
+      editing ? <Editor photo={photo} start={editing === 'original' ? undefined : editing} close={() => setEditing(undefined)} saved={saved} /> : <>
       {!photo.purging && <>
         {unavailable ? <p role="alert">Preview unavailable. Check your local storage.</p> :
           <img alt={photo.name} src={url(photo, original ? 'Original' : 'Thumbnail')} onError={() => setUnavailable(true)} />}
@@ -62,6 +67,7 @@ export function PhotoPanel({ editOriginal, photo, data, close, saved }: {
       </>}
       {!trash && <>
         <Button className="save" onClick={() => setEditing('original')}>Edit original</Button>
+        <Button onClick={() => setBackground('new')}>Replace background</Button>
         <Assignments data={data} links={links} update={setLinks} />
         <div className="flex flex-wrap gap-2">
           <Button className="save" onClick={() => run('/assign', 'Assignment saved.', links)}>Save assignment</Button>

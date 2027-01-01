@@ -22,6 +22,7 @@ using PrintMindAI.Application.Jobs.Queries.GetMovements;
 using PrintMindAI.Application.Listings;
 using PrintMindAI.Application.Media;
 using PrintMindAI.Application.Media.Commands.AssignImage;
+using PrintMindAI.Application.Media.Commands.ComposeBackground;
 using PrintMindAI.Application.Media.Commands.CreateEditedVersion;
 using PrintMindAI.Application.Media.Commands.DeleteImage;
 using PrintMindAI.Application.Media.Commands.RestoreImage;
@@ -113,6 +114,7 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<UploadImageCommand, Guid>, UploadImageCommandHandler>();
         services.AddScoped<IQueryHandler<GetImagesQuery, ImageView[]>, GetImagesQueryHandler>();
         services.AddScoped<IQueryHandler<GetImageVersionQuery, ImageContent>, GetImageVersionQueryHandler>();
+        services.AddScoped<ICommandHandler<ComposeBackgroundCommand, Guid>, ComposeBackgroundCommandHandler>();
         services.AddScoped<ICommandHandler<CreateEditedVersionCommand, Guid>, CreateEditedVersionCommandHandler>();
         services.AddScoped<ICommandHandler<ReviewImageVersionCommand, bool>, ReviewImageVersionCommandHandler>();
         services.AddScoped<IQueryHandler<ExportImageVersionsQuery, ImageContent>, ExportImageVersionsQueryHandler>();

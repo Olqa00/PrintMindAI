@@ -24,6 +24,13 @@ public sealed class GetImageVersionQueryHandler(
             throw new InvalidOperationException("Use approved export.");
         }
 
+        if (query.Mask)
+        {
+            var settings = version.Background ?? throw new KeyNotFoundException();
+            return new ImageContent(storage.Open(user.UserId, asset.Id, settings.MaskId),
+                "application/octet-stream", "selection.bin");
+        }
+
         logger.LogDebug("Opening image version {VersionId}", version.Id);
         return new ImageContent(storage.Open(user.UserId, asset.Id, version.Id), version.MediaType, asset.Name);
     }

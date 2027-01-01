@@ -2,6 +2,7 @@ import { request, type Job } from '../jobs/jobsApi'
 import { listProjects } from '../projects/projectsApi'
 
 export interface Version {
+  background?: import('./backgrounds').Background | null
   bytes: number
   createdAtUtc: string
   height: number
@@ -59,7 +60,9 @@ export async function library(trash: boolean) {
 
 export type Library = Awaited<ReturnType<typeof library>>
 
-export async function change(path: string, body?: FormData | Links, remove = false) {
+type Composition = { approved: boolean, height: number, mask: string, sourceId: string | null, style: string, variant: number, width: number }
+
+export async function change(path: string, body?: FormData | Links | Composition, remove = false) {
   const multipart = body instanceof FormData
   const headers: Record<string, string> = { 'X-PrintMind': 'media' }
   if (body && !multipart) headers['Content-Type'] = 'application/json'

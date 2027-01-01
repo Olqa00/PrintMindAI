@@ -31,3 +31,8 @@ Minimalist gradients, Studio spotlights, Seasonal accents and Lifestyle surfaces
 
 Orient both images using the existing EXIF transform. Sample the binary mask at pixel centers and copy selected decoded foreground pixels directly. Render one composition at a time with row-level cancellation checks.
 
+
+## 7. Connect mask approval and local previews to Creator Studio
+
+A single compose command persists the explicitly approved mask and pending PNG together. Load masks on demand via the owner-scoped version query. Approved exports use the saved PNG. No intermediate server drafts or external calls.
+
