@@ -19,3 +19,8 @@ ImagesController requires one nonempty upload within the size cap. Skia checks d
 
 Resources__MaxConcurrentWrites defaults to 4 (1–16) for this single-owner instance. Busy writes receive 429 and Retry-After. Resources__MaxJsonBytes defaults to 1048576 (65536–4194304). Kestrel also limits streamed JSON. Existing Media settings remain independently bounded. No cumulative disk quota or automatic deletion.
 
+
+## 5. Keep simulation input closed
+
+SimulationRunner passes synthetic strings to local adapters under a deadline. Added rejection of unknown diagnostic fields including arbitrary prompts. Reviewed enum allowlists and production route exclusion. External calls and nonzero budgets still prevent startup. No real model or tool execution was evaluated.
+

@@ -16,6 +16,22 @@ public sealed class SimulationTests
     private const string Path = "/api/v1/ai/diagnostics";
 
     [TestMethod]
+    public async Task DiagnosticInputRejectsExtraInstructions()
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-PrintMind", "simulation");
+        var request = new { Capability = "Listing", Scenario = "Success", Prompt = "Untrusted text" };
+
+        // Act
+        using var response = await client.PostAsJsonAsync(Path, request);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [TestMethod]
     [DataRow("Mode", "Live")]
     [DataRow("AllowExternalCalls", "true")]
     [DataRow("MonthlyBudgetUsd", "1")]
