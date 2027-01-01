@@ -31,6 +31,7 @@ public static class DependencyInjection
     public static IServiceCollection AddImageStorage(this IServiceCollection services, string root, ImageLimits limits)
     {
         services.AddSingleton(limits);
+        services.AddSingleton<IBackgroundCompositor, SkiaBackgroundCompositor>();
         services.AddSingleton<IImageStorage>(_ => new LocalImageStorage(root));
         services.AddSingleton<IImageEditor, SkiaImageEditor>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();

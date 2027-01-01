@@ -26,3 +26,8 @@ Brush and eraser interpolate strokes. Global RGB selection has adjustable tolera
 
 Minimalist gradients, Studio spotlights, Seasonal accents and Lifestyle surfaces each have three palettes. Custom uses a centered cover crop. These are local graphics with no AI generation.
 
+
+## 6. Render local PNG compositions with SkiaSharp
+
+Orient both images using the existing EXIF transform. Sample the binary mask at pixel centers and copy selected decoded foreground pixels directly. Render one composition at a time with row-level cancellation checks.
+
