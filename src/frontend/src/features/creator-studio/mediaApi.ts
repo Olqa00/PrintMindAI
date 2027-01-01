@@ -67,6 +67,7 @@ export async function change(path: string, body?: FormData | Links, remove = fal
     method: remove ? 'DELETE' : 'POST', headers, signal: AbortSignal.timeout(60000),
     body: multipart ? body : JSON.stringify(body),
   })
+  if (response.status === 429) throw new Error('Workspace busy. Wait a moment and retry this photo.')
   if (response.status === 413) throw new Error('Image exceeds the size limit.')
   if (response.status === 400) throw new Error('Check image format, dimensions and project selection.')
   if (response.status === 404 || response.status === 409) throw new Error('Image or selection changed. Refresh and retry.')

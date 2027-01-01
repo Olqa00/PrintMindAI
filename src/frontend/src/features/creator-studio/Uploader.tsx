@@ -39,6 +39,8 @@ export function Uploader({ data, done, busy, setBusy }: {
             ? reason.message : 'Upload unconfirmed. Check the library before retrying.'))
         }
       }
+      setFiles([])
+      setProgress('')
       setBusy(false)
       done('Uploaded ' + (files.length - failures.length) + ' of ' + files.length + ' photos.', failures)
     }}>
@@ -48,7 +50,7 @@ export function Uploader({ data, done, busy, setBusy }: {
       }}>
         <Upload size={24} />Drop photos or choose files
         <small>JPEG, PNG, WebP · up to {maxFiles} files · {maxBytes / 1048576} MiB and {maxPixels / 1000000} MP each</small>
-        <input aria-label="Choose photos" type="file" accept="image/jpeg,image/png,image/webp" multiple
+        <input aria-label="Choose photos" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy}
           onChange={e => { select(e.target.files); e.target.value = '' }} />
       </label>
       {error && <p role="alert">{error}</p>}
@@ -57,7 +59,7 @@ export function Uploader({ data, done, busy, setBusy }: {
         <Assignments data={data} links={links} update={setLinks} />
         <p>Stored locally. Originals may contain location metadata. No external processing.</p>
         <label><input required type="checkbox" key={files.map(f => f.name).join('/')} />I have permission to use these photos</label>
-        <Button type="submit" className="save">Upload photos</Button>
+        <Button type="submit" className="save" disabled={busy}>Upload photos</Button>
         {progress && <p role="status">{progress}</p>}
       </>}
     </form>

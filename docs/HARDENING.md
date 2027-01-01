@@ -29,3 +29,8 @@ SimulationRunner passes synthetic strings to local adapters under a deadline. Ad
 
 Reviewed dashboard category filters and route template logging. Preserve HTTP 4xx binding failures with trace ID and generic title. Avoid exception text in application logs and disable caching across API responses. Keep Aspire private. Framework logs outside these filters and host configuration need separate review before public use.
 
+
+## 7. Prevent accidental batch resubmission
+
+Clear completed selections and progress after processing all files, including partial failures. Disable selection and submission while busy. Give 429 a retry message. Check the library before retrying uncertain writes. UploadImageCommandHandler attempts storage cleanup on failure. Process termination between filesystem and database writes can still leave orphan files.
+
