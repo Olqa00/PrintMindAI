@@ -34,3 +34,8 @@ Reviewed dashboard category filters and route template logging. Preserve HTTP 4x
 
 Clear completed selections and progress after processing all files, including partial failures. Disable selection and submission while busy. Give 429 a retry message. Check the library before retrying uncertain writes. UploadImageCommandHandler attempts storage cleanup on failure. Process termination between filesystem and database writes can still leave orphan files.
 
+
+## 8. Improve mobile controls and keyboard focus
+
+At 360 × 800 before CSS changes all nine navigation destinations had zero document overflow after loading. Enter opened the menu and Escape returned focus to its trigger. Added dialog semantics, larger touch targets, wrapping for long messages and focus scroll margins. This is a smoke check, not WCAG certification.
+

@@ -42,7 +42,7 @@ export function AppLayout({ children, status }: { children: ReactNode, status: R
     </dialog>
     <div className="workspace">
       <header>
-        <button className="mobile" aria-label="Open menu" onClick={() => menu.current?.showModal()}><Menu /></button>
+        <button className="mobile" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><Menu /></button>
         <span className="crumb"><Monitor size={17} /> Local workspace <ChevronRight size={15} /></span>
         <strong>{title}</strong>
         <div className="ml-auto">{status}</div>

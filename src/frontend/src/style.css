@@ -21,6 +21,13 @@ button { min-height: 40px; min-width: 40px; justify-content: center; border-radi
 .status::before { content: ''; background: currentColor; width: 7px; height: 7px; border-radius: 50%; }
 .offline { color: var(--warning); }
 main:focus { outline: none; }
+main :focus-visible, dialog :focus-visible { scroll-margin-block: 84px 16px; }
+main :is(p, h1, h2, h3, [role=alert]), dialog p { overflow-wrap: anywhere; }
+@media(max-width: 540px) {
+  main :is(select, input, textarea), dialog :is(select, input, textarea) { min-width: 0; max-width: 100%; }
+  .studio .drop-area input[type=file] { width: 100%; min-width: 0; }
+  header button, dialog button[aria-label="Close menu"] { min-height: 44px; min-width: 44px; justify-content: center; }
+}
 main { margin: auto; max-width: 1370px; padding: 32px clamp(20px,4vw,60px); outline: none; }
 .mobile { display:none; }
 .skip { position: fixed; top: -90px; background: var(--card); padding: 12px; z-index: 3; }
