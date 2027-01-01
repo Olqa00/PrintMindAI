@@ -39,6 +39,8 @@ it('blocks excessive selections and reports individual upload failures', async (
   // Assert
   await waitFor(() => expect(done).toHaveBeenCalledWith('Uploaded 1 of 2 photos.', [expect.stringContaining('photo.png')]))
   expect(fetcher).toHaveBeenCalledTimes(2)
+  expect(screen.queryByText('Upload photos')).toBeNull()
+  expect(screen.queryByRole('status')).toBeNull()
 })
 
 it('requires a separate permanent deletion confirmation in trash', async () => {

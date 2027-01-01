@@ -36,6 +36,39 @@ public sealed class ApiTests
     }
 
     [TestMethod]
+    public async Task LargeJsonIsRejectedBeforeDispatch()
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.UseSetting("Resources:MaxJsonBytes", "65536"));
+        using var client = factory.CreateClient();
+        using var content = new StringContent(new string(' ', 65537), System.Text.Encoding.UTF8, "application/json");
+
+        // Act
+        using var response = await client.PostAsync("/api/v1/projects", content);
+
+        // Assert
+        Assert.AreEqual(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.IsTrue(response.Headers.CacheControl?.NoStore == true);
+    }
+
+    [TestMethod]
+    [DataRow("MaxConcurrentWrites", "0")]
+    [DataRow("MaxJsonBytes", "4194305")]
+    public void InvalidLimitsPreventStartup(string key, string value)
+    {
+        // Arrange
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.UseSetting("Resources:" + key, value));
+
+        // Act
+        var error = Assert.Throws<Microsoft.Extensions.Options.OptionsValidationException>(() => factory.CreateClient());
+
+        // Assert
+        StringAssert.Contains(error.Message, "Invalid resource limits");
+    }
+
+    [TestMethod]
     public async Task HealthReportsSuccessfulStartup()
     {
         // Arrange

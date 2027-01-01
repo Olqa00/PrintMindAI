@@ -39,3 +39,8 @@ Clear completed selections and progress after processing all files, including pa
 
 At 360 × 800 before CSS changes all nine navigation destinations had zero document overflow after loading. Enter opened the menu and Escape returned focus to its trigger. Added dialog semantics, larger touch targets, wrapping for long messages and focus scroll margins. This is a smoke check, not WCAG certification.
 
+
+## 9. Exercise storage and request boundaries
+
+Linux Release passed 116 unit tests, 52 integration tests and 22 offline checks in one evaluation test. A subsequent filtered run passed the additional Linux file link test and three resource tests (53 distinct integration tests total). Windows link creation requires separate privileges. ESLint, 52 frontend tests and TypeScript production build passed. Vite reported existing use client warnings. After CSS changes all eleven routes checked at 320 and 360 px had zero document overflow. No screen reader or physical device review.
+
