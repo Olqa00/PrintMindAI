@@ -14,3 +14,8 @@ Checked owner predicates across nine persistence repositories and local identity
 
 ImagesController requires one nonempty upload within the size cap. Skia checks decoded dimensions. Downloads use nosniff, sandbox and no-store. Extended directory link checks to the file itself before opening. The configured root must remain private and trusted. Concurrent modification by a hostile filesystem user is outside the local trust boundary.
 
+
+## 4. Bound concurrent writes and JSON bodies
+
+Resources__MaxConcurrentWrites defaults to 4 (1–16) for this single-owner instance. Busy writes receive 429 and Retry-After. Resources__MaxJsonBytes defaults to 1048576 (65536–4194304). Kestrel also limits streamed JSON. Existing Media settings remain independently bounded. No cumulative disk quota or automatic deletion.
+

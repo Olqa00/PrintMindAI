@@ -16,6 +16,11 @@ if (ai["Mode"] is not (null or "Simulation") || ai.GetValue<bool>("AllowExternal
 
 builder.Logging.AddDashboardLogging(builder.Configuration);
 builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, 5080));
+builder.Services.AddOptions<ResourceOptions>()
+    .BindConfiguration("Resources")
+    .Validate(o => o.MaxConcurrentWrites is >= 1 and <= 16 && o.MaxJsonBytes is >= 65536 and <= 4194304,
+        "Invalid resource limits.")
+    .ValidateOnStart();
 builder.Services.AddApplication();
 builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -46,20 +51,7 @@ var app = builder.Build();
 app.UseMiddleware<RequestLogMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.Use(async (context, next) =>
-{
-    var request = context.Request;
-    var origin = request.Headers.Origin.ToString();
-    if (request.Host.Host is not ("localhost" or "127.0.0.1" or "[::1]")
-        || (origin.Length > 0 && !string.Equals(origin, $"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase))
-        || request.Headers["Sec-Fetch-Site"] == "cross-site")
-    {
-        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        return;
-    }
-
-    await next(context);
-});
+app.UseMiddleware<LocalRequestMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
