@@ -16,3 +16,8 @@ Each composition has a server-issued mask ID, approval time, style, variation an
 
 Add nullable Background JSONB to ImageVersions. Existing images require no backfill. Use the existing owner-scoped repository and asset concurrency check.
 
+
+## 4. Edit a foreground selection
+
+Brush and eraser interpolate strokes. Global RGB selection has adjustable tolerance and can be inverted. Keep up to twenty packed undo states. Approving a mask advances to preview and saving persists approval.
+
