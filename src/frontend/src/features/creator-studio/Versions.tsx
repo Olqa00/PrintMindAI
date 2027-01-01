@@ -4,7 +4,8 @@ import { Compare } from './Compare'
 import { ExportPanel } from './ExportPanel'
 import { url, versionUrl, type Photo, type Recipe } from './mediaApi'
 
-export function Versions({ photo, edit, run }: {
+export function Versions({ photo, edit, reopen, run }: {
+  reopen: (version: Photo['versions'][number]) => void,
   photo: Photo, edit: (recipe: Recipe) => void, run: (path: string, message: string) => void
 }) {
   const versions = photo.versions.filter(v => v.kind === 'Edited')
@@ -16,7 +17,7 @@ export function Versions({ photo, edit, run }: {
   return <section className="job-fields">
     <label>Saved edits<select value={id} onChange={e => { setId(e.target.value); setFailed('') }}>
       {versions.map(v => <option key={v.id} value={v.id}>
-        {v.status} · {new Date(v.createdAtUtc).toLocaleString()} · #{v.id.slice(0, 8)}
+        {v.status} · {v.background && v.background.style + ' · '}{new Date(v.createdAtUtc).toLocaleString()} · #{v.id.slice(0, 8)}
       </option>)}
     </select></label>
     <Compare before={url(photo, 'Original')}>
@@ -24,7 +25,14 @@ export function Versions({ photo, edit, run }: {
     </Compare>
     {failed === id && <p role="alert">Cannot display this render.</p>}
     <p>{version.width} × {version.height} px · {version.status} · PNG</p>
+    {version.background && <p>
+      {version.background.sourceId ? 'Library photo · #' + version.background.sourceId.slice(0, 8) :
+        'Local pattern · ' + version.background.style + ' ' + (version.background.variant + 1)}
+      {' · '}Mask {version.background.maskWidth} × {version.background.maskHeight} px.
+      Check edges, gaps and thin parts. Reject if print details changed.
+    </p>}
     {!photo.trashedAtUtc && <>
+      {version.background && <Button onClick={() => reopen(version)}>Reopen mask and background</Button>}
       {version.recipe && <Button onClick={() => edit(version.recipe!)}>Reopen settings on original</Button>}
       {version.status === 'Pending' && <div className="flex flex-wrap gap-2">
         <Button className="save" disabled={loaded !== id || failed === id}

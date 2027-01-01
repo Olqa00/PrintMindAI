@@ -36,3 +36,8 @@ Orient both images using the existing EXIF transform. Sample the binary mask at 
 
 A single compose command persists the explicitly approved mask and pending PNG together. Load masks on demand via the owner-scoped version query. Approved exports use the saved PNG. No intermediate server drafts or external calls.
 
+
+## 8. Reopen settings and review each saved render
+
+History labels the local source and mask dimensions. Refine the saved selection on the original and save a new pending version. Compare, reject, approve, cover and export use the existing version review flow.
+

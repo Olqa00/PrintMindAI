@@ -63,7 +63,7 @@ export function PhotoPanel({ editOriginal, photo, data, close, saved }: {
         <h3>Versions</h3>
         {photo.versions.filter(v => v.kind !== 'Edited').map(v => <p key={v.id}><strong>{v.kind}</strong> · {v.mediaType} · {v.width} × {v.height} px ·
           {' '}{(v.bytes / 1024).toFixed(1)} KiB · {new Date(v.createdAtUtc).toLocaleString()}</p>)}
-        <Versions photo={photo} edit={setEditing} run={run} />
+        <Versions photo={photo} edit={setEditing} reopen={setBackground} run={run} />
       </>}
       {!trash && <>
         <Button className="save" onClick={() => setEditing('original')}>Edit original</Button>
