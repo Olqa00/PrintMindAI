@@ -48,4 +48,3 @@ Linux Release passed 116 unit tests, 52 integration tests and 22 offline checks 
 ## 10. Preserve proxy host and record readiness
 
 Live check caught HTTP 403 for the local Vite origin because shorthand proxies changed Host. Explicit changeOrigin false restored 200 for /health and /api/v1/images/limits. A same-origin POST to an unmapped route returned 404 and a foreign origin returned 403. Local use only. Public release remains blocked by shared identity and missing operational retention controls. No migrations or provider changes. Concurrency saturation and crash recovery were not load-tested.
-
