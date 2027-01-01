@@ -3,6 +3,7 @@ namespace PrintMindAI.Domain.Media;
 public sealed record ImageVersion(Guid Id, Guid AssetId, ImageVersionKind Kind, string MediaType,
     int Width, int Height, long Bytes, DateTimeOffset CreatedAtUtc)
 {
+    public BackgroundSettings? Background { get; init; }
     public ImageEditRecipe? Recipe { get; init; }
     public EditStatus? Status { get; private set; }
 
