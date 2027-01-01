@@ -21,3 +21,8 @@ Add nullable Background JSONB to ImageVersions. Existing images require no backf
 
 Brush and eraser interpolate strokes. Global RGB selection has adjustable tolerance and can be inverted. Keep up to twenty packed undo states. Approving a mask advances to preview and saving persists approval.
 
+
+## 5. Offer twelve procedural palettes and library photos
+
+Minimalist gradients, Studio spotlights, Seasonal accents and Lifestyle surfaces each have three palettes. Custom uses a centered cover crop. These are local graphics with no AI generation.
+
